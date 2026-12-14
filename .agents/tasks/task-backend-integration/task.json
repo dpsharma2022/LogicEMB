@@ -1,0 +1,7 @@
+{
+  "task_id": "task-backend-integration",
+  "task_description": "Fully integrate the Python FastAPI backend with the Next.js 14 frontend for the LogicEMB technical education platform. Create API client infrastructure, replace all mock data/localStorage with live API calls, wire auth context, and update admin panel to call the backend.",
+  "status": "completed",
+  "feature_order": ["FEAT-001", "FEAT-002", "FEAT-003"],
+  "blocked_reason": null
+}

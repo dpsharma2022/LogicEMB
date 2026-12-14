@@ -1,0 +1,42 @@
+{
+  "id": "FEAT-001",
+  "type": "feat",
+  "description": "Critical Infrastructure - Implement missing pages and API endpoints for search, contact, newsletter, and password reset. Fix broken navigation and form submissions. (Issues 1-11 from audit)",
+  "status": "pending",
+  "steps": [
+    "Create app/search/page.tsx with client-side search across tutorials and courses, using useSearchParams to read ?q= query param, filtering data from lib/tutorials-data.ts and courses API",
+    "Verify all topic pages exist and work: app/python/page.tsx, app/java/page.tsx, app/cpp/page.tsx, app/c/page.tsx, app/csharp/page.tsx, app/sql/page.tsx, app/pcb-design/page.tsx, app/microcontrollers/page.tsx, app/electronics/page.tsx, app/javascript/page.tsx, app/embedded/page.tsx - ensure each fetches filtered data for its category",
+    "Check if app/about/page.tsx, app/careers/page.tsx exist; create if missing with professional content matching site design",
+    "Create app/api/newsletter/route.ts POST handler validating email and storing subscriptions in server/data/newsletter-subscriptions.json (create directory and file)",
+    "Update app/newsletter/page.tsx to call /api/newsletter with fetch, add loading state to button, display API errors",
+    "Create app/api/contact/route.ts POST handler validating form fields and storing in server/data/contact-messages.json",
+    "Update app/contact/page.tsx to call /api/contact (replace lines 29-35 setTimeout logic), add loading state, format phone to '+91 82330 82230' (line 48)",
+    "Create app/api/auth/forgot-password/route.ts generating random reset token and storing in server/data/password-resets.json with email and expiry",
+    "Update app/forgot-password/page.tsx to call /api/auth/forgot-password (replace lines 11-16 console.log), add loading state",
+    "Update app/tutorials/page.tsx and app/courses/page.tsx to read searchParams.get('category') in useEffect and initialize selectedCategory state so header links like /tutorials?category=PCB+Design auto-apply filters",
+    "Remove social login buttons section from app/login/page.tsx lines 108-131 (Google and GitHub buttons) since OAuth not implemented"
+  ],
+  "acceptance_criteria": [
+    "Search page at /search?q=test displays filtered results from tutorials and courses",
+    "All 11 topic pages (python, java, cpp, c, csharp, sql, pcb-design, microcontrollers, electronics, javascript, embedded) load without errors and show category-filtered content",
+    "About and careers pages exist and render properly",
+    "Newsletter form submits to API and data saves in server/data/newsletter-subscriptions.json",
+    "Contact form submits to API and data saves in server/data/contact-messages.json with formatted phone number",
+    "Forgot password form submits to API and token saves in server/data/password-resets.json",
+    "All three forms show loading state during submission",
+    "Clicking /tutorials?category=PCB+Design from header loads tutorials page with PCB Design filter pre-applied",
+    "Login page has no social login buttons"
+  ],
+  "verification": [
+    "npm run build - must complete without errors",
+    "npm run lint - must pass",
+    "Navigate to /search?q=pcb and confirm results display",
+    "Visit each topic page and confirm content loads",
+    "Submit newsletter form and check server/data/newsletter-subscriptions.json for new entry",
+    "Submit contact form and check server/data/contact-messages.json",
+    "Submit forgot password and check server/data/password-resets.json",
+    "Click category link in header, URL shows ?category=X and filter applies"
+  ],
+  "blocked_reason": null,
+  "findings": ""
+}

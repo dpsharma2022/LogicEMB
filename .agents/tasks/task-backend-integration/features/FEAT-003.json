@@ -1,0 +1,31 @@
+{
+  "id": "FEAT-003",
+  "type": "feat",
+  "description": "Replace admin panel course CRUD with live backend calls. Update the admin dashboard stats to include live course count. Tutorials and projects keep localStorage since the backend has no endpoints for them. Users admin page keeps localStorage. Depends on FEAT-001 (api layer). Independent of FEAT-002.",
+  "status": "completed",
+  "steps": [
+    "Create d:/side-agency/web-dev/logicemb/lib/api/admin-courses.ts — thin wrappers that read the admin token from localStorage (key: 'admin_token') and call the courses API. Export: adminGetCourses(): calls getCourses() (no auth needed — public endpoint). adminCreateCourse(body): reads token, calls createCourse(body, token). adminUpdateCourse(id, body): reads token, calls updateCourse(id, body, token). adminDeleteCourse(id): reads token, calls deleteCourse(id, token). These consolidate the token-retrieval logic so the page components stay clean.",
+
+    "Modify app/admin/courses/page.tsx — replace getCourses() / deleteCourse() imports from data-manager with adminGetCourses() / adminDeleteCourse() from lib/api/admin-courses.ts. The loadCourses() function becomes async and calls adminGetCourses(). Map CourseResponse to what the TableColumn renders: id (number→string for keyExtractor), title, category (will be category_id as number — display as 'Category #N' until categories are linked), level (not in schema — omit or show 'N/A'), enrolled (not in schema — omit), duration (not in schema — omit), modulesCount (not in schema — show chapter count or omit). Keep the DataTable, ConfirmModal, and all JSX layout intact. Update the TableColumn definitions to match the available CourseResponse fields.",
+
+    "Modify app/admin/courses/add/page.tsx — replace saveCourse() / getCourses() from data-manager with adminCreateCourse() from lib/api/admin-courses.ts. The form already collects title, slug, description, image (map to thumbnail_url), category (map to category_id — for now send null since we don't have a category picker wired yet), level/badge/instructor/etc. fields that don't exist in CourseCreate are simply not sent to the API (they were frontend-only display metadata). On submit call adminCreateCourse({ title, slug, description, thumbnail_url: image, price: 0 }); on success show toast and redirect. Keep all existing form JSX unchanged.",
+
+    "Modify app/admin/courses/[id]/edit/page.tsx — replace getCourse() / saveCourse() from data-manager with adminGetCourses() (fetch all and find by id) and adminUpdateCourse() from lib/api/admin-courses.ts. On load: call adminGetCourses(), find course where course.id === Number(params.id), populate formData. CourseResponse has fewer fields than DetailedCourse — keep the form but only send CourseUpdate fields (title, slug, description, thumbnail_url, is_published) to the API; the banner/visual fields are frontend-only and can remain editable locally without being persisted to the backend. On submit call adminUpdateCourse(id, { title, slug, description, thumbnail_url }); redirect on success.",
+
+    "Modify app/admin/page.tsx (dashboard) — keep tutorials/users/projects counts from localStorage. Add a separate async fetch for courses count: call adminGetCourses() in useEffect, use the returned array length for stats.courses. This replaces the getCourses() localStorage call for courses only."
+  ],
+  "acceptance_criteria": [
+    "Admin courses list page fetches from GET /api/v1/courses",
+    "Add course form POSTs to POST /api/v1/courses with Bearer token from admin_token localStorage key",
+    "Edit course form PUTs to PUT /api/v1/courses/{id} with Bearer token",
+    "Delete course DELETEs via DELETE /api/v1/courses/{id} with Bearer token",
+    "Dashboard courses stat shows count from live API",
+    "Tutorials and projects sections are unaffected (still use localStorage)",
+    "npm run build completes with 0 TypeScript errors"
+  ],
+  "verification": [
+    "cd d:/side-agency/web-dev/logicemb && npm run build — must complete with exit code 0"
+  ],
+  "blocked_reason": null,
+  "findings": "1. lib/api/admin-courses.ts created as a thin wrapper — getAdminToken() reads localStorage key 'admin_token' and passes it to the authenticated endpoints. 2. admin/courses/page.tsx now uses CourseResponse (numeric id); keyExtractor converts id to String(course.id). Columns show title, category_id (as 'Category #N' or 'N/A'), is_published status, and price. Level/enrolled/duration/modulesCount are omitted since CourseResponse has no such fields. 3. admin/courses/add/page.tsx keeps all form JSX intact; only title, slug, description, thumbnail_url, and price:0 are sent to the API. Frontend-only fields (badge, level, duration, etc.) remain in local state but are not sent. 4. admin/courses/[id]/edit/page.tsx loads course by fetching all courses and finding by numeric id. API fields (title, slug, description, thumbnail_url, is_published) are sent on save; frontend-only display fields remain editable but are not persisted. 5. admin/page.tsx keeps tutorials/projects/users from localStorage; courses count is fetched live via adminGetCourses() with silent fallback to 0 on error. 6. npm run build exits 0 with 0 TypeScript errors (one pre-existing eslint warning about exhaustive-deps in courses/page.tsx — not a build failure)."
+}

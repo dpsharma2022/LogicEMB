@@ -1,0 +1,44 @@
+export const BASE_URL = process.env.NEXT_PUBLIC_API_URL
+
+export class ApiError extends Error {
+  status: number
+  constructor(status: number, message: string) {
+    super(message)
+    this.status = status
+    this.name = 'ApiError'
+  }
+}
+
+export async function apiRequest<T>(
+  path: string,
+  options?: RequestInit & { token?: string }
+): Promise<T> {
+  const { token, ...init } = options ?? {}
+
+  const headers: Record<string, string> = {
+    'Content-Type': 'application/json',
+    ...(init.headers as Record<string, string> | undefined),
+  }
+
+  if (token) {
+    headers['Authorization'] = `Bearer ${token}`
+  }
+
+  const response = await fetch(`${BASE_URL}${path}`, {
+    ...init,
+    headers,
+  })
+
+  if (!response.ok) {
+    let message = response.statusText
+    try {
+      const body = await response.json()
+      message = body?.detail ?? body?.message ?? message
+    } catch {
+      // keep statusText as message
+    }
+    throw new ApiError(response.status, message)
+  }
+
+  return response.json() as Promise<T>
+}

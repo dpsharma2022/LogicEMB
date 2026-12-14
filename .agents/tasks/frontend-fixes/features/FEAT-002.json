@@ -1,0 +1,51 @@
+{
+  "id": "FEAT-002",
+  "type": "fix",
+  "description": "Content & Data Fixes - Fix homepage to fetch real data, update broken links across site, fix copyright year, add download functionality to cheat sheets, and connect all 'View All' links with proper category filters. (Issues 12-25 from audit)",
+  "status": "pending",
+  "steps": [
+    "Add download functionality to cheat sheet buttons in app/tutorials/page.tsx lines 272-276: either create PDFs in public/cheatsheets/ and link with <a href download>, or add 'Coming Soon' modal",
+    "Update app/page.tsx to fetch courses from API endpoint (if available) or use lib/constants.ts COURSE_CARDS, ensuring homepage displays first 3 courses with proper numeric IDs",
+    "Update lib/constants.ts COURSE_CARDS to use numeric IDs (1,2,3...) instead of 'cc-01' format, OR update app/courses/[id]/page.tsx to handle legacy string IDs",
+    "Find all 'View All' links in app/electronics/page.tsx, app/javascript/page.tsx, app/embedded/page.tsx, homepage sections - change from /tutorials to /tutorials?category=Electronics format",
+    "Update components/layout/Footer.tsx line 83 and app/admin/login/page.tsx line 73 to use {new Date().getFullYear()} instead of hardcoded 2026",
+    "Update app/contact/page.tsx line 48 phone number from '82330 82230' to '+91 82330 82230'",
+    "Search for email placeholders containing 'example@example.com' in app/login/page.tsx, app/forgot-password/page.tsx and change to 'you@yourcompany.com' or similar",
+    "Remove fake percentage stats from app/admin/page.tsx lines 61-67: delete 'change' prop from StatsCard components or set to null",
+    "Update all topic pages to fetch filtered data: app/python/page.tsx should filter ALL_TUTORIALS where category matches Python, same pattern for java, cpp, c, csharp, electronics, javascript, embedded, microcontrollers, pcb-design, sql pages",
+    "Update app/community/page.tsx links to /community/forums, /community/groups etc to show 'Coming Soon' modal or disable with tooltip instead of navigating",
+    "Update app/docs/page.tsx links to /docs/intro, /docs/setup etc to show 'Coming Soon' indicators or create placeholder pages",
+    "Update app/projects/page.tsx to disable broken links (/projects/category/1, /projects/1, /kits/1) and add prominent 'Submit Your Project' CTA button at top",
+    "Update app/embedded/page.tsx topic cards to link to /tutorials?category=Embedded+Systems instead of /embedded/{id}",
+    "Update app/electronics/page.tsx and app/javascript/page.tsx sub-topic links to use /tutorials?category=X format instead of broken category routes"
+  ],
+  "acceptance_criteria": [
+    "Cheat sheet buttons either download PDFs or show Coming Soon modal",
+    "Homepage displays courses with working IDs that link to detail pages",
+    "All 'View All' links include proper ?category= query params",
+    "Footer and admin login show current year dynamically",
+    "Contact page phone has country code +91",
+    "Email placeholders are more instructional than example@example.com",
+    "Admin dashboard has no fake percentage change stats",
+    "All topic pages show filtered content matching their category",
+    "Community page has no broken links - all show Coming Soon",
+    "Docs page has no 404 links",
+    "Projects page has Submit CTA and no broken links",
+    "Embedded topic cards link to working filtered pages",
+    "Electronics and JavaScript sub-topics link correctly"
+  ],
+  "verification": [
+    "npm run build - must complete without errors",
+    "npm run lint - must pass",
+    "Click course card from homepage, detail page loads without 404",
+    "Click 'View All' on electronics page, tutorials load with category filter applied",
+    "Check footer shows 2024 or current year, not 2026",
+    "Visit contact page and see +91 country code",
+    "Visit admin dashboard and confirm no fake +X% stats",
+    "Visit python page, java page, etc and confirm filtered tutorials display",
+    "Click community links and confirm no 404 errors",
+    "Click embedded topic card and reach working tutorials page"
+  ],
+  "blocked_reason": null,
+  "findings": ""
+}
