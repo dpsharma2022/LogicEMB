@@ -1,205 +1,193 @@
 import Link from 'next/link'
-import { Users, MessageSquare, TrendingUp, Award, Calendar, ArrowRight, Github, Twitter, Linkedin } from 'lucide-react'
+import { Users, MessageSquare, Github, ArrowRight, Cpu, Code2, Zap, Award, BookOpen, Globe, Star } from 'lucide-react'
+
+const STATS = [
+  { value: '12,000+', label: 'Members' },
+  { value: '3,500+', label: 'Discussions' },
+  { value: '800+', label: 'Projects Shared' },
+  { value: '95%', label: 'Questions Answered' },
+]
+
+const CHANNELS = [
+  {
+    icon: <MessageSquare size={22} className="text-[#5865F2]" />,
+    name: 'Discord Server',
+    desc: 'Real-time chat with engineers. Channels for PCB design, embedded systems, Python, job hunting, and project showcases.',
+    members: '8,200+ members',
+    cta: 'Join Discord',
+    href: '#',
+    color: 'bg-[#5865F2]/10 border-[#5865F2]/20',
+    btnColor: 'bg-[#5865F2] hover:bg-[#4752c4]',
+  },
+  {
+    icon: <Github size={22} className="text-[#071A30]" />,
+    name: 'GitHub Organization',
+    desc: 'Open-source projects, code examples, and hardware designs. Contribute to community repositories and showcase your work.',
+    members: '1,800+ contributors',
+    cta: 'View on GitHub',
+    href: '#',
+    color: 'bg-gray-50 border-gray-200',
+    btnColor: 'bg-[#071A30] hover:bg-gray-800',
+  },
+  {
+    icon: <Globe size={22} className="text-[#E65100]" />,
+    name: 'Forum',
+    desc: 'Ask questions, share solutions, and get help from experienced engineers. Categorized by topic for easy navigation.',
+    members: '5,000+ posts',
+    cta: 'Visit Forum',
+    href: '#',
+    color: 'bg-orange-50 border-orange-100',
+    btnColor: 'bg-gradient-to-r from-[#F4511E] to-[#BF360C]',
+  },
+]
+
+const TOPICS = [
+  { icon: <Cpu size={16} />, name: 'Embedded Systems', posts: 1240 },
+  { icon: <Code2 size={16} />, name: 'Python & C/C++', posts: 980 },
+  { icon: <Zap size={16} />, name: 'PCB Design', posts: 760 },
+  { icon: <BookOpen size={16} />, name: 'Course Help', posts: 650 },
+  { icon: <Award size={16} />, name: 'Projects & Builds', posts: 540 },
+  { icon: <Star size={16} />, name: 'Career & Jobs', posts: 420 },
+]
+
+const GUIDELINES = [
+  { no: '01', title: 'Be Respectful', desc: 'Treat all community members with respect. No harassment, discrimination, or personal attacks.' },
+  { no: '02', title: 'Stay On Topic', desc: 'Keep discussions relevant to electronics, programming, and engineering. Use appropriate channels.' },
+  { no: '03', title: 'Share Knowledge', desc: 'Help others when you can. Sharing knowledge is what makes this community valuable for everyone.' },
+  { no: '04', title: 'No Spam', desc: 'Do not post unsolicited promotions, referral links, or repetitive messages. Quality over quantity.' },
+]
+
+const DISCUSSIONS = [
+  { tag: 'PCB Design', title: 'Best practices for high-speed PCB layout — differential pairs and controlled impedance', replies: 24, views: 1820 },
+  { tag: 'Embedded C', title: 'STM32 HAL vs bare metal: when should you use each approach?', replies: 38, views: 2340 },
+  { tag: 'Python', title: 'Using MicroPython on ESP32 for IoT sensor dashboards — complete guide', replies: 17, views: 1120 },
+  { tag: 'Projects', title: 'Built a 4-layer USB-C power delivery board — sharing design files and learnings', replies: 52, views: 3900 },
+]
+
+const TAG_COLORS: Record<string, string> = {
+  'PCB Design': 'bg-purple-50 text-purple-700 border-purple-100',
+  'Embedded C': 'bg-blue-50 text-blue-700 border-blue-100',
+  'Python': 'bg-yellow-50 text-yellow-700 border-yellow-100',
+  'Projects': 'bg-green-50 text-green-700 border-green-100',
+}
 
 export default function CommunityPage() {
-  const features = [
-    {
-      icon: <MessageSquare className="text-[#E65100]" size={40} />,
-      title: 'Discussion Forums',
-      description: 'Join active discussions on programming, electronics, and embedded systems. Ask questions and help others.',
-      link: '/community/forums',
-    },
-    {
-      icon: <Users className="text-[#E65100]" size={40} />,
-      title: 'Study Groups',
-      description: 'Connect with learners worldwide. Form study groups and learn together through collaborative projects.',
-      link: '/community/groups',
-    },
-    {
-      icon: <TrendingUp className="text-[#E65100]" size={40} />,
-      title: 'Weekly Challenges',
-      description: 'Participate in coding and hardware challenges. Test your skills and learn from others.',
-      link: '/community/challenges',
-    },
-    {
-      icon: <Award className="text-[#E65100]" size={40} />,
-      title: 'Show Your Work',
-      description: 'Share your projects, circuits, and code. Get feedback and inspire others with your creations.',
-      link: '/community/showcase',
-    },
-  ]
-
-  const stats = [
-    { label: 'Active Members', value: '50K+', icon: <Users size={24} /> },
-    { label: 'Discussions', value: '12K+', icon: <MessageSquare size={24} /> },
-    { label: 'Projects Shared', value: '3.5K+', icon: <Award size={24} /> },
-    { label: 'Events', value: '200+', icon: <Calendar size={24} /> },
-  ]
-
-  const recentDiscussions = [
-    {
-      title: 'Best practices for PCB ground plane design',
-      author: 'TechEngineer92',
-      category: 'PCB Design',
-      replies: 24,
-      views: 1200,
-      time: '2 hours ago',
-    },
-    {
-      title: 'Understanding Python async/await with real examples',
-      author: 'CodeMaster',
-      category: 'Python',
-      replies: 18,
-      views: 850,
-      time: '5 hours ago',
-    },
-    {
-      title: 'STM32 DMA configuration for high-speed UART',
-      author: 'EmbeddedPro',
-      category: 'Embedded',
-      replies: 32,
-      views: 1500,
-      time: '1 day ago',
-    },
-    {
-      title: 'JavaScript closure explained with examples',
-      author: 'WebDevGuru',
-      category: 'JavaScript',
-      replies: 15,
-      views: 920,
-      time: '1 day ago',
-    },
-  ]
-
-  const upcomingEvents = [
-    {
-      title: 'Live Q&A: Advanced PCB Design Techniques',
-      date: 'Nov 25, 2026',
-      time: '10:00 AM EST',
-      type: 'Webinar',
-    },
-    {
-      title: 'Weekly Coding Challenge: Algorithm Optimization',
-      date: 'Nov 27, 2026',
-      time: 'All Day',
-      type: 'Challenge',
-    },
-    {
-      title: 'Hardware Meetup: ESP32 IoT Projects',
-      date: 'Nov 30, 2026',
-      time: '2:00 PM EST',
-      type: 'Meetup',
-    },
-  ]
-
   return (
-    <div className="min-h-screen bg-white">
-      {/* Hero Section */}
-      <section className="bg-gradient-to-br from-[#071A30] to-[#0D2847] text-white py-16">
-        <div className="max-w-[1280px] mx-auto px-6">
-          <div className="max-w-3xl">
-            <h1 className="text-4xl md:text-5xl font-bold mb-4">
-              Join the LogicEMB Community
-            </h1>
-            <p className="text-lg text-gray-300 leading-relaxed mb-8">
-              Connect with engineers, programmers, and makers worldwide. Share knowledge, collaborate on projects, and grow together.
-            </p>
-            <div className="flex flex-wrap gap-3">
-              <Link
-                href="/community/forums"
-                className="px-6 py-3 bg-[#E65100] text-white font-semibold rounded-lg hover:bg-[#BF360C] transition-colors"
-              >
-                Join Forums
-              </Link>
-              <Link
-                href="/community/showcase"
-                className="px-6 py-3 bg-white/10 backdrop-blur-sm text-white font-semibold rounded-lg border border-white/20 hover:bg-white/20 transition-colors"
-              >
-                View Projects
-              </Link>
+    <div className="min-h-screen bg-[#F5F7FA]">
+
+      {/* Hero */}
+      <section className="bg-gradient-to-br from-[#071A30] to-[#0d2a4a] py-20 px-4 text-center">
+        <div className="inline-flex items-center gap-2 px-4 py-1.5 bg-white/10 text-orange-300 text-xs font-semibold rounded-full border border-white/10 mb-6">
+          <Users size={13} /> LogicEMB Community
+        </div>
+        <h1 className="text-4xl md:text-5xl font-bold text-white mb-4">Build Together, Grow Together</h1>
+        <p className="text-gray-400 text-lg mb-10 max-w-2xl mx-auto">
+          Connect with 12,000+ engineers, share your projects, ask questions, and collaborate on open-source hardware and software.
+        </p>
+        <div className="flex flex-wrap justify-center gap-4 mb-12">
+          <Link href="#join"
+            className="inline-flex items-center gap-2 px-6 py-3.5 bg-gradient-to-r from-[#F4511E] to-[#BF360C] text-white font-bold rounded-xl hover:brightness-105 transition-all shadow-lg">
+            Join the Community <ArrowRight size={16} />
+          </Link>
+          <Link href="#discussions"
+            className="inline-flex items-center gap-2 px-6 py-3.5 bg-white/10 border border-white/20 text-white font-semibold rounded-xl hover:bg-white/20 transition-all">
+            Browse Discussions
+          </Link>
+        </div>
+
+        {/* Stats */}
+        <div className="grid grid-cols-2 sm:grid-cols-4 gap-4 max-w-3xl mx-auto">
+          {STATS.map((s) => (
+            <div key={s.label} className="bg-white/5 border border-white/10 rounded-2xl px-4 py-5">
+              <p className="text-2xl font-bold text-white">{s.value}</p>
+              <p className="text-xs text-gray-400 mt-1">{s.label}</p>
+            </div>
+          ))}
+        </div>
+      </section>
+
+      {/* Channels */}
+      <section id="join" className="py-16 px-4">
+        <div className="max-w-5xl mx-auto">
+          <div className="text-center mb-10">
+            <h2 className="text-2xl font-bold text-[#071A30] mb-2">Join the Conversation</h2>
+            <p className="text-gray-500 text-sm">Pick your preferred platform and connect with the community</p>
+          </div>
+          <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
+            {CHANNELS.map((c) => (
+              <div key={c.name} className={`bg-white rounded-2xl border shadow-sm p-6 flex flex-col ${c.color}`}>
+                <div className="w-12 h-12 rounded-2xl bg-white shadow-sm flex items-center justify-center mb-4">
+                  {c.icon}
+                </div>
+                <h3 className="text-base font-bold text-[#071A30] mb-2">{c.name}</h3>
+                <p className="text-xs text-gray-500 leading-relaxed mb-4 flex-1">{c.desc}</p>
+                <p className="text-xs font-semibold text-gray-400 mb-4">{c.members}</p>
+                <a href={c.href}
+                  className={`inline-flex items-center justify-center gap-2 py-2.5 text-white text-sm font-semibold rounded-xl transition-all ${c.btnColor}`}>
+                  {c.cta} <ArrowRight size={14} />
+                </a>
+              </div>
+            ))}
+          </div>
+        </div>
+      </section>
+
+      {/* Popular topics + recent discussions */}
+      <section id="discussions" className="py-10 px-4 bg-white border-t border-gray-100">
+        <div className="max-w-5xl mx-auto grid grid-cols-1 lg:grid-cols-3 gap-8">
+          {/* Topics */}
+          <div>
+            <h2 className="text-lg font-bold text-[#071A30] mb-5">Popular Topics</h2>
+            <div className="space-y-2">
+              {TOPICS.map((t) => (
+                <div key={t.name} className="flex items-center justify-between p-3.5 bg-[#F5F7FA] rounded-xl border border-gray-100 hover:border-orange-100 transition-colors cursor-pointer group">
+                  <div className="flex items-center gap-3">
+                    <div className="w-8 h-8 rounded-lg bg-orange-50 flex items-center justify-center text-[#E65100] group-hover:bg-orange-100 transition-colors">
+                      {t.icon}
+                    </div>
+                    <span className="text-sm font-semibold text-[#071A30]">{t.name}</span>
+                  </div>
+                  <span className="text-xs text-gray-400">{t.posts.toLocaleString()}</span>
+                </div>
+              ))}
+            </div>
+          </div>
+
+          {/* Recent discussions */}
+          <div className="lg:col-span-2">
+            <h2 className="text-lg font-bold text-[#071A30] mb-5">Featured Discussions</h2>
+            <div className="space-y-3">
+              {DISCUSSIONS.map((d, i) => (
+                <div key={i} className="p-5 bg-[#F5F7FA] rounded-2xl border border-gray-100 hover:border-orange-100 hover:shadow-sm transition-all cursor-pointer">
+                  <span className={`inline-block text-xs font-semibold px-2.5 py-0.5 rounded-full border mb-2 ${TAG_COLORS[d.tag] || 'bg-gray-50 text-gray-600 border-gray-100'}`}>
+                    {d.tag}
+                  </span>
+                  <p className="text-sm font-semibold text-[#071A30] leading-snug mb-3">{d.title}</p>
+                  <div className="flex items-center gap-4 text-xs text-gray-400">
+                    <span className="flex items-center gap-1"><MessageSquare size={12} /> {d.replies} replies</span>
+                    <span>{d.views.toLocaleString()} views</span>
+                  </div>
+                </div>
+              ))}
             </div>
           </div>
         </div>
       </section>
 
-      {/* Stats */}
-      <section className="py-10 bg-white border-b border-gray-200">
-        <div className="max-w-[1280px] mx-auto px-6">
-          <div className="grid grid-cols-2 md:grid-cols-4 gap-6">
-            {stats.map((stat, idx) => (
-              <div key={idx} className="text-center">
-                <div className="inline-flex items-center justify-center w-12 h-12 rounded-full bg-[#FFF3E0] text-[#E65100] mb-3">
-                  {stat.icon}
-                </div>
-                <p className="text-3xl font-bold text-[#071A30] mb-1">{stat.value}</p>
-                <p className="text-sm text-gray-600">{stat.label}</p>
-              </div>
-            ))}
+      {/* Guidelines */}
+      <section className="py-14 px-4">
+        <div className="max-w-4xl mx-auto">
+          <div className="text-center mb-10">
+            <h2 className="text-2xl font-bold text-[#071A30] mb-2">Community Guidelines</h2>
+            <p className="text-gray-500 text-sm">We want this to be a safe, helpful, and inclusive space for all engineers.</p>
           </div>
-        </div>
-      </section>
-
-      {/* Community Features */}
-      <section className="py-14 bg-[#F9F9F9]">
-        <div className="max-w-[1280px] mx-auto px-6">
-          <h2 className="text-2xl font-bold text-[#071A30] mb-8">Community Features</h2>
-          <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
-            {features.map((feature, idx) => (
-              <Link
-                key={idx}
-                href={feature.link}
-                className="bg-white p-6 rounded-xl border border-gray-200 hover:border-[#E65100] hover:shadow-lg transition-all group"
-              >
-                <div className="mb-4">{feature.icon}</div>
-                <h3 className="text-xl font-bold text-[#071A30] mb-2 group-hover:text-[#E65100] transition-colors">
-                  {feature.title}
-                </h3>
-                <p className="text-sm text-gray-600 leading-relaxed">
-                  {feature.description}
-                </p>
-              </Link>
-            ))}
-          </div>
-        </div>
-      </section>
-
-      {/* Recent Discussions */}
-      <section className="py-14 bg-white">
-        <div className="max-w-[1280px] mx-auto px-6">
-          <div className="flex items-center justify-between mb-8">
-            <h2 className="text-2xl font-bold text-[#071A30]">Recent Discussions</h2>
-            <Link
-              href="/community/forums"
-              className="text-sm font-medium text-[#E65100] hover:underline flex items-center gap-1"
-            >
-              View All <ArrowRight size={16} />
-            </Link>
-          </div>
-          <div className="space-y-4">
-            {recentDiscussions.map((discussion, idx) => (
-              <div
-                key={idx}
-                className="bg-white border border-gray-200 rounded-lg p-5 hover:border-[#E65100] hover:shadow-md transition-all cursor-pointer"
-              >
-                <div className="flex items-start justify-between gap-4">
-                  <div className="flex-1">
-                    <div className="flex items-center gap-2 mb-2">
-                      <span className="text-xs font-semibold text-[#E65100] bg-[#E65100]/10 px-2 py-0.5 rounded">
-                        {discussion.category}
-                      </span>
-                      <span className="text-xs text-gray-500">by {discussion.author}</span>
-                      <span className="text-xs text-gray-400">•</span>
-                      <span className="text-xs text-gray-500">{discussion.time}</span>
-                    </div>
-                    <h3 className="text-base font-semibold text-[#071A30] mb-2">
-                      {discussion.title}
-                    </h3>
-                    <div className="flex items-center gap-4 text-xs text-gray-600">
-                      <span>💬 {discussion.replies} replies</span>
-                      <span>👁️ {discussion.views} views</span>
-                    </div>
-                  </div>
-                  <MessageSquare className="text-gray-400" size={20} />
+          <div className="grid grid-cols-1 sm:grid-cols-2 gap-5">
+            {GUIDELINES.map((g) => (
+              <div key={g.no} className="bg-white rounded-2xl border border-gray-100 shadow-sm p-6 flex gap-4">
+                <span className="text-2xl font-bold text-orange-100 shrink-0">{g.no}</span>
+                <div>
+                  <h3 className="text-sm font-bold text-[#071A30] mb-1">{g.title}</h3>
+                  <p className="text-xs text-gray-500 leading-relaxed">{g.desc}</p>
                 </div>
               </div>
             ))}
@@ -207,71 +195,18 @@ export default function CommunityPage() {
         </div>
       </section>
 
-      {/* Upcoming Events */}
-      <section className="py-14 bg-[#F9F9F9]">
-        <div className="max-w-[1280px] mx-auto px-6">
-          <h2 className="text-2xl font-bold text-[#071A30] mb-8">Upcoming Events</h2>
-          <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
-            {upcomingEvents.map((event, idx) => (
-              <div
-                key={idx}
-                className="bg-white p-6 rounded-xl border border-gray-200 hover:border-[#E65100] hover:shadow-lg transition-all"
-              >
-                <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-[#E65100]/10 text-[#E65100] text-xs font-semibold mb-4">
-                  <Calendar size={12} />
-                  {event.type}
-                </div>
-                <h3 className="text-lg font-bold text-[#071A30] mb-3 leading-snug">
-                  {event.title}
-                </h3>
-                <div className="space-y-1 text-sm text-gray-600">
-                  <p>📅 {event.date}</p>
-                  <p>⏰ {event.time}</p>
-                </div>
-                <button className="mt-4 w-full px-4 py-2 bg-[#E65100] text-white text-sm font-semibold rounded-lg hover:bg-[#BF360C] transition-colors">
-                  Register
-                </button>
-              </div>
-            ))}
-          </div>
+      {/* CTA */}
+      <section className="py-14 px-4 bg-gradient-to-r from-[#F4511E] via-[#E65100] to-[#BF360C]">
+        <div className="max-w-2xl mx-auto text-center">
+          <h2 className="text-2xl font-bold text-white mb-3">Ready to join the community?</h2>
+          <p className="text-orange-100 text-sm mb-6">Start contributing, learning, and connecting with engineers worldwide.</p>
+          <Link href="/signup"
+            className="inline-flex items-center gap-2 px-8 py-3.5 bg-white text-[#E65100] font-bold rounded-xl hover:bg-orange-50 transition-all shadow-md">
+            Create Free Account <ArrowRight size={16} />
+          </Link>
         </div>
       </section>
 
-      {/* Social Links */}
-      <section className="py-14 bg-white border-t border-gray-200">
-        <div className="max-w-[1280px] mx-auto px-6 text-center">
-          <h2 className="text-2xl font-bold text-[#071A30] mb-4">Follow Us</h2>
-          <p className="text-gray-600 mb-6">
-            Stay updated with the latest news, tutorials, and community updates.
-          </p>
-          <div className="flex items-center justify-center gap-4">
-            <a
-              href="https://github.com"
-              target="_blank"
-              rel="noopener noreferrer"
-              className="w-12 h-12 rounded-full bg-gray-100 flex items-center justify-center hover:bg-[#E65100] hover:text-white transition-colors"
-            >
-              <Github size={20} />
-            </a>
-            <a
-              href="https://twitter.com"
-              target="_blank"
-              rel="noopener noreferrer"
-              className="w-12 h-12 rounded-full bg-gray-100 flex items-center justify-center hover:bg-[#E65100] hover:text-white transition-colors"
-            >
-              <Twitter size={20} />
-            </a>
-            <a
-              href="https://linkedin.com"
-              target="_blank"
-              rel="noopener noreferrer"
-              className="w-12 h-12 rounded-full bg-gray-100 flex items-center justify-center hover:bg-[#E65100] hover:text-white transition-colors"
-            >
-              <Linkedin size={20} />
-            </a>
-          </div>
-        </div>
-      </section>
     </div>
   )
 }

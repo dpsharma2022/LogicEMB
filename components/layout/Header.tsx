@@ -198,6 +198,14 @@ export default function Header() {
                         className="flex items-center gap-3 px-4 py-2.5 text-sm text-gray-700 hover:bg-gray-50 hover:text-[#E65100]">
                         <Settings size={16} /> My Courses
                       </Link>
+                      <Link href="/order-history" onClick={() => setProfileOpen(false)}
+                        className="flex items-center gap-3 px-4 py-2.5 text-sm text-gray-700 hover:bg-gray-50 hover:text-[#E65100]">
+                        <Settings size={16} /> Order History
+                      </Link>
+                      <Link href="/settings" onClick={() => setProfileOpen(false)}
+                        className="flex items-center gap-3 px-4 py-2.5 text-sm text-gray-700 hover:bg-gray-50 hover:text-[#E65100]">
+                        <Settings size={16} /> Settings
+                      </Link>
                       <div className="border-t border-gray-100 mt-1 pt-1">
                         <button onClick={handleSignOut}
                           className="flex items-center gap-3 w-full px-4 py-2.5 text-sm text-red-600 hover:bg-red-50">

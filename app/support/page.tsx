@@ -1,314 +1,180 @@
 'use client'
 
 import { useState } from 'react'
-import { useRouter } from 'next/navigation'
 import Link from 'next/link'
-import { Search, BookOpen, MessageCircle, FileText, Video, HelpCircle, ArrowRight, Mail, Phone } from 'lucide-react'
+import { Search, ChevronDown, ChevronUp, Mail, MessageCircle, BookOpen, CreditCard, User, Shield, ArrowRight, Zap } from 'lucide-react'
+
+const FAQS = [
+  {
+    category: 'Courses',
+    icon: <BookOpen size={16} />,
+    questions: [
+      { q: 'How do I access a course after purchasing?', a: 'After successful payment, the course is instantly added to your "My Courses" page. You can start learning immediately with lifetime access.' },
+      { q: 'Can I download course content for offline viewing?', a: 'Currently, courses are available for online streaming only. We are working on offline download support for a future update.' },
+      { q: 'Is there a certificate upon course completion?', a: 'Yes! Once you complete all lessons in a course, a verified Certificate of Completion is automatically generated and available in your profile under Certificates.' },
+      { q: 'How long do I have access to a purchased course?', a: 'All purchased courses come with lifetime access. You can revisit the content anytime, even after course updates.' },
+    ],
+  },
+  {
+    category: 'Billing & Payments',
+    icon: <CreditCard size={16} />,
+    questions: [
+      { q: 'What payment methods are accepted?', a: 'We accept all major credit/debit cards (Visa, MasterCard, RuPay), UPI, net banking, and popular wallets. All transactions are secured with 256-bit SSL encryption.' },
+      { q: 'Is there a refund policy?', a: 'Yes, we offer a 30-day money-back guarantee. If you are not satisfied with a course, contact our support team within 30 days of purchase for a full refund.' },
+      { q: 'Will I receive an invoice for my purchase?', a: 'Yes, a detailed invoice including GST breakdown is sent to your registered email immediately after a successful payment. You can also download it from Order History.' },
+      { q: 'Are course prices inclusive of GST?', a: 'Course prices shown on the website are exclusive of GST. An 18% GST is added at checkout as per Indian tax regulations.' },
+    ],
+  },
+  {
+    category: 'Account',
+    icon: <User size={16} />,
+    questions: [
+      { q: 'How do I reset my password?', a: 'Click "Forgot Password" on the login page. Enter your registered email to receive an OTP. Use the OTP on the Reset Password page to set a new password.' },
+      { q: 'Can I change my registered email address?', a: 'Email changes are not supported directly from settings for security reasons. Please contact support at official@logicemb.com with your request and verification details.' },
+      { q: 'How do I delete my account?', a: 'To delete your account, please contact our support team. Note that account deletion is irreversible and you will lose access to all purchased courses and certificates.' },
+    ],
+  },
+  {
+    category: 'Technical',
+    icon: <Shield size={16} />,
+    questions: [
+      { q: 'Which browsers are supported?', a: 'LogicEMB works best on the latest versions of Chrome, Firefox, Edge, and Safari. We recommend keeping your browser updated for the best experience.' },
+      { q: 'The video is not loading. What should I do?', a: 'Try refreshing the page, clearing browser cache, or switching browsers. If the issue persists, check your internet connection or contact support.' },
+    ],
+  },
+]
+
+const QUICK_LINKS = [
+  { icon: <BookOpen size={16} />, label: 'Browse Courses', href: '/courses' },
+  { icon: <User size={16} />, label: 'My Profile', href: '/profile' },
+  { icon: <CreditCard size={16} />, label: 'Order History', href: '/order-history' },
+  { icon: <Shield size={16} />, label: 'Account Settings', href: '/settings' },
+]
 
 export default function SupportPage() {
-  const router = useRouter()
-  const [searchQuery, setSearchQuery] = useState('')
+  const [search, setSearch] = useState('')
+  const [openItem, setOpenItem] = useState<string | null>(null)
 
-  const handleSearch = (e: React.FormEvent) => {
-    e.preventDefault()
-    if (searchQuery.trim()) {
-      router.push(`/search?q=${encodeURIComponent(searchQuery.trim())}&type=support`)
-    }
-  }
-
-  const supportCategories = [
-    {
-      icon: <BookOpen className="text-[#E65100]" size={32} />,
-      title: 'Getting Started',
-      description: 'New to LogicEMB? Start here with beginner guides and setup instructions.',
-      articles: 24,
-      link: '/support/getting-started',
-    },
-    {
-      icon: <Video className="text-[#E65100]" size={32} />,
-      title: 'Video Tutorials',
-      description: 'Watch step-by-step video guides for courses, projects, and tools.',
-      articles: 18,
-      link: '/support/videos',
-    },
-    {
-      icon: <FileText className="text-[#E65100]" size={32} />,
-      title: 'Documentation',
-      description: 'Complete technical documentation for all programming languages and hardware.',
-      articles: 150,
-      link: '/docs',
-    },
-    {
-      icon: <MessageCircle className="text-[#E65100]" size={32} />,
-      title: 'Community Forum',
-      description: 'Ask questions and get help from the community and our team.',
-      articles: '12K+',
-      link: '/community',
-    },
-  ]
-
-  const popularArticles = [
-    {
-      title: 'How to create an account and get started',
-      category: 'Account',
-      views: '15.2K',
-      helpful: '98%',
-    },
-    {
-      title: 'Troubleshooting common login issues',
-      category: 'Account',
-      views: '12.8K',
-      helpful: '95%',
-    },
-    {
-      title: 'How to enroll in courses and track progress',
-      category: 'Courses',
-      views: '11.5K',
-      helpful: '97%',
-    },
-    {
-      title: 'Understanding certificate requirements',
-      category: 'Certificates',
-      views: '9.3K',
-      helpful: '96%',
-    },
-    {
-      title: 'Setting up your development environment',
-      category: 'Technical',
-      views: '8.7K',
-      helpful: '94%',
-    },
-  ]
-
-  const quickHelp = [
-    {
-      icon: <Mail className="text-[#E65100]" size={24} />,
-      title: 'Email Support',
-      description: 'Get help via email',
-      action: 'support@logicemb.com',
-      link: 'mailto:support@logicemb.com',
-    },
-    {
-      icon: <Phone className="text-[#E65100]" size={24} />,
-      title: 'Phone Support',
-      description: 'Mon-Fri, 9am-6pm EST',
-      action: '+1 (555) 123-4567',
-      link: 'tel:+15551234567',
-    },
-    {
-      icon: <MessageCircle className="text-[#E65100]" size={24} />,
-      title: 'Live Chat',
-      description: 'Chat with our team',
-      action: 'Start Chat',
-      link: '#',
-    },
-    {
-      icon: <HelpCircle className="text-[#E65100]" size={24} />,
-      title: 'Submit Ticket',
-      description: 'Report an issue',
-      action: 'Create Ticket',
-      link: '/support/ticket',
-    },
-  ]
-
-  const faqs = [
-    {
-      category: 'Account & Billing',
-      questions: [
-        'How do I reset my password?',
-        'How do I update my email address?',
-        'How do I cancel my subscription?',
-        'What payment methods do you accept?',
-      ],
-    },
-    {
-      category: 'Courses & Learning',
-      questions: [
-        'How do I access course materials?',
-        'Can I download videos for offline viewing?',
-        'How long do I have access to courses?',
-        'Are certificates provided?',
-      ],
-    },
-    {
-      category: 'Technical Support',
-      questions: [
-        'Which browsers are supported?',
-        'Video playback issues - what to do?',
-        'How to report a bug or error?',
-        'Mobile app availability?',
-      ],
-    },
-  ]
+  const allQuestions = FAQS.flatMap((cat) => cat.questions.map((q) => ({ ...q, category: cat.category })))
+  const filtered = search.trim()
+    ? allQuestions.filter((q) => q.q.toLowerCase().includes(search.toLowerCase()) || q.a.toLowerCase().includes(search.toLowerCase()))
+    : null
 
   return (
-    <div className="min-h-screen bg-white">
-      {/* Hero Section */}
-      <section className="bg-gradient-to-br from-[#071A30] to-[#0D2847] text-white py-16">
-        <div className="max-w-[1280px] mx-auto px-6">
-          <div className="max-w-3xl mx-auto text-center">
-            <h1 className="text-4xl md:text-5xl font-bold mb-4">
-              How Can We Help You?
-            </h1>
-            <p className="text-lg text-gray-300 mb-8">
-              Search our knowledge base or browse categories to find answers
-            </p>
+    <div className="min-h-screen bg-[#F5F7FA]">
 
-            {/* Search Bar */}
-            <form onSubmit={handleSearch} className="relative max-w-2xl mx-auto">
-              <Search size={20} className="absolute left-4 top-1/2 -translate-y-1/2 text-gray-400" />
-              <input
-                type="text"
-                placeholder="Search for help articles, guides, or FAQs..."
-                value={searchQuery}
-                onChange={(e) => setSearchQuery(e.target.value)}
-                className="w-full pl-12 pr-4 py-4 text-gray-900 rounded-lg border border-gray-300 focus:outline-none focus:ring-2 focus:ring-[#E65100]"
-              />
-            </form>
-          </div>
+      {/* Hero */}
+      <section className="bg-gradient-to-br from-[#071A30] to-[#0d2a4a] py-16 px-4 text-center">
+        <span className="inline-flex items-center gap-2 px-4 py-1.5 bg-white/10 text-orange-300 text-xs font-semibold rounded-full border border-white/10 mb-5">
+          <Zap size={13} /> Help Center
+        </span>
+        <h1 className="text-3xl md:text-4xl font-bold text-white mb-3">How can we help you?</h1>
+        <p className="text-gray-400 text-sm mb-8 max-w-md mx-auto">Search our knowledge base or browse the FAQs below.</p>
+        <div className="relative max-w-xl mx-auto">
+          <Search className="absolute left-4 top-1/2 -translate-y-1/2 text-gray-400" size={18} />
+          <input type="text" value={search} onChange={(e) => setSearch(e.target.value)}
+            className="w-full pl-12 pr-4 py-4 rounded-2xl bg-white text-gray-700 text-sm placeholder-gray-400 focus:outline-none focus:ring-4 focus:ring-orange-500/20 shadow-sm"
+            placeholder="Search for answers... (e.g. refund, certificate, login)" />
         </div>
       </section>
 
-      {/* Support Categories */}
-      <section className="py-14 bg-[#F9F9F9]">
-        <div className="max-w-[1280px] mx-auto px-6">
-          <h2 className="text-2xl font-bold text-[#071A30] mb-8 text-center">Browse by Category</h2>
-          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6">
-            {supportCategories.map((category, idx) => (
-              <Link
-                key={idx}
-                href={category.link}
-                className="bg-white p-6 rounded-xl border border-gray-200 hover:border-[#E65100] hover:shadow-lg transition-all group"
-              >
-                <div className="mb-4">{category.icon}</div>
-                <h3 className="font-bold text-[#071A30] mb-2 group-hover:text-[#E65100] transition-colors">
-                  {category.title}
-                </h3>
-                <p className="text-sm text-gray-600 mb-4 leading-relaxed">{category.description}</p>
-                <div className="flex items-center justify-between text-sm">
-                  <span className="text-gray-500">{category.articles} articles</span>
-                  <ArrowRight className="text-gray-400 group-hover:text-[#E65100] transition-colors" size={16} />
+      <div className="max-w-5xl mx-auto px-4 py-12 space-y-10">
+
+        {/* Search results */}
+        {filtered && (
+          <div className="bg-white rounded-2xl border border-gray-100 shadow-sm overflow-hidden">
+            <div className="px-6 py-4 border-b border-gray-100">
+              <p className="text-sm font-semibold text-gray-600">{filtered.length} result{filtered.length !== 1 ? 's' : ''} for &ldquo;{search}&rdquo;</p>
+            </div>
+            {filtered.length === 0 ? (
+              <div className="px-6 py-10 text-center">
+                <p className="text-gray-500 text-sm mb-3">No results found for &ldquo;{search}&rdquo;</p>
+                <button onClick={() => setSearch('')} className="text-sm text-[#E65100] font-medium hover:underline">Clear search</button>
+              </div>
+            ) : (
+              <div className="divide-y divide-gray-50">
+                {filtered.map((item, i) => (
+                  <div key={i} className="p-6">
+                    <span className="text-xs font-semibold text-[#E65100] bg-orange-50 px-2 py-0.5 rounded-full border border-orange-100 mb-2 inline-block">{item.category}</span>
+                    <p className="text-sm font-semibold text-[#071A30] mb-2">{item.q}</p>
+                    <p className="text-sm text-gray-500 leading-relaxed">{item.a}</p>
+                  </div>
+                ))}
+              </div>
+            )}
+          </div>
+        )}
+
+        {/* Quick links */}
+        {!filtered && (
+          <div className="grid grid-cols-2 sm:grid-cols-4 gap-4">
+            {QUICK_LINKS.map((link) => (
+              <Link key={link.href} href={link.href}
+                className="bg-white rounded-2xl border border-gray-100 shadow-sm p-5 text-center hover:border-orange-100 hover:shadow-md transition-all group">
+                <div className="w-10 h-10 rounded-xl bg-orange-50 flex items-center justify-center mx-auto mb-3 group-hover:bg-orange-100 transition-colors">
+                  <span className="text-[#E65100]">{link.icon}</span>
                 </div>
+                <p className="text-sm font-semibold text-[#071A30]">{link.label}</p>
               </Link>
             ))}
           </div>
-        </div>
-      </section>
+        )}
 
-      {/* Popular Articles */}
-      <section className="py-14 bg-white">
-        <div className="max-w-[1280px] mx-auto px-6">
-          <h2 className="text-2xl font-bold text-[#071A30] mb-8">Popular Help Articles</h2>
-          <div className="space-y-4">
-            {popularArticles.map((article, idx) => (
-              <div
-                key={idx}
-                className="bg-white border border-gray-200 rounded-lg p-5 hover:border-[#E65100] hover:shadow-md transition-all cursor-pointer group"
-              >
-                <div className="flex items-start justify-between gap-4">
-                  <div className="flex-1">
-                    <div className="flex items-center gap-2 mb-2">
-                      <span className="text-xs font-semibold text-[#E65100] bg-[#E65100]/10 px-2 py-0.5 rounded">
-                        {article.category}
-                      </span>
-                      <span className="text-xs text-gray-500">👁️ {article.views} views</span>
-                      <span className="text-xs text-gray-500">✓ {article.helpful} helpful</span>
-                    </div>
-                    <h3 className="text-base font-semibold text-[#071A30] group-hover:text-[#E65100] transition-colors">
-                      {article.title}
-                    </h3>
+        {/* FAQ sections */}
+        {!filtered && FAQS.map((cat) => (
+          <div key={cat.category} className="bg-white rounded-2xl border border-gray-100 shadow-sm overflow-hidden">
+            <div className="px-6 py-4 border-b border-gray-100 flex items-center gap-3">
+              <div className="w-8 h-8 rounded-lg bg-orange-50 flex items-center justify-center text-[#E65100]">
+                {cat.icon}
+              </div>
+              <h2 className="text-base font-bold text-[#071A30]">{cat.category}</h2>
+            </div>
+            <div className="divide-y divide-gray-50">
+              {cat.questions.map((item, i) => {
+                const key = `${cat.category}-${i}`
+                const isOpen = openItem === key
+                return (
+                  <div key={i}>
+                    <button onClick={() => setOpenItem(isOpen ? null : key)}
+                      className="w-full flex items-center justify-between gap-4 px-6 py-4 text-left hover:bg-gray-50 transition-colors">
+                      <p className="text-sm font-semibold text-[#071A30]">{item.q}</p>
+                      {isOpen ? <ChevronUp size={16} className="text-[#E65100] shrink-0" /> : <ChevronDown size={16} className="text-gray-400 shrink-0" />}
+                    </button>
+                    {isOpen && (
+                      <div className="px-6 pb-5">
+                        <p className="text-sm text-gray-500 leading-relaxed">{item.a}</p>
+                      </div>
+                    )}
                   </div>
-                  <ArrowRight className="text-gray-400 group-hover:text-[#E65100] transition-colors shrink-0" size={20} />
-                </div>
-              </div>
-            ))}
+                )
+              })}
+            </div>
           </div>
-        </div>
-      </section>
+        ))}
 
-      {/* Quick Help */}
-      <section className="py-14 bg-[#F9F9F9]">
-        <div className="max-w-[1280px] mx-auto px-6">
-          <div className="text-center mb-10">
-            <h2 className="text-2xl font-bold text-[#071A30] mb-3">Need More Help?</h2>
-            <p className="text-gray-600">Our support team is here to assist you</p>
+        {/* Contact support */}
+        <div className="bg-gradient-to-r from-[#071A30] to-[#0d2a4a] rounded-2xl p-8 text-center">
+          <div className="w-14 h-14 rounded-2xl bg-white/10 flex items-center justify-center mx-auto mb-4">
+            <MessageCircle size={26} className="text-orange-300" />
           </div>
-          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6">
-            {quickHelp.map((help, idx) => (
-              <div
-                key={idx}
-                className="bg-white p-6 rounded-xl border border-gray-200 hover:border-[#E65100] hover:shadow-lg transition-all text-center"
-              >
-                <div className="inline-flex items-center justify-center w-14 h-14 rounded-full bg-[#FFF3E0] mb-4">
-                  {help.icon}
-                </div>
-                <h3 className="font-bold text-[#071A30] mb-1">{help.title}</h3>
-                <p className="text-xs text-gray-600 mb-3">{help.description}</p>
-                <a
-                  href={help.link}
-                  className="text-sm font-semibold text-[#E65100] hover:text-[#BF360C] transition-colors"
-                >
-                  {help.action}
-                </a>
-              </div>
-            ))}
-          </div>
-        </div>
-      </section>
-
-      {/* FAQs */}
-      <section className="py-14 bg-white">
-        <div className="max-w-[1280px] mx-auto px-6">
-          <div className="text-center mb-10">
-            <h2 className="text-2xl font-bold text-[#071A30] mb-3">Frequently Asked Questions</h2>
-            <p className="text-gray-600">Quick answers to common questions</p>
-          </div>
-          <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
-            {faqs.map((section, idx) => (
-              <div key={idx} className="bg-white rounded-xl border border-gray-200 p-6">
-                <h3 className="font-bold text-[#071A30] mb-4">{section.category}</h3>
-                <ul className="space-y-3">
-                  {section.questions.map((question, qIdx) => (
-                    <li key={qIdx}>
-                      <a
-                        href="#"
-                        className="text-sm text-gray-700 hover:text-[#E65100] transition-colors flex items-start gap-2"
-                      >
-                        <HelpCircle size={16} className="shrink-0 mt-0.5 text-gray-400" />
-                        {question}
-                      </a>
-                    </li>
-                  ))}
-                </ul>
-              </div>
-            ))}
-          </div>
-        </div>
-      </section>
-
-      {/* Still Need Help */}
-      <section className="py-14 bg-[#071A30] text-white">
-        <div className="max-w-[1280px] mx-auto px-6 text-center">
-          <h2 className="text-3xl font-bold mb-4">Still Need Help?</h2>
-          <p className="text-gray-300 mb-8 max-w-2xl mx-auto">
-            Can't find what you're looking for? Our support team is ready to help you with any questions.
+          <h2 className="text-xl font-bold text-white mb-2">Still need help?</h2>
+          <p className="text-gray-400 text-sm mb-6 max-w-sm mx-auto">
+            Our support team responds within 24 hours on working days.
           </p>
-          <div className="flex flex-wrap gap-4 justify-center">
-            <Link
-              href="/contact"
-              className="px-6 py-3 bg-[#E65100] text-white font-semibold rounded-lg hover:bg-[#BF360C] transition-colors"
-            >
-              Contact Support
-            </Link>
-            <Link
-              href="/community"
-              className="px-6 py-3 bg-white/10 backdrop-blur-sm text-white font-semibold rounded-lg border border-white/20 hover:bg-white/20 transition-colors"
-            >
-              Visit Community
+          <div className="flex flex-col sm:flex-row gap-3 justify-center">
+            <a href="mailto:official@logicemb.com"
+              className="inline-flex items-center justify-center gap-2 px-6 py-3 bg-gradient-to-r from-[#F4511E] to-[#BF360C] text-white font-semibold rounded-xl hover:brightness-105 transition-all text-sm">
+              <Mail size={15} /> Email Support
+            </a>
+            <Link href="/contact"
+              className="inline-flex items-center justify-center gap-2 px-6 py-3 bg-white/10 border border-white/20 text-white font-semibold rounded-xl hover:bg-white/20 transition-all text-sm">
+              Contact Form <ArrowRight size={15} />
             </Link>
           </div>
+          <p className="text-gray-500 text-xs mt-4">official@logicemb.com · Mon–Sat, 9AM–6PM IST</p>
         </div>
-      </section>
+
+      </div>
     </div>
   )
 }
