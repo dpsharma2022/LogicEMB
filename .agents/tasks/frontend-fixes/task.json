@@ -1,7 +1,0 @@
-{
-  "task_id": "frontend-fixes",
-  "task_description": "Fix all 43 frontend issues identified in audit: implement missing functionality, connect forms to APIs, improve UX, and ensure all navigation works correctly",
-  "status": "pending",
-  "feature_order": ["FEAT-001", "FEAT-002", "FEAT-003"],
-  "blocked_reason": null
-}
