@@ -4,6 +4,7 @@ import { useEffect, useState } from 'react'
 import { useRouter } from 'next/navigation'
 import Link from 'next/link'
 import { BookOpen, Clock, ChevronRight, Search, GraduationCap, ArrowRight } from 'lucide-react'
+import Image from 'next/image'
 import { useAuth } from '@/lib/contexts/auth-context'
 import { apiRequest } from '@/lib/api-client'
 
@@ -118,7 +119,7 @@ export default function MyCoursesPage() {
                 {/* Thumbnail */}
                 <div className="w-24 h-20 rounded-xl bg-gradient-to-br from-orange-50 to-orange-100 flex items-center justify-center shrink-0 overflow-hidden">
                   {course.thumbnail_url ? (
-                    <img src={course.thumbnail_url} alt={course.title} className="w-full h-full object-cover" />
+                    <Image src={course.thumbnail_url} alt={course.title} width={96} height={80} className="w-full h-full object-cover" />
                   ) : (
                     <BookOpen size={28} className="text-[#E65100]" />
                   )}

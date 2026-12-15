@@ -52,8 +52,7 @@ export default function ProfilePage() {
                 <h1 className="text-xl font-bold text-[#071A30]">{user.full_name}</h1>
                 <span className="inline-flex items-center gap-1 text-xs font-medium text-[#E65100] bg-orange-50 px-2.5 py-1 rounded-full border border-orange-100">
                   <Shield size={11} />
-                  {user.role === 'admin' ? 'Admin' : 'Member'}
-                </span>
+                  {user.role === 'admin' ? 'Admin' : 'Member'}                </span>
               </div>
             </div>
 

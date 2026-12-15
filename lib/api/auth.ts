@@ -9,6 +9,7 @@ export interface AuthUser {
   id: number
   full_name: string
   email: string
+  role?: string
 }
 
 export interface LoginData {
