@@ -55,9 +55,10 @@ def send_otp_email(to_email: str, full_name: str, otp: str) -> bool:
         <tr><td align="center">
           <table width="520" cellpadding="0" cellspacing="0" style="background:#ffffff;border-radius:12px;overflow:hidden;box-shadow:0 2px 8px rgba(0,0,0,0.08);">
             <tr>
-              <td style="background:linear-gradient(135deg,#F4511E,#E65100);padding:32px;text-align:center;">
-                <h1 style="color:#ffffff;margin:0;font-size:24px;letter-spacing:1px;">LogicEMB</h1>
-                <p style="color:rgba(255,255,255,0.85);margin:6px 0 0;font-size:13px;">Electronics & Programming Learning Platform</p>
+              <td style="background:linear-gradient(135deg,#F4511E,#E65100);padding:28px 32px;text-align:center;">
+                <img src="https://logicemb.com/only%20logo.png" alt="LogicEMB" width="56" height="56" style="display:block;margin:0 auto 12px;border-radius:12px;background:#fff;padding:6px;" />
+                <h1 style="color:#ffffff;margin:0;font-size:22px;letter-spacing:0.5px;">LogicEMB</h1>
+                <p style="color:rgba(255,255,255,0.85);margin:4px 0 0;font-size:12px;">Electronics & Programming Learning Platform</p>
               </td>
             </tr>
             <tr>
@@ -96,9 +97,10 @@ def send_password_reset_email(to_email: str, full_name: str, reset_token: str) -
         <tr><td align="center">
           <table width="520" cellpadding="0" cellspacing="0" style="background:#ffffff;border-radius:12px;overflow:hidden;box-shadow:0 2px 8px rgba(0,0,0,0.08);">
             <tr>
-              <td style="background:linear-gradient(135deg,#F4511E,#E65100);padding:32px;text-align:center;">
-                <h1 style="color:#ffffff;margin:0;font-size:24px;letter-spacing:1px;">LogicEMB</h1>
-                <p style="color:rgba(255,255,255,0.85);margin:6px 0 0;font-size:13px;">Electronics & Programming Learning Platform</p>
+              <td style="background:linear-gradient(135deg,#F4511E,#E65100);padding:28px 32px;text-align:center;">
+                <img src="https://logicemb.com/only%20logo.png" alt="LogicEMB" width="56" height="56" style="display:block;margin:0 auto 12px;border-radius:12px;background:#fff;padding:6px;" />
+                <h1 style="color:#ffffff;margin:0;font-size:22px;letter-spacing:0.5px;">LogicEMB</h1>
+                <p style="color:rgba(255,255,255,0.85);margin:4px 0 0;font-size:12px;">Electronics & Programming Learning Platform</p>
               </td>
             </tr>
             <tr>
@@ -139,9 +141,10 @@ def send_welcome_email(to_email: str, full_name: str) -> bool:
         <tr><td align="center">
           <table width="520" cellpadding="0" cellspacing="0" style="background:#ffffff;border-radius:12px;overflow:hidden;box-shadow:0 2px 8px rgba(0,0,0,0.08);">
             <tr>
-              <td style="background:linear-gradient(135deg,#F4511E,#E65100);padding:32px;text-align:center;">
-                <h1 style="color:#ffffff;margin:0;font-size:24px;letter-spacing:1px;">LogicEMB</h1>
-                <p style="color:rgba(255,255,255,0.85);margin:6px 0 0;font-size:13px;">Electronics & Programming Learning Platform</p>
+              <td style="background:linear-gradient(135deg,#F4511E,#E65100);padding:28px 32px;text-align:center;">
+                <img src="https://logicemb.com/only%20logo.png" alt="LogicEMB" width="56" height="56" style="display:block;margin:0 auto 12px;border-radius:12px;background:#fff;padding:6px;" />
+                <h1 style="color:#ffffff;margin:0;font-size:22px;letter-spacing:0.5px;">LogicEMB</h1>
+                <p style="color:rgba(255,255,255,0.85);margin:4px 0 0;font-size:12px;">Electronics & Programming Learning Platform</p>
               </td>
             </tr>
             <tr>

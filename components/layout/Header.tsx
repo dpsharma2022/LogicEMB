@@ -194,7 +194,7 @@ export default function Header() {
                         className="flex items-center gap-3 px-4 py-2.5 text-sm text-gray-700 hover:bg-gray-50 hover:text-[#E65100]">
                         <User size={16} /> My Profile
                       </Link>
-                      <Link href="/courses" onClick={() => setProfileOpen(false)}
+                      <Link href="/my-courses" onClick={() => setProfileOpen(false)}
                         className="flex items-center gap-3 px-4 py-2.5 text-sm text-gray-700 hover:bg-gray-50 hover:text-[#E65100]">
                         <Settings size={16} /> My Courses
                       </Link>
