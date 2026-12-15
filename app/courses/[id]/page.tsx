@@ -1,6 +1,6 @@
 'use client'
 
-import { notFound } from 'next/navigation'
+import { notFound, useRouter } from 'next/navigation'
 import { useState, useEffect } from 'react'
 import Link from 'next/link'
 import {
@@ -30,6 +30,7 @@ import {
   ChapterResponse,
   LessonResponse,
 } from '@/lib/api/courses'
+import { useAuth } from '@/lib/contexts/auth-context'
 
 interface SyllabusModule {
   title: string
@@ -94,6 +95,8 @@ function mapApiToCourseDisplay(
 export default function CourseDetailPage({ params }: { params: { id: string } }) {
   const numericId = Number(params.id)
   const isLegacySlug = isNaN(numericId)
+  const { user } = useAuth()
+  const router = useRouter()
 
   const [course, setCourse] = useState<CourseDisplay | null>(null)
   const [loading, setLoading] = useState(true)
@@ -310,13 +313,19 @@ export default function CourseDetailPage({ params }: { params: { id: string } })
 
               {/* Enroll CTA in Sidebar */}
               <div className="p-4 bg-gray-50 border-t border-gray-200">
-                <Link
-                  href="/signup"
+                <button
+                  onClick={() => {
+                    if (!user) {
+                      router.push(`/login?redirect=/courses/${params.id}/enroll`)
+                    } else {
+                      router.push(`/courses/${params.id}/enroll`)
+                    }
+                  }}
                   className="w-full py-3 bg-gradient-to-r from-[#F4511E] via-[#E65100] to-[#BF360C] text-white font-bold rounded-lg shadow-lg hover:shadow-xl transition-all flex items-center justify-center gap-2"
                 >
                   <PlayCircle size={20} />
                   {course.price === 0 ? 'Enroll Free Now' : `Enroll — $${course.price}`}
-                </Link>
+                </button>
                 <div className="flex items-center justify-center gap-3 mt-3 text-xs text-gray-500">
                   <button
                     onClick={() => {
@@ -514,7 +523,15 @@ export default function CourseDetailPage({ params }: { params: { id: string } })
                 Join thousands of engineers mastering {course.category.toLowerCase()} with hands-on projects,
                 real-world examples, and industry-proven techniques.
               </p>
-              <button className="px-8 py-4 bg-gradient-to-r from-[#F4511E] via-[#E65100] to-[#BF360C] text-white font-bold rounded-lg shadow-xl hover:shadow-2xl transition-all text-lg flex items-center justify-center gap-2 mx-auto">
+              <button
+                onClick={() => {
+                  if (!user) {
+                    router.push(`/login?redirect=/courses/${params.id}/enroll`)
+                  } else {
+                    router.push(`/courses/${params.id}/enroll`)
+                  }
+                }}
+                className="px-8 py-4 bg-gradient-to-r from-[#F4511E] via-[#E65100] to-[#BF360C] text-white font-bold rounded-lg shadow-xl hover:shadow-2xl transition-all text-lg flex items-center justify-center gap-2 mx-auto">
                 <PlayCircle size={24} />
                 {course.price === 0
                   ? 'Enroll in This Course — 100% Free'
