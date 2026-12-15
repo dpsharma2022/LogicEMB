@@ -5,7 +5,6 @@ import Link from 'next/link'
 import Image from 'next/image'
 import { useRouter, useSearchParams } from 'next/navigation'
 import { Mail, Lock, Eye, EyeOff, User, Github, Shield } from 'lucide-react'
-import { login } from '@/lib/api/auth'
 import { ApiError } from '@/lib/api-client'
 import { useAuth } from '@/lib/contexts/auth-context'
 import { apiRequest } from '@/lib/api-client'
@@ -88,7 +87,7 @@ export default function SignUpPage() {
 
     setLoading(true)
     try {
-      await apiRequest('/users/verify-otp', {
+      const res = await apiRequest<{success: boolean; data: {access_token: string; token_type: string; user: {id: number; full_name: string; email: string}}}>('/users/verify-otp', {
         method: 'POST',
         body: JSON.stringify({
           email: formData.email,
@@ -98,9 +97,8 @@ export default function SignUpPage() {
         }),
       })
 
-      // Auto-login after successful verification
-      const authRes = await login({ email: formData.email, password: formData.password })
-      signIn(authRes.data.access_token, authRes.data.user)
+      // Use token from verify-otp response directly — no separate login call
+      signIn(res.data.access_token, res.data.user)
 
       const redirect = searchParams.get('redirect')
       router.push(redirect || '/')

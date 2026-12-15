@@ -1,11 +1,12 @@
 import threading
-from fastapi import APIRouter, Depends, HTTPException, BackgroundTasks
+from fastapi import APIRouter, Depends, HTTPException
 from sqlalchemy.orm import Session
 
 from app.schemas.user import UserCreate, UserResponse, OTPVerifyRequest, ResendOTPRequest
 from app.schemas.common import CommonResponse, ErrorResponse
 from app.core.response import success_response
 from app.core.dependencies import get_current_user
+from app.core.jwt import create_access_token
 from app.db.session import get_db
 from app.services.user_service import register_user, email_exists, create_verified_user
 from app.services.otp_service import create_otp, verify_otp
@@ -82,11 +83,19 @@ def verify_and_create_account(payload: OTPVerifyRequest, db: Session = Depends(g
     # Send welcome email in background — user gets instant response
     send_email_in_background(send_welcome_email, new_user.email, new_user.full_name)
 
+    # Return token directly — no separate login call needed
+    access_token = create_access_token(data={"sub": str(new_user.id)})
+
     return success_response(
         message="Account created successfully! Welcome to LogicEMB.",
         data={
-            "full_name": new_user.full_name,
-            "email": new_user.email,
+            "access_token": access_token,
+            "token_type": "bearer",
+            "user": {
+                "id": new_user.id,
+                "full_name": new_user.full_name,
+                "email": new_user.email,
+            }
         }
     )
 
