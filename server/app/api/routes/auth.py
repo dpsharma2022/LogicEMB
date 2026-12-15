@@ -1,3 +1,4 @@
+import threading
 from fastapi import APIRouter, Depends, HTTPException
 from sqlalchemy import select
 from sqlalchemy.orm import Session
@@ -12,6 +13,10 @@ from app.services.auth_service import authenticate_user
 from app.services.otp_service import create_otp, verify_otp
 from app.services.email_service import send_otp_email, send_password_reset_email
 from app.models.user import User
+
+
+def _bg(fn, *args):
+    threading.Thread(target=fn, args=args, daemon=True).start()
 
 router = APIRouter(tags=["Authentication"])
 
@@ -66,7 +71,7 @@ def forgot_password(payload: ForgotPasswordRequest, db: Session = Depends(get_db
         )
 
     otp_code = create_otp(db, payload.email, purpose="password_reset")
-    send_otp_email(payload.email, user.full_name, otp_code)
+    _bg(send_otp_email, payload.email, user.full_name, otp_code)
 
     return success_response(
         message="OTP sent to your email. Please check your inbox.",

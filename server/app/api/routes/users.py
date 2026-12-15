@@ -1,4 +1,5 @@
-from fastapi import APIRouter, Depends, HTTPException
+import threading
+from fastapi import APIRouter, Depends, HTTPException, BackgroundTasks
 from sqlalchemy.orm import Session
 
 from app.schemas.user import UserCreate, UserResponse, OTPVerifyRequest, ResendOTPRequest
@@ -10,6 +11,12 @@ from app.services.user_service import register_user, email_exists, create_verifi
 from app.services.otp_service import create_otp, verify_otp
 from app.services.email_service import send_otp_email, send_welcome_email
 from app.models.user import User
+
+
+def send_email_in_background(fn, *args):
+    """Fire-and-forget: run email function in a daemon thread."""
+    t = threading.Thread(target=fn, args=args, daemon=True)
+    t.start()
 
 router = APIRouter(tags=["Users"])
 
@@ -32,13 +39,8 @@ def initiate_register(user: UserCreate, db: Session = Depends(get_db)):
     # Generate and store OTP
     otp_code = create_otp(db, user.email, purpose="signup")
 
-    # Send OTP email (non-blocking — if email fails we still tell user to check)
-    email_sent = send_otp_email(user.email, user.full_name, otp_code)
-    if not email_sent:
-        raise HTTPException(
-            status_code=500,
-            detail="Failed to send OTP email. Please try again."
-        )
+    # Send OTP email in background — don't block the response
+    send_email_in_background(send_otp_email, user.email, user.full_name, otp_code)
 
     return success_response(
         message="OTP sent to your email. Please verify to complete registration.",
@@ -77,8 +79,8 @@ def verify_and_create_account(payload: OTPVerifyRequest, db: Session = Depends(g
     if new_user is None:
         raise HTTPException(status_code=409, detail="Email already registered")
 
-    # Send welcome email (best-effort)
-    send_welcome_email(new_user.email, new_user.full_name)
+    # Send welcome email in background — user gets instant response
+    send_email_in_background(send_welcome_email, new_user.email, new_user.full_name)
 
     return success_response(
         message="Account created successfully! Welcome to LogicEMB.",
@@ -106,9 +108,7 @@ def resend_otp(payload: ResendOTPRequest, db: Session = Depends(get_db)):
 
     # For signup we need a name — use email prefix as placeholder
     name = payload.email.split("@")[0]
-    email_sent = send_otp_email(payload.email, name, otp_code)
-    if not email_sent:
-        raise HTTPException(status_code=500, detail="Failed to send OTP. Please try again.")
+    send_email_in_background(send_otp_email, payload.email, name, otp_code)
 
     return success_response(
         message="New OTP sent successfully.",
