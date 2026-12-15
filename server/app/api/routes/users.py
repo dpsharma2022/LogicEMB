@@ -1,74 +1,130 @@
 from fastapi import APIRouter, Depends, HTTPException
 from sqlalchemy.orm import Session
 
-from app.schemas.user import UserCreate, UserResponse
+from app.schemas.user import UserCreate, UserResponse, OTPVerifyRequest, ResendOTPRequest
 from app.schemas.common import CommonResponse, ErrorResponse
 from app.core.response import success_response
 from app.core.dependencies import get_current_user
 from app.db.session import get_db
-from app.services.user_service import register_user
+from app.services.user_service import register_user, email_exists, create_verified_user
+from app.services.otp_service import create_otp, verify_otp
+from app.services.email_service import send_otp_email, send_welcome_email
 from app.models.user import User
 
 router = APIRouter(tags=["Users"])
 
 
 @router.post(
-    "/validate",
-    summary="Validate User Data",
-    description="Validates user registration data including full name, email, and password.",
-    response_description="User data validated successfully.",
+    "/register",
+    summary="Initiate Registration — Send OTP",
+    description="Checks if email is available, then sends a 6-digit OTP to the email. Account is NOT created yet.",
     response_model=CommonResponse,
     responses={
-        422: {
-            "model": ErrorResponse,
-            "description": "Validation Error"
-        }
+        409: {"model": ErrorResponse, "description": "Email already registered"},
+        422: {"model": ErrorResponse, "description": "Validation Error"},
     }
 )
-def validate_user(user: UserCreate):
-    user_data = UserResponse(
-        full_name=user.full_name,
-        email=user.email
-    )
+def initiate_register(user: UserCreate, db: Session = Depends(get_db)):
+    # Check email not already taken
+    if email_exists(db, user.email):
+        raise HTTPException(status_code=409, detail="Email already registered")
+
+    # Generate and store OTP
+    otp_code = create_otp(db, user.email, purpose="signup")
+
+    # Send OTP email (non-blocking — if email fails we still tell user to check)
+    email_sent = send_otp_email(user.email, user.full_name, otp_code)
+    if not email_sent:
+        raise HTTPException(
+            status_code=500,
+            detail="Failed to send OTP email. Please try again."
+        )
 
     return success_response(
-        message="User data validated successfully",
-        data=user_data.model_dump()
+        message="OTP sent to your email. Please verify to complete registration.",
+        data={"email": user.email}
     )
 
 
 @router.post(
-    "/register",
-    summary="Register New User",
-    description="Creates a new user account and securely hashes the password.",
+    "/verify-otp",
+    summary="Verify OTP and Create Account",
+    description="Verifies the OTP, creates the user account, and sends a welcome email.",
     response_model=CommonResponse,
     responses={
-        409: {
-            "model": ErrorResponse,
-            "description": "Email already registered"
-        },
-        422: {
-            "model": ErrorResponse,
-            "description": "Validation Error"
-        }
+        400: {"model": ErrorResponse, "description": "Invalid or expired OTP"},
+        409: {"model": ErrorResponse, "description": "Email already registered"},
+        422: {"model": ErrorResponse, "description": "Validation Error"},
     }
 )
-def create_user(user: UserCreate, db: Session = Depends(get_db)):
-    registered_user = register_user(db, user)
+def verify_and_create_account(payload: OTPVerifyRequest, db: Session = Depends(get_db)):
+    # Double-check email not taken
+    if email_exists(db, payload.email):
+        raise HTTPException(status_code=409, detail="Email already registered")
 
-    if registered_user is None:
-        raise HTTPException(
-            status_code=409,
-            detail="Email already registered"
-        )
+    # Verify OTP
+    is_valid, reason = verify_otp(db, payload.email, payload.otp, purpose="signup")
+    if not is_valid:
+        raise HTTPException(status_code=400, detail=reason)
 
-    user_data = UserResponse(
-        full_name=registered_user.full_name,
-        email=registered_user.email
+    # Create user
+    new_user = create_verified_user(
+        db,
+        full_name=payload.full_name,
+        email=payload.email,
+        password=payload.password,
     )
+    if new_user is None:
+        raise HTTPException(status_code=409, detail="Email already registered")
+
+    # Send welcome email (best-effort)
+    send_welcome_email(new_user.email, new_user.full_name)
 
     return success_response(
-        message="User registered successfully",
+        message="Account created successfully! Welcome to LogicEMB.",
+        data={
+            "full_name": new_user.full_name,
+            "email": new_user.email,
+        }
+    )
+
+
+@router.post(
+    "/resend-otp",
+    summary="Resend OTP",
+    description="Resends a fresh OTP to the given email for signup or password reset.",
+    response_model=CommonResponse,
+    responses={
+        422: {"model": ErrorResponse, "description": "Validation Error"},
+    }
+)
+def resend_otp(payload: ResendOTPRequest, db: Session = Depends(get_db)):
+    if payload.purpose == "signup" and email_exists(db, payload.email):
+        raise HTTPException(status_code=409, detail="Email already registered")
+
+    otp_code = create_otp(db, payload.email, purpose=payload.purpose)
+
+    # For signup we need a name — use email prefix as placeholder
+    name = payload.email.split("@")[0]
+    email_sent = send_otp_email(payload.email, name, otp_code)
+    if not email_sent:
+        raise HTTPException(status_code=500, detail="Failed to send OTP. Please try again.")
+
+    return success_response(
+        message="New OTP sent successfully.",
+        data={"email": payload.email}
+    )
+
+
+@router.post(
+    "/validate",
+    summary="Validate User Data",
+    response_model=CommonResponse,
+)
+def validate_user(user: UserCreate):
+    user_data = UserResponse(full_name=user.full_name, email=user.email)
+    return success_response(
+        message="User data validated successfully",
         data=user_data.model_dump()
     )
 
@@ -76,23 +132,18 @@ def create_user(user: UserCreate, db: Session = Depends(get_db)):
 @router.get(
     "/profile",
     summary="Get Current User Profile",
-    description="Returns the profile of the authenticated user.",
     response_model=CommonResponse,
     responses={
-        401: {
-            "model": ErrorResponse,
-            "description": "Unauthorized - Invalid or missing token"
-        }
+        401: {"model": ErrorResponse, "description": "Unauthorized"},
     }
 )
-def get_profile(
-    current_user: User = Depends(get_current_user)
-):
+def get_profile(current_user: User = Depends(get_current_user)):
     return success_response(
         message="Profile fetched successfully",
         data={
             "id": current_user.id,
             "full_name": current_user.full_name,
-            "email": current_user.email
+            "email": current_user.email,
+            "role": current_user.role,
         }
     )

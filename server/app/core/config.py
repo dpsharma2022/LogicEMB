@@ -18,5 +18,13 @@ class Settings:
         os.getenv("ACCESS_TOKEN_EXPIRE_MINUTES", "30")
     )
 
+    # Hostinger SMTP
+    SMTP_HOST: str = os.getenv("SMTP_HOST", "smtp.hostinger.com")
+    SMTP_PORT: int = int(os.getenv("SMTP_PORT", "465"))
+    SMTP_USERNAME: str = os.getenv("SMTP_USERNAME", "")
+    SMTP_PASSWORD: str = os.getenv("SMTP_PASSWORD", "")
+    EMAIL_FROM: str = os.getenv("EMAIL_FROM", "official@logicemb.com")
+    EMAIL_FROM_NAME: str = os.getenv("EMAIL_FROM_NAME", "LogicEMB")
+
 
 settings = Settings()

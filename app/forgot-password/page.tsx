@@ -3,17 +3,34 @@
 import { useState } from 'react'
 import Link from 'next/link'
 import Image from 'next/image'
-import { Mail, ArrowLeft, CheckCircle } from 'lucide-react'
+import { Mail, ArrowLeft, Shield } from 'lucide-react'
+import { apiRequest } from '@/lib/api-client'
+import { ApiError } from '@/lib/api-client'
+
+type Step = 'email' | 'sent'
 
 export default function ForgotPasswordPage() {
+  const [step, setStep] = useState<Step>('email')
   const [email, setEmail] = useState('')
-  const [isSubmitted, setIsSubmitted] = useState(false)
+  const [loading, setLoading] = useState(false)
+  const [error, setError] = useState<string | null>(null)
 
-  const handleSubmit = (e: React.FormEvent) => {
+  const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault()
-    // Handle forgot password logic here
-    console.log('Reset email sent to:', email)
-    setIsSubmitted(true)
+    setError(null)
+    setLoading(true)
+    try {
+      await apiRequest('/auth/forgot-password', {
+        method: 'POST',
+        body: JSON.stringify({ email }),
+      })
+      setStep('sent')
+    } catch (err) {
+      if (err instanceof ApiError) setError(err.message)
+      else setError('Something went wrong. Please try again.')
+    } finally {
+      setLoading(false)
+    }
   }
 
   return (
@@ -22,24 +39,22 @@ export default function ForgotPasswordPage() {
         {/* Logo */}
         <div className="text-center mb-8">
           <Link href="/" className="inline-block">
-            <Image
-              src="/only logo.png"
-              alt="LogicEMB"
-              width={80}
-              height={80}
-              className="mx-auto mb-4"
-            />
+            <Image src="/only logo.png" alt="LogicEMB" width={80} height={80} className="mx-auto mb-4" />
           </Link>
           <h1 className="text-3xl font-bold text-[#071A30] mb-2">Forgot Password?</h1>
-          <p className="text-gray-600">No worries, we'll send you reset instructions</p>
+          <p className="text-gray-600">No worries, we'll send you a reset OTP</p>
         </div>
 
-        {/* Form Card */}
         <div className="bg-white rounded-2xl shadow-xl border border-gray-200 p-8">
-          {!isSubmitted ? (
+          {step === 'email' ? (
             <>
               <form onSubmit={handleSubmit} className="space-y-6">
-                {/* Email */}
+                {error && (
+                  <div className="p-3 bg-red-50 border border-red-200 rounded-lg">
+                    <p className="text-sm text-red-800">{error}</p>
+                  </div>
+                )}
+
                 <div>
                   <label htmlFor="email" className="block text-sm font-semibold text-gray-700 mb-2">
                     Email Address
@@ -61,16 +76,15 @@ export default function ForgotPasswordPage() {
                   </p>
                 </div>
 
-                {/* Submit Button */}
                 <button
                   type="submit"
-                  className="w-full py-3 bg-gradient-to-r from-[#F4511E] via-[#E65100] to-[#BF360C] text-white font-semibold rounded-lg shadow-lg hover:shadow-xl hover:brightness-105 transition-all"
+                  disabled={loading}
+                  className="w-full py-3 bg-gradient-to-r from-[#F4511E] via-[#E65100] to-[#BF360C] text-white font-semibold rounded-lg shadow-lg hover:shadow-xl hover:brightness-105 transition-all disabled:opacity-60 disabled:cursor-not-allowed"
                 >
-                  Send Reset Instructions
+                  {loading ? 'Sending OTP...' : 'Send Reset OTP'}
                 </button>
               </form>
 
-              {/* Back to Login */}
               <Link
                 href="/login"
                 className="mt-6 flex items-center justify-center gap-2 text-sm font-medium text-gray-600 hover:text-[#E65100] transition-colors"
@@ -80,29 +94,38 @@ export default function ForgotPasswordPage() {
               </Link>
             </>
           ) : (
-            /* Success Message */
-            <div className="text-center py-4">
-              <div className="w-16 h-16 bg-green-100 rounded-full flex items-center justify-center mx-auto mb-4">
-                <CheckCircle className="text-green-600" size={32} />
+            /* OTP Sent */
+            <div className="text-center py-2">
+              <div className="w-16 h-16 bg-orange-50 border-2 border-orange-200 rounded-full flex items-center justify-center mx-auto mb-4">
+                <Shield className="text-[#E65100]" size={32} />
               </div>
-              <h2 className="text-xl font-bold text-[#071A30] mb-2">Check Your Email</h2>
-              <p className="text-gray-600 mb-6">
-                We've sent password reset instructions to <span className="font-semibold text-[#071A30]">{email}</span>
+              <h2 className="text-xl font-bold text-[#071A30] mb-2">OTP Sent!</h2>
+              <p className="text-gray-600 mb-2">
+                We've sent a 6-digit OTP to
               </p>
-              <div className="bg-gray-50 rounded-lg p-4 mb-6">
-                <p className="text-sm text-gray-600 mb-3">
-                  Didn't receive the email? Check your spam folder or:
+              <p className="font-semibold text-[#071A30] mb-6">{email}</p>
+
+              <Link
+                href={`/reset-password?email=${encodeURIComponent(email)}`}
+                className="block w-full py-3 bg-gradient-to-r from-[#F4511E] via-[#E65100] to-[#BF360C] text-white font-semibold rounded-lg shadow-lg hover:shadow-xl hover:brightness-105 transition-all text-center"
+              >
+                Enter OTP & Reset Password
+              </Link>
+
+              <div className="mt-4 text-sm text-gray-600">
+                <p>Didn&apos;t receive it? Check your spam folder or{' '}
+                  <button
+                    onClick={() => setStep('email')}
+                    className="text-[#E65100] font-medium hover:text-[#BF360C]"
+                  >
+                    try again
+                  </button>
                 </p>
-                <button
-                  onClick={() => setIsSubmitted(false)}
-                  className="text-sm font-medium text-[#E65100] hover:text-[#BF360C] transition-colors"
-                >
-                  Try another email address
-                </button>
               </div>
+
               <Link
                 href="/login"
-                className="inline-flex items-center gap-2 text-sm font-medium text-gray-600 hover:text-[#E65100] transition-colors"
+                className="mt-4 flex items-center justify-center gap-2 text-sm font-medium text-gray-600 hover:text-[#E65100] transition-colors"
               >
                 <ArrowLeft size={16} />
                 Back to Login
@@ -111,7 +134,6 @@ export default function ForgotPasswordPage() {
           )}
         </div>
 
-        {/* Help Text */}
         <div className="mt-6 text-center">
           <p className="text-sm text-gray-600">
             Need help?{' '}
