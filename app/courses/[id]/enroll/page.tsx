@@ -67,8 +67,19 @@ export default function EnrollPage() {
       setEnrolled(true)
       setTimeout(() => router.push('/my-courses'), 1500)
     } catch (err) {
-      if (err instanceof ApiError) alert(err.message)
-      else alert('Enrollment failed. Please try again.')
+      if (err instanceof ApiError) {
+        if (err.status === 401) {
+          // Token expired — clear and re-login
+          localStorage.removeItem('logicemb_token')
+          localStorage.removeItem('logicemb_user')
+          localStorage.removeItem('logicemb_token_expiry')
+          router.push(`/login?redirect=/courses/${params.id}/enroll`)
+        } else {
+          alert(err.message)
+        }
+      } else {
+        alert('Enrollment failed. Please try again.')
+      }
     } finally {
       setEnrolling(false)
     }
