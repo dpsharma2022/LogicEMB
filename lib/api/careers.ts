@@ -81,7 +81,7 @@ export interface JobApplicationUpdate {
 // Helper to get token from localStorage
 const getToken = () => {
   if (typeof window !== 'undefined') {
-    return localStorage.getItem('access_token') || undefined
+    return localStorage.getItem('logicemb_token') || undefined
   }
   return undefined
 }

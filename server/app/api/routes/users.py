@@ -1,11 +1,12 @@
 import threading
 from fastapi import APIRouter, Depends, HTTPException
+from sqlalchemy import select
 from sqlalchemy.orm import Session
 
 from app.schemas.user import UserCreate, UserResponse, OTPVerifyRequest, ResendOTPRequest
 from app.schemas.common import CommonResponse, ErrorResponse
 from app.core.response import success_response
-from app.core.dependencies import get_current_user
+from app.core.dependencies import get_current_user, get_current_admin_user
 from app.core.jwt import create_access_token
 from app.db.session import get_db
 from app.services.user_service import register_user, email_exists, create_verified_user
@@ -155,4 +156,33 @@ def get_profile(current_user: User = Depends(get_current_user)):
             "email": current_user.email,
             "role": current_user.role,
         }
+    )
+
+
+@router.get(
+    "/admin/list",
+    summary="Admin: List All Users",
+    response_model=CommonResponse,
+    responses={
+        401: {"model": ErrorResponse, "description": "Unauthorized"},
+        403: {"model": ErrorResponse, "description": "Admin only"},
+    }
+)
+def admin_list_users(
+    db: Session = Depends(get_db),
+    current_user: User = Depends(get_current_admin_user)
+):
+    users = db.scalars(select(User).order_by(User.created_at.desc())).all()
+    return success_response(
+        message="Users fetched",
+        data=[
+            {
+                "id": u.id,
+                "full_name": u.full_name,
+                "email": u.email,
+                "role": u.role,
+                "created_at": str(u.created_at),
+            }
+            for u in users
+        ]
     )
