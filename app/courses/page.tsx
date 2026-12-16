@@ -1,71 +1,82 @@
 'use client'
 
 import { useState, useMemo, useEffect } from 'react'
-import { useSearchParams } from 'next/navigation'
+import { useSearchParams, useRouter } from 'next/navigation'
 import Link from 'next/link'
 import {
-  Search,
-  BarChart2,
-  Clock,
-  BookOpen,
-  TrendingUp,
-  ArrowRight,
-  ShieldCheck,
-  Cpu
+  Search, BarChart2, Clock, BookOpen,
+  TrendingUp, ArrowRight, ShieldCheck, Cpu
 } from 'lucide-react'
 import { ALL_COURSES } from '@/lib/courses-data'
+import { apiRequest } from '@/lib/api-client'
+import { useAuth } from '@/lib/contexts/auth-context'
 
-const CATEGORIES = [
-  'All',
-  'PCB Design',
-  'Embedded Systems',
-  'Python',
-  'Electronics',
-  'Microcontrollers',
-  'IoT',
-  'JavaScript'
-]
-
+const CATEGORIES = ['All', 'PCB Design', 'Embedded Systems', 'Python', 'Electronics', 'Microcontrollers', 'IoT', 'JavaScript']
 const LEVELS = ['All Levels', 'Beginner', 'Intermediate', 'Advanced']
+
+interface ApiCourse {
+  id: number
+  title: string
+  description: string | null
+  price: number
+  thumbnail_url: string | null
+  is_published: boolean
+}
 
 export default function CoursesPage() {
   const searchParams = useSearchParams()
+  const router = useRouter()
+  const { user } = useAuth()
   const [selectedCategory, setSelectedCategory] = useState('All')
   const [selectedLevel, setSelectedLevel] = useState('All Levels')
   const [searchQuery, setSearchQuery] = useState('')
+  const [apiCourses, setApiCourses] = useState<ApiCourse[]>([])
 
-  // Initialize filters from URL params
+  useEffect(() => {
+    // Try to fetch from backend
+    apiRequest<ApiCourse[]>('/courses/')
+      .then((data) => { if (data && data.length > 0) setApiCourses(data) })
+      .catch(() => {}) // Fall back to static data silently
+  }, [])
+
   useEffect(() => {
     const categoryParam = searchParams.get('category')
     const levelParam = searchParams.get('level')
     const searchParam = searchParams.get('q')
-
-    if (categoryParam && CATEGORIES.includes(categoryParam)) {
-      setSelectedCategory(categoryParam)
-    }
-    if (levelParam && LEVELS.includes(levelParam)) {
-      setSelectedLevel(levelParam)
-    }
-    if (searchParam) {
-      setSearchQuery(searchParam)
-    }
+    if (categoryParam && CATEGORIES.includes(categoryParam)) setSelectedCategory(categoryParam)
+    if (levelParam && LEVELS.includes(levelParam)) setSelectedLevel(levelParam)
+    if (searchParam) setSearchQuery(searchParam)
   }, [searchParams])
 
   const filteredCourses = useMemo(() => {
     return ALL_COURSES.filter((course) => {
-      const matchesCategory =
-        selectedCategory === 'All' || course.category === selectedCategory
-
-      const matchesLevel =
-        selectedLevel === 'All Levels' || course.level === selectedLevel
-
+      const matchesCategory = selectedCategory === 'All' || course.category === selectedCategory
+      const matchesLevel = selectedLevel === 'All Levels' || course.level === selectedLevel
       const matchesSearch =
         course.title.toLowerCase().includes(searchQuery.toLowerCase()) ||
         course.description.toLowerCase().includes(searchQuery.toLowerCase())
-
       return matchesCategory && matchesLevel && matchesSearch
     })
   }, [selectedCategory, selectedLevel, searchQuery])
+
+  // Get numeric backend ID for a local course by matching title
+  const getBackendCourse = (localTitle: string): ApiCourse | undefined =>
+    apiCourses.find((c) => c.title.toLowerCase().trim() === localTitle.toLowerCase().trim())
+
+  const handleEnroll = (localCourse: typeof ALL_COURSES[0]) => {
+    const backendCourse = getBackendCourse(localCourse.title)
+    if (backendCourse) {
+      // Has real backend course — go to enroll page
+      if (user) {
+        router.push(`/courses/${backendCourse.id}/enroll`)
+      } else {
+        router.push(`/login?redirect=/courses/${backendCourse.id}/enroll`)
+      }
+    } else {
+      // No backend course yet — go to course detail page
+      router.push(`/courses/${localCourse.id}`)
+    }
+  }
 
   return (
     <div className="w-full bg-[#FAFAFA] min-h-screen">
@@ -257,12 +268,12 @@ export default function CoursesPage() {
                         <TrendingUp size={13} className="text-[#E65100]" />
                         {course.enrolled}
                       </span>
-                      <Link
-                        href={`/courses/${course.id}/enroll`}
+                      <button
+                        onClick={() => handleEnroll(course)}
                         className="inline-flex items-center gap-1 px-4 py-2 rounded-lg bg-[#E65100] text-white text-xs font-semibold hover:bg-[#BF360C] transition-colors"
                       >
-                        Enroll Free <ArrowRight size={13} />
-                      </Link>
+                        {getBackendCourse(course.title) ? 'Enroll Free' : 'View Course'} <ArrowRight size={13} />
+                      </button>
                     </div>
                   </div>
                 </div>
