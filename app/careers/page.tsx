@@ -1,49 +1,19 @@
+import { useEffect, useState } from 'react'
 import Link from 'next/link'
-import { Briefcase, MapPin, Clock, DollarSign, Users, TrendingUp, Heart, Zap, Award, Coffee } from 'lucide-react'
+import { Briefcase, MapPin, Clock, Users, TrendingUp, Heart, Award, Coffee } from 'lucide-react'
+import { getJobs, type JobPosting } from '@/lib/api/careers'
 
 export default function CareersPage() {
-  const openings = [
-    {
-      title: 'Senior Hardware Engineer',
-      department: 'Hardware',
-      location: 'Noida, India',
-      type: 'Full-time',
-      experience: '5+ years',
-      description: 'Lead PCB design projects, mentor junior engineers, and develop educational content for multi-layer board design.',
-    },
-    {
-      title: 'Embedded Systems Developer',
-      department: 'Firmware',
-      location: 'Remote',
-      type: 'Full-time',
-      experience: '3+ years',
-      description: 'Develop bare-metal firmware for ARM Cortex-M microcontrollers and create tutorial content for embedded systems courses.',
-    },
-    {
-      title: 'Content Creator - Electronics',
-      department: 'Education',
-      location: 'Hybrid',
-      type: 'Full-time',
-      experience: '2+ years',
-      description: 'Create video tutorials, write technical articles, and develop hands-on projects for electronics learners.',
-    },
-    {
-      title: 'Python Automation Engineer',
-      department: 'Software',
-      location: 'Remote',
-      type: 'Full-time',
-      experience: '3+ years',
-      description: 'Build test automation frameworks, develop PySerial/PyVISA scripts, and create Python programming courses.',
-    },
-    {
-      title: 'Technical Course Designer',
-      department: 'Education',
-      location: 'Noida, India',
-      type: 'Full-time',
-      experience: '4+ years',
-      description: 'Design comprehensive course curricula for electronics and embedded systems with hands-on projects.',
-    },
-  ]
+  const [openings, setOpenings] = useState<JobPosting[]>([])
+  const [jobsLoading, setJobsLoading] = useState(true)
+  const [jobsError, setJobsError] = useState(false)
+
+  useEffect(() => {
+    getJobs()
+      .then(setOpenings)
+      .catch(() => setJobsError(true))
+      .finally(() => setJobsLoading(false))
+  }, [])
 
   const benefits = [
     {
@@ -151,9 +121,15 @@ export default function CareersPage() {
             <p className="text-gray-600">Join our team in one of these roles</p>
           </div>
           <div className="max-w-4xl mx-auto space-y-5">
-            {openings.map((job, idx) => (
+            {jobsLoading ? (
+              <p className="text-center text-gray-500 py-8">Loading open positions...</p>
+            ) : jobsError ? (
+              <p className="text-center text-gray-500 py-8">Open positions are temporarily unavailable. Please try again later.</p>
+            ) : openings.length === 0 ? (
+              <p className="text-center text-gray-500 py-8">There are no open positions right now. Please check back soon.</p>
+            ) : openings.map((job) => (
               <div
-                key={idx}
+                key={job.id}
                 className="bg-white border border-gray-200 rounded-xl p-6 hover:border-[#E65100] hover:shadow-lg transition-all"
               >
                 <div className="flex flex-col md:flex-row md:items-start md:justify-between gap-4 mb-4">
@@ -182,7 +158,7 @@ export default function CareersPage() {
                 </div>
                 <p className="text-gray-600 leading-relaxed mb-4">{job.description}</p>
                 <Link
-                  href={`/careers/apply?position=${encodeURIComponent(job.title)}`}
+                  href={`/careers/apply?jobId=${job.id}`}
                   className="inline-flex items-center gap-2 px-5 py-2.5 bg-[#E65100] text-white font-semibold rounded-lg hover:bg-[#BF360C] transition-colors"
                 >
                   Apply Now
