@@ -1,10 +1,12 @@
 import threading
+import secrets
 from fastapi import APIRouter, Depends, HTTPException
 from sqlalchemy import select
 from sqlalchemy.orm import Session
 
 from app.db.session import get_db
 from app.schemas.auth import LoginRequest, ForgotPasswordRequest, ResetPasswordRequest
+from app.schemas.user import GoogleSyncRequest
 from app.schemas.common import CommonResponse, ErrorResponse
 from app.core.response import success_response
 from app.core.jwt import create_access_token
@@ -123,4 +125,45 @@ def reset_password(payload: ResetPasswordRequest, db: Session = Depends(get_db))
     return success_response(
         message="Password reset successfully. You can now login with your new password.",
         data={}
+    )
+
+
+@router.post(
+    "/google-sync",
+    summary="Google OAuth Sync",
+    description="Called by NextAuth after Google sign-in. Creates user if not exists, returns JWT.",
+    response_model=CommonResponse,
+)
+def google_sync(payload: GoogleSyncRequest, db: Session = Depends(get_db)):
+    email = payload.email.lower().strip()
+
+    user = db.scalar(select(User).where(User.email == email))
+
+    if user is None:
+        # Create new user (no password needed for OAuth users — set random hash)
+        random_password = secrets.token_hex(32)
+        user = User(
+            full_name=payload.full_name,
+            email=email,
+            hashed_password=hash_password(random_password),
+            role="user",
+        )
+        db.add(user)
+        db.commit()
+        db.refresh(user)
+
+    access_token = create_access_token(data={"sub": str(user.id)})
+
+    return success_response(
+        message="Google sign-in successful",
+        data={
+            "access_token": access_token,
+            "token_type": "bearer",
+            "user": {
+                "id": user.id,
+                "full_name": user.full_name,
+                "email": user.email,
+                "role": user.role,
+            }
+        }
     )

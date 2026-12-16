@@ -3,6 +3,7 @@ import { Inter } from 'next/font/google'
 import './globals.css'
 import LayoutContent from '@/components/layout/LayoutContent'
 import { AuthProvider } from '@/lib/contexts/auth-context'
+import { SessionProvider } from 'next-auth/react'
 
 const inter = Inter({ 
   subsets: ['latin'],
@@ -41,9 +42,11 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
   return (
     <html lang="en" className={inter.className}>
       <body className="min-h-screen flex flex-col bg-white text-gray-900 font-sans antialiased selection:bg-[#E65100] selection:text-white">
-        <AuthProvider>
-          <LayoutContent>{children}</LayoutContent>
-        </AuthProvider>
+        <SessionProvider>
+          <AuthProvider>
+            <LayoutContent>{children}</LayoutContent>
+          </AuthProvider>
+        </SessionProvider>
       </body>
     </html>
   )

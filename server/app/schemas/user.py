@@ -23,3 +23,9 @@ class OTPVerifyRequest(BaseModel):
 class ResendOTPRequest(BaseModel):
     email: EmailStr
     purpose: str = Field(default="signup")
+
+
+class GoogleSyncRequest(BaseModel):
+    email: EmailStr
+    full_name: str = Field(min_length=1, max_length=100)
+    google_id: str = Field(min_length=1, max_length=255)
