@@ -1,3 +1,5 @@
+'use client'
+
 import { useEffect, useState } from 'react'
 import Link from 'next/link'
 import { Briefcase, MapPin, Clock, Users, TrendingUp, Heart, Award, Coffee } from 'lucide-react'
