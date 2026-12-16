@@ -48,10 +48,10 @@ export default function EnrollPage() {
         .catch(() => setCourse({ id: Number(id), title: 'Course', description: null, price: 0 }))
         .finally(() => setCourseLoading(false))
     } else {
-      setCourse({ id: 0, title: 'Course', description: null, price: 0 })
-      setCourseLoading(false)
+      // Legacy slug like 'cc-01' — no numeric backend ID, redirect to courses
+      router.push('/courses')
     }
-  }, [params.id])
+  }, [params.id, router])
 
   const handleEnroll = async () => {
     if (!user) {
