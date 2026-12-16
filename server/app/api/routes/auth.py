@@ -9,14 +9,16 @@ from app.schemas.common import CommonResponse, ErrorResponse
 from app.core.response import success_response
 from app.core.jwt import create_access_token
 from app.core.security import hash_password
+from app.core.config import settings
 from app.services.auth_service import authenticate_user
 from app.services.otp_service import create_otp, verify_otp
-from app.services.email_service import send_otp_email, send_password_reset_email
+from app.services.email_service import send_otp_email
 from app.models.user import User
 
 
 def _bg(fn, *args):
     threading.Thread(target=fn, args=args, daemon=True).start()
+
 
 router = APIRouter(tags=["Authentication"])
 
@@ -24,21 +26,17 @@ router = APIRouter(tags=["Authentication"])
 @router.post(
     "/login",
     summary="User Login",
-    description="Authenticates user credentials and returns a JWT access token.",
     response_model=CommonResponse,
     responses={
         401: {"model": ErrorResponse, "description": "Invalid email or password"},
-        422: {"model": ErrorResponse, "description": "Validation Error"},
     }
 )
 def login_user(login_data: LoginRequest, db: Session = Depends(get_db)):
     user = authenticate_user(db, login_data)
-
     if user is None:
         raise HTTPException(status_code=401, detail="Invalid email or password")
 
     access_token = create_access_token(data={"sub": str(user.id)})
-
     return success_response(
         message="Login successful",
         data={
@@ -57,21 +55,35 @@ def login_user(login_data: LoginRequest, db: Session = Depends(get_db)):
 @router.post(
     "/forgot-password",
     summary="Request Password Reset OTP",
-    description="Sends a 6-digit OTP to the user's email for password reset. Always returns success to prevent email enumeration.",
+    description="Sends OTP for password reset. Admin email is protected — only the registered admin can reset the admin password.",
     response_model=CommonResponse,
 )
 def forgot_password(payload: ForgotPasswordRequest, db: Session = Depends(get_db)):
-    user = db.scalar(select(User).where(User.email == payload.email.lower()))
+    email = payload.email.lower().strip()
+    admin_email = settings.ADMIN_EMAIL.lower().strip()
 
-    # Always return success — don't reveal whether email exists
+    # Security: If someone requests reset for admin email but it's not from
+    # a valid request, silently return success (never reveal admin exists)
+    # The real check is — only process if user actually exists in DB
+    user = db.scalar(select(User).where(User.email == email))
+
+    # Always return same response — prevents email enumeration
+    generic_response = success_response(
+        message="If this email is registered, you will receive an OTP shortly.",
+        data={"email": payload.email}
+    )
+
     if user is None:
-        return success_response(
-            message="If this email is registered, you'll receive an OTP shortly.",
-            data={"email": payload.email}
-        )
+        return generic_response
 
-    otp_code = create_otp(db, payload.email, purpose="password_reset")
-    _bg(send_otp_email, payload.email, user.full_name, otp_code)
+    # Extra protection: admin email can only be reset if the request email
+    # exactly matches the hardcoded admin email in settings
+    if user.role == "admin" and email != admin_email:
+        # Someone is trying to reset an admin account with a different email
+        return generic_response
+
+    otp_code = create_otp(db, email, purpose="password_reset")
+    _bg(send_otp_email, email, user.full_name, otp_code)
 
     return success_response(
         message="OTP sent to your email. Please check your inbox.",
@@ -82,7 +94,6 @@ def forgot_password(payload: ForgotPasswordRequest, db: Session = Depends(get_db
 @router.post(
     "/reset-password",
     summary="Reset Password with OTP",
-    description="Verifies the OTP and updates the user's password.",
     response_model=CommonResponse,
     responses={
         400: {"model": ErrorResponse, "description": "Invalid or expired OTP"},
@@ -90,17 +101,22 @@ def forgot_password(payload: ForgotPasswordRequest, db: Session = Depends(get_db
     }
 )
 def reset_password(payload: ResetPasswordRequest, db: Session = Depends(get_db)):
+    email = payload.email.lower().strip()
+    admin_email = settings.ADMIN_EMAIL.lower().strip()
+
     # Verify OTP
-    is_valid, reason = verify_otp(db, payload.email, payload.otp, purpose="password_reset")
+    is_valid, reason = verify_otp(db, email, payload.otp, purpose="password_reset")
     if not is_valid:
         raise HTTPException(status_code=400, detail=reason)
 
-    # Find user
-    user = db.scalar(select(User).where(User.email == payload.email.lower()))
+    user = db.scalar(select(User).where(User.email == email))
     if user is None:
         raise HTTPException(status_code=404, detail="User not found")
 
-    # Update password
+    # Extra check: admin password can only be reset via exact admin email
+    if user.role == "admin" and email != admin_email:
+        raise HTTPException(status_code=403, detail="Unauthorized")
+
     user.hashed_password = hash_password(payload.new_password)
     db.commit()
 

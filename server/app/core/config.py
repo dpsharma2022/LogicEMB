@@ -29,5 +29,8 @@ class Settings:
     # Brevo API (production email sending)
     BREVO_API_KEY: str = os.getenv("BREVO_API_KEY", "")
 
+    # Admin email — only this address can reset admin password
+    ADMIN_EMAIL: str = os.getenv("ADMIN_EMAIL", "dpsh2022@gmail.com")
+
 
 settings = Settings()
