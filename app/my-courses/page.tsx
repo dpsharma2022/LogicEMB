@@ -3,20 +3,19 @@
 import { useEffect, useState } from 'react'
 import { useRouter } from 'next/navigation'
 import Link from 'next/link'
-import { BookOpen, Clock, ChevronRight, Search, GraduationCap, ArrowRight } from 'lucide-react'
 import Image from 'next/image'
+import { BookOpen, Clock, ChevronRight, Search, GraduationCap, ArrowRight, Award } from 'lucide-react'
 import { useAuth } from '@/lib/contexts/auth-context'
 import { apiRequest } from '@/lib/api-client'
 
 interface EnrolledCourse {
   id: number
-  title: string
-  slug: string
-  description: string | null
+  courseId: number
+  courseTitle: string
   thumbnail_url: string | null
   price: number
-  enrolled_at: string
-  progress?: number
+  enrolledAt: string
+  progress: number
 }
 
 export default function MyCoursesPage() {
@@ -34,9 +33,13 @@ export default function MyCoursesPage() {
 
   useEffect(() => {
     if (!user || !token) return
-    setLoading(false)
-    // Will populate from API when enrollment endpoint is ready
-    setCourses([])
+    apiRequest<{ data: { enrollments: EnrolledCourse[] } }>(
+      '/courses/my-enrollments',
+      { token }
+    )
+      .then((res) => setCourses(res.data.enrollments))
+      .catch(() => setCourses([]))
+      .finally(() => setLoading(false))
   }, [user, token])
 
   if (isLoading || (!user && !isLoading)) {
@@ -47,8 +50,10 @@ export default function MyCoursesPage() {
     )
   }
 
+  if (!user) return null
+
   const filtered = courses.filter((c) =>
-    c.title.toLowerCase().includes(search.toLowerCase())
+    c.courseTitle.toLowerCase().includes(search.toLowerCase())
   )
 
   return (
@@ -60,33 +65,35 @@ export default function MyCoursesPage() {
           <div>
             <h1 className="text-2xl font-bold text-[#071A30]">My Courses</h1>
             <p className="text-sm text-gray-500 mt-1">
-              {courses.length > 0
+              {loading ? 'Loading...' : courses.length > 0
                 ? `${courses.length} course${courses.length > 1 ? 's' : ''} enrolled`
                 : 'Your learning journey starts here'}
             </p>
           </div>
           <Link href="/courses"
             className="inline-flex items-center gap-2 px-4 py-2.5 bg-gradient-to-r from-[#F4511E] to-[#BF360C] text-white text-sm font-semibold rounded-xl shadow-sm hover:shadow-md hover:brightness-105 transition-all shrink-0">
-            Browse Courses
-            <ArrowRight size={15} />
+            Browse Courses <ArrowRight size={15} />
           </Link>
         </div>
 
-        {/* Search (only if has courses) */}
+        {/* Search */}
         {courses.length > 0 && (
           <div className="relative">
             <Search size={16} className="absolute left-4 top-1/2 -translate-y-1/2 text-gray-400" />
-            <input
-              type="text"
-              placeholder="Search your courses..."
-              value={search}
+            <input type="text" placeholder="Search your courses..." value={search}
               onChange={(e) => setSearch(e.target.value)}
-              className="w-full pl-11 pr-4 py-3 bg-white border border-gray-200 rounded-xl text-sm focus:outline-none focus:border-[#E65100] focus:ring-4 focus:ring-orange-50 transition-all"
-            />
+              className="w-full pl-11 pr-4 py-3 bg-white border border-gray-200 rounded-xl text-sm focus:outline-none focus:border-[#E65100] focus:ring-4 focus:ring-orange-50 transition-all" />
           </div>
         )}
 
-        {/* Empty State */}
+        {/* Loading */}
+        {loading && (
+          <div className="bg-white rounded-2xl border border-gray-100 shadow-sm p-12 flex items-center justify-center">
+            <div className="w-8 h-8 border-4 border-[#E65100] border-t-transparent rounded-full animate-spin" />
+          </div>
+        )}
+
+        {/* Empty state */}
         {!loading && courses.length === 0 && (
           <div className="bg-white rounded-2xl border border-gray-100 shadow-sm px-8 py-16 text-center">
             <div className="w-20 h-20 rounded-2xl bg-orange-50 border border-orange-100 flex items-center justify-center mx-auto mb-6">
@@ -98,9 +105,8 @@ export default function MyCoursesPage() {
             </p>
             <div className="flex flex-col sm:flex-row gap-3 justify-center">
               <Link href="/courses"
-                className="inline-flex items-center justify-center gap-2 px-6 py-3 bg-gradient-to-r from-[#F4511E] to-[#BF360C] text-white font-semibold rounded-xl shadow-sm hover:shadow-md hover:brightness-105 transition-all">
-                <BookOpen size={16} />
-                Explore Courses
+                className="inline-flex items-center justify-center gap-2 px-6 py-3 bg-gradient-to-r from-[#F4511E] to-[#BF360C] text-white font-semibold rounded-xl shadow-sm hover:brightness-105 transition-all">
+                <BookOpen size={16} /> Explore Courses
               </Link>
               <Link href="/tutorials"
                 className="inline-flex items-center justify-center gap-2 px-6 py-3 border border-gray-200 text-gray-700 font-semibold rounded-xl hover:bg-gray-50 transition-all">
@@ -110,8 +116,8 @@ export default function MyCoursesPage() {
           </div>
         )}
 
-        {/* Course List */}
-        {filtered.length > 0 && (
+        {/* Course list */}
+        {!loading && filtered.length > 0 && (
           <div className="grid gap-4">
             {filtered.map((course) => (
               <div key={course.id}
@@ -119,7 +125,8 @@ export default function MyCoursesPage() {
                 {/* Thumbnail */}
                 <div className="w-24 h-20 rounded-xl bg-gradient-to-br from-orange-50 to-orange-100 flex items-center justify-center shrink-0 overflow-hidden">
                   {course.thumbnail_url ? (
-                    <Image src={course.thumbnail_url} alt={course.title} width={96} height={80} className="w-full h-full object-cover" />
+                    <Image src={course.thumbnail_url} alt={course.courseTitle}
+                      width={96} height={80} className="w-full h-full object-cover" />
                   ) : (
                     <BookOpen size={28} className="text-[#E65100]" />
                   )}
@@ -127,33 +134,40 @@ export default function MyCoursesPage() {
 
                 {/* Info */}
                 <div className="flex-1 min-w-0">
-                  <h3 className="font-semibold text-[#071A30] text-sm leading-snug mb-1 truncate">{course.title}</h3>
-                  {course.description && (
-                    <p className="text-xs text-gray-400 line-clamp-2 mb-3">{course.description}</p>
-                  )}
+                  <h3 className="font-semibold text-[#071A30] text-sm leading-snug mb-3">
+                    {course.courseTitle}
+                  </h3>
 
-                  {/* Progress bar */}
+                  {/* Progress */}
                   <div className="mb-3">
                     <div className="flex items-center justify-between mb-1">
                       <span className="text-xs text-gray-400">Progress</span>
-                      <span className="text-xs font-semibold text-[#E65100]">{course.progress ?? 0}%</span>
+                      <span className="text-xs font-semibold text-[#E65100]">{course.progress}%</span>
                     </div>
                     <div className="h-1.5 bg-gray-100 rounded-full overflow-hidden">
-                      <div
-                        className="h-full bg-gradient-to-r from-[#F4511E] to-[#BF360C] rounded-full transition-all"
-                        style={{ width: `${course.progress ?? 0}%` }}
-                      />
+                      <div className="h-full bg-gradient-to-r from-[#F4511E] to-[#BF360C] rounded-full"
+                        style={{ width: `${course.progress}%` }} />
                     </div>
                   </div>
 
-                  <div className="flex items-center justify-between">
-                    <div className="flex items-center gap-1 text-xs text-gray-400">
-                      <Clock size={12} />
-                      Enrolled {new Date(course.enrolled_at).toLocaleDateString('en-IN', { day: 'numeric', month: 'short', year: 'numeric' })}
+                  <div className="flex items-center justify-between flex-wrap gap-2">
+                    <div className="flex items-center gap-3 text-xs text-gray-400">
+                      <span className="flex items-center gap-1">
+                        <Clock size={12} />
+                        {new Date(course.enrolledAt).toLocaleDateString('en-IN', {
+                          day: 'numeric', month: 'short', year: 'numeric'
+                        })}
+                      </span>
+                      {course.progress === 100 && (
+                        <Link href={`/certificate/${course.courseId}`}
+                          className="flex items-center gap-1 text-[#E65100] font-medium">
+                          <Award size={12} /> Certificate
+                        </Link>
+                      )}
                     </div>
-                    <Link href={`/courses/${course.id}`}
+                    <Link href={`/courses/${course.courseId}`}
                       className="flex items-center gap-1 text-xs font-semibold text-[#E65100] hover:text-[#BF360C] transition-colors">
-                      Continue <ChevronRight size={13} />
+                      {course.progress === 0 ? 'Start' : 'Continue'} <ChevronRight size={13} />
                     </Link>
                   </div>
                 </div>
@@ -163,10 +177,11 @@ export default function MyCoursesPage() {
         )}
 
         {/* No search results */}
-        {courses.length > 0 && filtered.length === 0 && (
+        {!loading && courses.length > 0 && filtered.length === 0 && (
           <div className="bg-white rounded-2xl border border-gray-100 shadow-sm px-8 py-12 text-center">
             <p className="text-gray-500 text-sm">No courses match &quot;{search}&quot;</p>
-            <button onClick={() => setSearch('')} className="mt-3 text-sm text-[#E65100] font-medium hover:underline">
+            <button onClick={() => setSearch('')}
+              className="mt-3 text-sm text-[#E65100] font-medium hover:underline">
               Clear search
             </button>
           </div>

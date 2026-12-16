@@ -24,7 +24,7 @@ interface CourseData {
 export default function EnrollPage() {
   const router = useRouter()
   const params = useParams()
-  const { user, isLoading } = useAuth()
+  const { user, token, isLoading } = useAuth()
 
   const [course, setCourse] = useState<CourseData | null>(null)
   const [courseLoading, setCourseLoading] = useState(true)
@@ -60,11 +60,15 @@ export default function EnrollPage() {
     }
     setEnrolling(true)
     try {
-      await new Promise((r) => setTimeout(r, 1000))
+      await apiRequest(`/courses/${params.id}/enroll`, {
+        method: 'POST',
+        token: token ?? undefined,
+      })
       setEnrolled(true)
       setTimeout(() => router.push('/my-courses'), 1500)
     } catch (err) {
       if (err instanceof ApiError) alert(err.message)
+      else alert('Enrollment failed. Please try again.')
     } finally {
       setEnrolling(false)
     }
