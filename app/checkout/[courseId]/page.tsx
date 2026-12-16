@@ -33,8 +33,8 @@ export default function CheckoutPage() {
 
   useEffect(() => {
     if (!courseId) return
-    apiRequest<{ data: CourseDetail }>(`/courses/${courseId}`)
-      .then((res) => setCourse(res.data))
+    apiRequest<CourseDetail>(`/courses/${courseId}`)
+      .then((res) => setCourse(res))
       .catch(() => setCourse({ id: Number(courseId), title: 'Course', description: null, price: 999, thumbnail_url: null }))
       .finally(() => setCourseLoading(false))
   }, [courseId])

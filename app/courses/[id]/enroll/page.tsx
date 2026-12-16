@@ -43,12 +43,12 @@ export default function EnrollPage() {
     const id = params.id as string
     if (!id) return
     if (!isNaN(Number(id))) {
-      apiRequest<{ data: CourseData }>(`/courses/${id}`)
-        .then((res) => setCourse(res.data))
+      // Backend returns plain CourseData, not wrapped in { data: ... }
+      apiRequest<CourseData>(`/courses/${id}`)
+        .then((res) => setCourse(res))
         .catch(() => setCourse({ id: Number(id), title: 'Course', description: null, price: 0 }))
         .finally(() => setCourseLoading(false))
     } else {
-      // Legacy slug like 'cc-01' — no numeric backend ID, redirect to courses
       router.push('/courses')
     }
   }, [params.id, router])
