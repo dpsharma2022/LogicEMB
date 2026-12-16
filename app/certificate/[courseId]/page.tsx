@@ -14,7 +14,7 @@ interface CourseDetail {
 }
 
 export default function CertificatePage() {
-  const { user, isLoading } = useAuth()
+  const { user, token, isLoading } = useAuth()
   const router = useRouter()
   const params = useParams()
   const courseId = params.courseId as string
@@ -24,8 +24,8 @@ export default function CertificatePage() {
   const completionDate = new Date().toLocaleDateString('en-IN', { day: 'numeric', month: 'long', year: 'numeric' })
 
   useEffect(() => {
-    if (!isLoading && !user) router.push(`/login?redirect=/certificate/${courseId}`)
-  }, [isLoading, user, router, courseId])
+    if (!isLoading && (!user || !token)) router.push(`/login?redirect=/certificate/${courseId}`)
+  }, [isLoading, user, token, router, courseId])
 
   useEffect(() => {
     if (!courseId) return
@@ -34,7 +34,7 @@ export default function CertificatePage() {
       .catch(() => setCourse({ id: Number(courseId), title: 'Course Completion' }))
   }, [courseId])
 
-  if (isLoading || !user) return (
+  if (isLoading || !user || !token) return (
     <div className="min-h-screen bg-[#F5F7FA] flex items-center justify-center">
       <div className="w-8 h-8 border-4 border-[#E65100] border-t-transparent rounded-full animate-spin" />
     </div>

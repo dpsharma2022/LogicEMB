@@ -31,8 +31,8 @@ export default function SettingsPage() {
   })
 
   useEffect(() => {
-    if (!isLoading && !user) router.push('/login?redirect=/settings')
-  }, [isLoading, user, router])
+    if (!isLoading && (!user || !token)) router.push('/login?redirect=/settings')
+  }, [isLoading, user, token, router])
 
   useEffect(() => {
     if (user) setName(user.full_name)
@@ -80,7 +80,7 @@ export default function SettingsPage() {
       <div className="w-8 h-8 border-4 border-[#E65100] border-t-transparent rounded-full animate-spin" />
     </div>
   )
-  if (!user) return null
+  if (!user || !token) return null
 
   const tabs: { id: Tab; label: string; icon: React.ReactNode }[] = [
     { id: 'profile', label: 'Profile', icon: <User size={16} /> },

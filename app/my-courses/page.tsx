@@ -26,10 +26,10 @@ export default function MyCoursesPage() {
   const [search, setSearch] = useState('')
 
   useEffect(() => {
-    if (!isLoading && !user) {
+    if (!isLoading && (!user || !token)) {
       router.push('/login?redirect=/my-courses')
     }
-  }, [isLoading, user, router])
+  }, [isLoading, user, token, router])
 
   useEffect(() => {
     if (!user || !token) return
@@ -42,7 +42,7 @@ export default function MyCoursesPage() {
       .finally(() => setLoading(false))
   }, [user, token])
 
-  if (isLoading || (!user && !isLoading)) {
+  if (isLoading || (!user && !isLoading) || (!token && !isLoading)) {
     return (
       <div className="min-h-screen bg-[#F5F7FA] flex items-center justify-center">
         <div className="w-8 h-8 border-4 border-[#E65100] border-t-transparent rounded-full animate-spin" />
@@ -50,7 +50,7 @@ export default function MyCoursesPage() {
     )
   }
 
-  if (!user) return null
+  if (!user || !token) return null
 
   const filtered = courses.filter((c) =>
     c.courseTitle.toLowerCase().includes(search.toLowerCase())

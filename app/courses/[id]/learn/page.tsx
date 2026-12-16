@@ -45,10 +45,10 @@ export default function CourseLearnPage() {
 
   // Auth check
   useEffect(() => {
-    if (!isLoading && !user) {
+    if (!isLoading && (!user || !token)) {
       router.push(`/login?redirect=/courses/${courseId}/learn`)
     }
-  }, [isLoading, user, router, courseId])
+  }, [isLoading, user, token, router, courseId])
 
   // Load course + chapters + lessons
   useEffect(() => {

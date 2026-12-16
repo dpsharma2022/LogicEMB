@@ -27,13 +27,13 @@ const STATUS_STYLES = {
 }
 
 export default function OrderHistoryPage() {
-  const { user, isLoading } = useAuth()
+  const { user, token, isLoading } = useAuth()
   const router = useRouter()
   const [orders] = useState<Order[]>(MOCK_ORDERS)
 
   useEffect(() => {
-    if (!isLoading && !user) router.push('/login?redirect=/order-history')
-  }, [isLoading, user, router])
+    if (!isLoading && (!user || !token)) router.push('/login?redirect=/order-history')
+  }, [isLoading, user, token, router])
 
   if (isLoading) return (
     <div className="min-h-screen bg-[#F5F7FA] flex items-center justify-center">
@@ -41,7 +41,7 @@ export default function OrderHistoryPage() {
     </div>
   )
 
-  if (!user) return null
+  if (!user || !token) return null
 
   return (
     <div className="min-h-screen bg-[#F5F7FA] py-10 px-4">

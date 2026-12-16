@@ -95,7 +95,7 @@ function mapApiToCourseDisplay(
 export default function CourseDetailPage({ params }: { params: { id: string } }) {
   const numericId = Number(params.id)
   const isLegacySlug = isNaN(numericId)
-  const { user } = useAuth()
+  const { user, token, isLoading: authLoading } = useAuth()
   const router = useRouter()
 
   const [course, setCourse] = useState<CourseDisplay | null>(null)
@@ -315,13 +315,14 @@ export default function CourseDetailPage({ params }: { params: { id: string } })
               <div className="p-4 bg-gray-50 border-t border-gray-200">
                 <button
                   onClick={() => {
-                    if (!user) {
+                    if (authLoading || !user || !token) {
                       router.push(`/login?redirect=/courses/${params.id}/enroll`)
                     } else {
                       router.push(`/courses/${params.id}/enroll`)
                     }
                   }}
-                  className="w-full py-3 bg-gradient-to-r from-[#F4511E] via-[#E65100] to-[#BF360C] text-white font-bold rounded-lg shadow-lg hover:shadow-xl transition-all flex items-center justify-center gap-2"
+                  disabled={authLoading}
+                  className="w-full py-3 bg-gradient-to-r from-[#F4511E] via-[#E65100] to-[#BF360C] text-white font-bold rounded-lg shadow-lg hover:shadow-xl transition-all flex items-center justify-center gap-2 disabled:opacity-60"
                 >
                   <PlayCircle size={20} />
                   {course.price === 0 ? 'Enroll Free Now' : `Enroll — $${course.price}`}
@@ -525,13 +526,14 @@ export default function CourseDetailPage({ params }: { params: { id: string } })
               </p>
               <button
                 onClick={() => {
-                  if (!user) {
+                  if (authLoading || !user || !token) {
                     router.push(`/login?redirect=/courses/${params.id}/enroll`)
                   } else {
                     router.push(`/courses/${params.id}/enroll`)
                   }
                 }}
-                className="px-8 py-4 bg-gradient-to-r from-[#F4511E] via-[#E65100] to-[#BF360C] text-white font-bold rounded-lg shadow-xl hover:shadow-2xl transition-all text-lg flex items-center justify-center gap-2 mx-auto">
+                disabled={authLoading}
+                className="px-8 py-4 bg-gradient-to-r from-[#F4511E] via-[#E65100] to-[#BF360C] text-white font-bold rounded-lg shadow-xl hover:shadow-2xl transition-all text-lg flex items-center justify-center gap-2 mx-auto disabled:opacity-60">
                 <PlayCircle size={24} />
                 {course.price === 0
                   ? 'Enroll in This Course — 100% Free'

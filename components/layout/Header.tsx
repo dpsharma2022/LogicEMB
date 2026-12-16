@@ -9,7 +9,7 @@ import { useAuth } from '@/lib/contexts/auth-context'
 
 export default function Header() {
   const router = useRouter()
-  const { user, isLoading, signOut } = useAuth()
+  const { user, token, isLoading, signOut } = useAuth()
   const [mobileOpen, setMobileOpen] = useState(false)
   const [scrolled, setScrolled] = useState(false)
   const [topicsOpen, setTopicsOpen] = useState(false)
@@ -175,7 +175,7 @@ export default function Header() {
             </button>
 
             {!isLoading && (
-              user ? (
+              user && token ? (
                 <div className="relative hidden sm:block" ref={profileRef}>
                   <button onClick={() => setProfileOpen(!profileOpen)}
                     className="flex items-center gap-2 group">
@@ -252,7 +252,7 @@ export default function Header() {
           <div className="md:hidden py-4 border-t border-gray-200 bg-white max-h-[calc(100vh-56px)] overflow-y-auto">
             <div className="flex flex-col gap-3">
 
-              {user && (
+              {user && token && (
                 <div className="px-4 py-3 bg-orange-50 rounded-lg mx-2 mb-1">
                   <div className="flex items-center gap-3">
                     <div className="w-10 h-10 rounded-full bg-gradient-to-br from-[#F4511E] to-[#BF360C] flex items-center justify-center text-white text-sm font-bold">
@@ -318,7 +318,7 @@ export default function Header() {
               </div>
 
               <div className="pt-2 flex flex-col gap-2 px-2">
-                {user ? (
+                {user && token ? (
                   <>
                     <Link href="/profile" onClick={() => setMobileOpen(false)}
                       className="flex items-center gap-2 px-4 py-2.5 text-sm font-medium text-gray-700 border border-gray-300 rounded-lg">

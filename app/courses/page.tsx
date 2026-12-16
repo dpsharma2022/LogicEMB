@@ -42,7 +42,7 @@ function getCourseGradient(id: number) {
 export default function CoursesPage() {
   const searchParams = useSearchParams()
   const router = useRouter()
-  const { user } = useAuth()
+  const { user, token, isLoading: authLoading } = useAuth()
 
   const [courses, setCourses] = useState<Course[]>([])
   const [loading, setLoading] = useState(true)
@@ -72,7 +72,7 @@ export default function CoursesPage() {
   }, [courses, searchQuery])
 
   const handleEnroll = (course: Course) => {
-    if (user) {
+    if (user && token) {
       router.push(`/courses/${course.id}/enroll`)
     } else {
       router.push(`/login?redirect=/courses/${course.id}/enroll`)
@@ -230,7 +230,7 @@ export default function CoursesPage() {
                           className="text-xs text-gray-500 hover:text-[#E65100] transition-colors">
                           View details
                         </Link>
-                        <button onClick={() => handleEnroll(course)}
+                        <button onClick={() => handleEnroll(course)} disabled={authLoading}
                           className="inline-flex items-center gap-1 px-4 py-2 rounded-lg bg-[#E65100] text-white text-xs font-semibold hover:bg-[#BF360C] transition-colors">
                           {course.price === 0 ? 'Enroll Free' : 'Enroll Now'} <ArrowRight size={13} />
                         </button>

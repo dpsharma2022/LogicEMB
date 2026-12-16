@@ -39,10 +39,11 @@ export async function apiRequest<T>(
     }
 
     // On 401 — clear stored auth so user gets sent to login
-    if (response.status === 401 && typeof window !== 'undefined') {
+    if (response.status === 401 && token && typeof window !== 'undefined') {
       localStorage.removeItem('logicemb_token')
       localStorage.removeItem('logicemb_user')
       localStorage.removeItem('logicemb_token_expiry')
+      window.dispatchEvent(new Event('logicemb:auth-invalid'))
     }
 
     throw new ApiError(response.status, message)

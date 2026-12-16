@@ -6,6 +6,7 @@ import type { AuthUser } from '@/lib/api/auth'
 const TOKEN_KEY = 'logicemb_token'
 const USER_KEY = 'logicemb_user'
 const EXPIRY_KEY = 'logicemb_token_expiry'
+export const AUTH_INVALID_EVENT = 'logicemb:auth-invalid'
 
 interface AuthState {
   user: AuthUser | null
@@ -51,6 +52,15 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
     } catch {
       setState({ token: null, user: null, isLoading: false })
     }
+  }, [])
+
+  useEffect(() => {
+    function handleAuthInvalid() {
+      setState({ token: null, user: null, isLoading: false })
+    }
+
+    window.addEventListener(AUTH_INVALID_EVENT, handleAuthInvalid)
+    return () => window.removeEventListener(AUTH_INVALID_EVENT, handleAuthInvalid)
   }, [])
 
   function signIn(token: string, user: AuthUser, expiresInMinutes = 43200) {

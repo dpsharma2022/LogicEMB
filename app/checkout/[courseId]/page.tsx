@@ -16,7 +16,7 @@ interface CourseDetail {
 }
 
 export default function CheckoutPage() {
-  const { user, isLoading } = useAuth()
+  const { user, token, isLoading } = useAuth()
   const router = useRouter()
   const params = useParams()
   const courseId = params.courseId as string
@@ -28,8 +28,8 @@ export default function CheckoutPage() {
   const [errors, setErrors] = useState<Record<string, string>>({})
 
   useEffect(() => {
-    if (!isLoading && !user) router.push(`/login?redirect=/checkout/${courseId}`)
-  }, [isLoading, user, router, courseId])
+    if (!isLoading && (!user || !token)) router.push(`/login?redirect=/checkout/${courseId}`)
+  }, [isLoading, user, token, router, courseId])
 
   useEffect(() => {
     if (!courseId) return
@@ -67,7 +67,7 @@ export default function CheckoutPage() {
     </div>
   )
 
-  if (!user) return null
+  if (!user || !token) return null
 
   const price = course?.price ?? 999
   const gst = Math.round(price * 0.18)

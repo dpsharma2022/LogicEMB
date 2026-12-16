@@ -13,7 +13,7 @@ import { useAuth } from '@/lib/contexts/auth-context'
 function LoginForm() {
   const router = useRouter()
   const searchParams = useSearchParams()
-  const { signIn, user } = useAuth()
+  const { signIn, user, token, isLoading } = useAuth()
   const { data: session } = useSession()
   const [showPassword, setShowPassword] = useState(false)
   const [email, setEmail] = useState('')
@@ -37,8 +37,8 @@ function LoginForm() {
 
   // Already logged in
   useEffect(() => {
-    if (user) router.push(redirect)
-  }, [user, router, redirect])
+    if (!isLoading && user && token) router.push(redirect)
+  }, [isLoading, user, token, router, redirect])
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault()

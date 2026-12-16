@@ -33,10 +33,10 @@ export default function EnrollPage() {
 
   // Redirect to login if not authenticated
   useEffect(() => {
-    if (!isLoading && !user) {
+    if (!isLoading && (!user || !token)) {
       router.push(`/login?redirect=/courses/${params.id}/enroll`)
     }
-  }, [isLoading, user, router, params.id])
+  }, [isLoading, user, token, router, params.id])
 
   // Load course from API
   useEffect(() => {
@@ -54,7 +54,7 @@ export default function EnrollPage() {
   }, [params.id, router])
 
   const handleEnroll = async () => {
-    if (!user) {
+    if (!user || !token) {
       router.push(`/login?redirect=/courses/${params.id}/enroll`)
       return
     }
@@ -93,7 +93,7 @@ export default function EnrollPage() {
     )
   }
 
-  if (!user) return null
+  if (!user || !token) return null
   if (!course) return null
 
   const isFree = course.price === 0

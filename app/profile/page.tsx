@@ -11,10 +11,10 @@ export default function ProfilePage() {
   const router = useRouter()
 
   useEffect(() => {
-    if (!isLoading && !user) {
+    if (!isLoading && (!user || !token)) {
       router.push('/login?redirect=/profile')
     }
-  }, [isLoading, user, router])
+  }, [isLoading, user, token, router])
 
   if (isLoading) {
     return (
@@ -24,7 +24,7 @@ export default function ProfilePage() {
     )
   }
 
-  if (!user) return null
+  if (!user || !token) return null
 
   const initials = user.full_name.split(' ').map((n) => n[0]).join('').toUpperCase().slice(0, 2)
   const joinDate = new Date().toLocaleDateString('en-IN', { year: 'numeric', month: 'long' })
