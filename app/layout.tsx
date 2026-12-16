@@ -4,6 +4,7 @@ import './globals.css'
 import LayoutContent from '@/components/layout/LayoutContent'
 import { AuthProvider } from '@/lib/contexts/auth-context'
 import SessionProviderWrapper from '@/components/providers/SessionProviderWrapper'
+import GoogleAuthSync from '@/components/providers/GoogleAuthSync'
 
 const inter = Inter({ 
   subsets: ['latin'],
@@ -44,6 +45,7 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
       <body className="min-h-screen flex flex-col bg-white text-gray-900 font-sans antialiased selection:bg-[#E65100] selection:text-white">
         <SessionProviderWrapper>
           <AuthProvider>
+            <GoogleAuthSync />
             <LayoutContent>{children}</LayoutContent>
           </AuthProvider>
         </SessionProviderWrapper>
