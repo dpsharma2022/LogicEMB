@@ -10,7 +10,8 @@ import {
 
 function getAdminToken(): string {
   if (typeof window === 'undefined') return ''
-  return localStorage.getItem('admin_token') ?? ''
+  // Use main auth token (admin users use same token)
+  return localStorage.getItem('logicemb_token') ?? localStorage.getItem('admin_token') ?? ''
 }
 
 export async function adminGetCourses(): Promise<CourseResponse[]> {

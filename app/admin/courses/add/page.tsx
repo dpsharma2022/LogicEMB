@@ -12,7 +12,8 @@ import {
   FormSection,
 } from '@/components/admin/FormComponents'
 import { useToast } from '@/components/admin/Toast'
-import { adminCreateCourse } from '@/lib/api/admin-courses'
+import { adminCreateCourse, adminUpdateCourse } from '@/lib/api/admin-courses'
+import { apiRequest } from '@/lib/api-client'
 import type { CourseModule } from '@/lib/admin/data-manager'
 
 export default function AddCoursePage() {
@@ -121,17 +122,73 @@ export default function AddCoursePage() {
 
     setSubmitting(true)
     try {
-      await adminCreateCourse({
+      const token = typeof window !== 'undefined'
+        ? (localStorage.getItem('logicemb_token') ?? localStorage.getItem('admin_token') ?? '')
+        : ''
+
+      // 1. Create course
+      const created = await adminCreateCourse({
         title: formData.title,
         slug: formData.slug,
         description: formData.description,
         thumbnail_url: formData.image || undefined,
         price: 0,
       })
-      showToast('Course created successfully', 'success')
+
+      // 2. Create chapters + lessons
+      for (let i = 0; i < formData.syllabus.length; i++) {
+        const mod = formData.syllabus[i]
+        if (!mod.title.trim()) continue
+
+        const chapter = await apiRequest<{ id: number }>(`/courses/${created.id}/chapters`, {
+          method: 'POST',
+          token,
+          body: JSON.stringify({
+            title: mod.title,
+            description: mod.duration || null,
+            order: i + 1,
+            is_published: true,
+          }),
+        })
+
+        // Create lessons for this chapter
+        for (let j = 0; j < mod.lessons.length; j++) {
+          const lessonLine = mod.lessons[j].trim()
+          if (!lessonLine) continue
+          // Format: "https://youtube.com/... | Lesson Title" or just "Lesson Title"
+          let videoUrl: string | null = null
+          let lessonTitle = lessonLine
+          if (lessonLine.includes('|')) {
+            const parts = lessonLine.split('|')
+            const possibleUrl = parts[0].trim()
+            if (possibleUrl.startsWith('http')) {
+              videoUrl = possibleUrl
+              lessonTitle = parts[1]?.trim() || `Lesson ${j + 1}`
+            }
+          }
+          await apiRequest(`/chapters/${chapter.id}/lessons`, {
+            method: 'POST',
+            token,
+            body: JSON.stringify({
+              title: lessonTitle,
+              video_url: videoUrl,
+              order: j + 1,
+              is_published: true,
+              is_free_preview: j === 0,
+              duration_minutes: 0,
+            }),
+          })
+        }
+      }
+
+      // 3. Publish the course
+      await adminUpdateCourse(created.id, { is_published: true })
+
+      showToast('Course created and published!', 'success')
       router.push('/admin/courses')
-    } catch {
-      showToast('Failed to create course', 'error')
+    } catch (err) {
+      console.error(err)
+      showToast('Failed to create course. Make sure you are logged in as admin.', 'error')
     } finally {
       setSubmitting(false)
     }
@@ -313,13 +370,17 @@ export default function AddCoursePage() {
                 onChange={(duration) => updateModule(index, 'duration', duration)}
                 placeholder="e.g., 2 hours"
               />
-              <FormTextarea
-                label="Lessons (one per line)"
-                value={module.lessons.join('\n')}
-                onChange={(text) => updateModuleLessons(index, text)}
-                placeholder="Lesson 1\nLesson 2\nLesson 3"
-                rows={4}
-              />
+              <div>
+                <label className="block text-sm font-medium text-gray-700 mb-1">Lessons (one per line — prefix with YouTube URL to add video)</label>
+                <textarea
+                  value={module.lessons.join('\n')}
+                  onChange={(e) => updateModuleLessons(index, e.target.value)}
+                  rows={5}
+                  placeholder={'Introduction to PCB Design\nhttps://youtube.com/watch?v=... | Schematic Capture Basics\nComponents and Footprints'}
+                  className="w-full px-3 py-2 border border-gray-300 rounded-lg text-sm font-mono focus:outline-none focus:border-[#E65100] focus:ring-2 focus:ring-orange-100"
+                />
+                <p className="text-xs text-gray-400 mt-1">Format: <code>Lesson Title</code> or <code>https://youtube.com/... | Lesson Title</code></p>
+              </div>
             </div>
           ))}
           <button
