@@ -60,7 +60,7 @@ export default function EnrollPage() {
     }
     setEnrolling(true)
     try {
-      await apiRequest(`/courses/${params.id}/enroll`, {
+      await apiRequest(`/enrollments/${params.id}`, {
         method: 'POST',
         token: token ?? undefined,
       })

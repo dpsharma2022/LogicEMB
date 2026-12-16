@@ -51,7 +51,7 @@ api_router.include_router(
 )
 api_router.include_router(
     enrollment_router,
-    prefix="/courses",
+    prefix="/enrollments",
     tags=["Enrollments"]
 )
 api_router.include_router(

@@ -34,7 +34,7 @@ export default function MyCoursesPage() {
   useEffect(() => {
     if (!user || !token) return
     apiRequest<{ data: { enrollments: EnrolledCourse[] } }>(
-      '/courses/my-enrollments',
+      '/enrollments/my',
       { token }
     )
       .then((res) => setCourses(res.data.enrollments))
@@ -165,9 +165,9 @@ export default function MyCoursesPage() {
                         </Link>
                       )}
                     </div>
-                    <Link href={`/courses/${course.courseId}`}
+                    <Link href={`/courses/${course.courseId}/learn`}
                       className="flex items-center gap-1 text-xs font-semibold text-[#E65100] hover:text-[#BF360C] transition-colors">
-                      {course.progress === 0 ? 'Start' : 'Continue'} <ChevronRight size={13} />
+                      {course.progress === 0 ? 'Start Learning' : 'Continue'} <ChevronRight size={13} />
                     </Link>
                   </div>
                 </div>
