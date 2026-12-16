@@ -5,7 +5,8 @@ import { useRouter, usePathname } from 'next/navigation'
 import { Sidebar } from '@/components/admin/Sidebar'
 import { TopBar } from '@/components/admin/TopBar'
 import { ToastProvider } from '@/components/admin/Toast'
-import { initializeStorage } from '@/lib/admin/data-manager'
+
+const ADMIN_LOGIN_PATH = '/admin/logicemb-control-panel'
 
 const pageTitles: Record<string, string> = {
   '/admin': 'Dashboard',
@@ -17,7 +18,6 @@ const pageTitles: Record<string, string> = {
   '/admin/projects/add': 'Add Project',
   '/admin/careers': 'Careers',
   '/admin/careers/add': 'Add Job Posting',
-  '/admin/careers/applications': 'Job Applications',
   '/admin/users': 'Users',
   '/admin/analytics': 'Analytics',
   '/admin/settings': 'Settings',
@@ -27,43 +27,71 @@ export default function AdminLayout({ children }: { children: React.ReactNode })
   const router = useRouter()
   const pathname = usePathname()
   const [sidebarOpen, setSidebarOpen] = useState(false)
+  const [authChecked, setAuthChecked] = useState(false)
+  const [isAdmin, setIsAdmin] = useState(false)
+
+  const isLoginPage = pathname === ADMIN_LOGIN_PATH || pathname === '/admin/login'
 
   useEffect(() => {
-    // Skip everything on login page
-    if (pathname === '/admin/login') return
+    if (isLoginPage) {
+      setAuthChecked(true)
+      return
+    }
 
-    // Check authentication
-    if (typeof window !== 'undefined') {
-      const isLoggedIn = localStorage.getItem('admin_logged_in')
-      if (!isLoggedIn) {
-        router.push('/admin/login')
+    // Check auth using main logicemb token + role
+    try {
+      const token = localStorage.getItem('logicemb_token')
+      const userRaw = localStorage.getItem('logicemb_user')
+      const expiry = localStorage.getItem('logicemb_token_expiry')
+
+      // Check expiry
+      if (expiry && Date.now() > parseInt(expiry, 10)) {
+        router.replace(ADMIN_LOGIN_PATH)
         return
       }
 
-      // Initialize storage with seed data
-      initializeStorage()
-    }
-  }, [router, pathname])
+      if (!token || !userRaw) {
+        router.replace(ADMIN_LOGIN_PATH)
+        return
+      }
 
-  // If it's the login page, render without layout
-  if (pathname === '/admin/login') {
+      const user = JSON.parse(userRaw)
+      if (user?.role !== 'admin') {
+        router.replace('/')
+        return
+      }
+
+      setIsAdmin(true)
+    } catch {
+      router.replace(ADMIN_LOGIN_PATH)
+    } finally {
+      setAuthChecked(true)
+    }
+  }, [pathname, router, isLoginPage])
+
+  // Login page — render without admin layout
+  if (isLoginPage) {
     return <>{children}</>
   }
 
-  // Get page title
+  // Block render until auth is confirmed — prevents flash
+  if (!authChecked || !isAdmin) {
+    return (
+      <div className="min-h-screen bg-[#071A30] flex items-center justify-center">
+        <div className="w-8 h-8 border-4 border-[#E65100] border-t-transparent rounded-full animate-spin" />
+      </div>
+    )
+  }
+
   const getPageTitle = () => {
-    // Check for edit pages
     if (pathname.includes('/edit')) {
       if (pathname.includes('/courses/')) return 'Edit Course'
       if (pathname.includes('/tutorials/')) return 'Edit Tutorial'
       if (pathname.includes('/projects/')) return 'Edit Project'
       if (pathname.includes('/careers/')) return 'Edit Job Posting'
     }
-    // Check for user detail pages
     if (pathname.match(/^\/admin\/users\/[^/]+$/)) return 'User Details'
-    // Check for career application pages
     if (pathname.match(/^\/admin\/careers\/[^/]+\/applications$/)) return 'Job Applications'
-
     return pageTitles[pathname] || 'Admin Panel'
   }
 
@@ -71,13 +99,8 @@ export default function AdminLayout({ children }: { children: React.ReactNode })
     <ToastProvider>
       <div className="min-h-screen bg-gray-50 flex">
         <Sidebar isOpen={sidebarOpen} onClose={() => setSidebarOpen(false)} />
-
         <div className="flex-1 flex flex-col min-w-0">
-          <TopBar
-            title={getPageTitle()}
-            onMenuClick={() => setSidebarOpen(true)}
-          />
-
+          <TopBar title={getPageTitle()} onMenuClick={() => setSidebarOpen(true)} />
           <main className="flex-1 p-4 md:p-8 overflow-auto">{children}</main>
         </div>
       </div>
