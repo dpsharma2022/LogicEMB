@@ -6,17 +6,14 @@ import Link from 'next/link'
 import { User, Mail, Shield, BookOpen, Calendar, LogOut, ChevronRight } from 'lucide-react'
 import { useAuth } from '@/lib/contexts/auth-context'
 
+import { useRequireAuth } from '@/lib/hooks/useRequireAuth'
+
 export default function ProfilePage() {
-  const { user, token, isLoading, signOut } = useAuth()
+  const { user, isLoading, signOut } = useAuth()
+  const { isLoading: authLoading } = useRequireAuth('/profile')
   const router = useRouter()
 
-  useEffect(() => {
-    if (!isLoading && (!user || !token)) {
-      router.push('/login?redirect=/profile')
-    }
-  }, [isLoading, user, token, router])
-
-  if (isLoading) {
+  if (authLoading) {
     return (
       <div className="min-h-screen bg-[#F5F7FA] flex items-center justify-center">
         <div className="w-8 h-8 border-4 border-[#E65100] border-t-transparent rounded-full animate-spin" />

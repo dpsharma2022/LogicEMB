@@ -4,6 +4,7 @@ import { useEffect, useState } from 'react'
 import { useRouter } from 'next/navigation'
 import { User, Lock, Bell, Save, Eye, EyeOff, CheckCircle, AlertCircle } from 'lucide-react'
 import { useAuth } from '@/lib/contexts/auth-context'
+import { useRequireAuth } from '@/lib/hooks/useRequireAuth'
 import { apiRequest, ApiError } from '@/lib/api-client'
 
 type Tab = 'profile' | 'security' | 'notifications'
@@ -11,7 +12,8 @@ type Tab = 'profile' | 'security' | 'notifications'
 interface Toast { type: 'success' | 'error'; message: string }
 
 export default function SettingsPage() {
-  const { user, token, isLoading, signOut } = useAuth()
+  const { user, token, signOut } = useAuth()
+  const { isLoading } = useRequireAuth('/settings')
   const router = useRouter()
   const [tab, setTab] = useState<Tab>('profile')
   const [toast, setToast] = useState<Toast | null>(null)
@@ -29,10 +31,6 @@ export default function SettingsPage() {
   const [notifs, setNotifs] = useState({
     newCourses: true, weeklyDigest: true, promotions: false, accountAlerts: true,
   })
-
-  useEffect(() => {
-    if (!isLoading && (!user || !token)) router.push('/login?redirect=/settings')
-  }, [isLoading, user, token, router])
 
   useEffect(() => {
     if (user) setName(user.full_name)

@@ -6,6 +6,7 @@ import Link from 'next/link'
 import Image from 'next/image'
 import { BookOpen, Clock, ChevronRight, Search, GraduationCap, ArrowRight, Award } from 'lucide-react'
 import { useAuth } from '@/lib/contexts/auth-context'
+import { useSession } from 'next-auth/react'
 import { apiRequest } from '@/lib/api-client'
 
 interface EnrolledCourse {
@@ -20,29 +21,34 @@ interface EnrolledCourse {
 
 export default function MyCoursesPage() {
   const { user, token, isLoading } = useAuth()
+  const { status: sessionStatus } = useSession()
   const router = useRouter()
   const [courses, setCourses] = useState<EnrolledCourse[]>([])
-  const [loading, setLoading] = useState(true)
+  const [coursesLoading, setCoursesLoading] = useState(false)
   const [search, setSearch] = useState('')
 
+  // Both auth systems must finish loading before we decide to redirect
+  const authLoading = isLoading || sessionStatus === 'loading'
+
   useEffect(() => {
-    if (!isLoading && (!user || !token)) {
+    if (authLoading) return
+    if (!user && sessionStatus !== 'authenticated') {
       router.push('/login?redirect=/my-courses')
     }
-  }, [isLoading, user, token, router])
+  }, [authLoading, user, sessionStatus, router])
 
+  // Fetch enrollments once we have token
   useEffect(() => {
-    if (!user || !token) return
-    apiRequest<{ data: { enrollments: EnrolledCourse[] } }>(
-      '/enrollments/my',
-      { token }
-    )
-      .then((res) => setCourses(res.data.enrollments))
+    if (!token) return
+    setCoursesLoading(true)
+    apiRequest<{ data: { enrollments: EnrolledCourse[] } }>('/enrollments/my', { token })
+      .then((res) => setCourses(res.data?.enrollments ?? []))
       .catch(() => setCourses([]))
-      .finally(() => setLoading(false))
-  }, [user, token])
+      .finally(() => setCoursesLoading(false))
+  }, [token])
 
-  if (isLoading || (!user && !isLoading) || (!token && !isLoading)) {
+  // Show spinner while auth or courses are loading
+  if (authLoading) {
     return (
       <div className="min-h-screen bg-[#F5F7FA] flex items-center justify-center">
         <div className="w-8 h-8 border-4 border-[#E65100] border-t-transparent rounded-full animate-spin" />
@@ -50,7 +56,7 @@ export default function MyCoursesPage() {
     )
   }
 
-  if (!user || !token) return null
+  if (!user) return null
 
   const filtered = courses.filter((c) =>
     c.courseTitle.toLowerCase().includes(search.toLowerCase())
@@ -65,7 +71,7 @@ export default function MyCoursesPage() {
           <div>
             <h1 className="text-2xl font-bold text-[#071A30]">My Courses</h1>
             <p className="text-sm text-gray-500 mt-1">
-              {loading ? 'Loading...' : courses.length > 0
+              {coursesLoading ? 'Loading...' : courses.length > 0
                 ? `${courses.length} course${courses.length > 1 ? 's' : ''} enrolled`
                 : 'Your learning journey starts here'}
             </p>
@@ -86,15 +92,15 @@ export default function MyCoursesPage() {
           </div>
         )}
 
-        {/* Loading */}
-        {loading && (
+        {/* Loading courses */}
+        {coursesLoading && (
           <div className="bg-white rounded-2xl border border-gray-100 shadow-sm p-12 flex items-center justify-center">
             <div className="w-8 h-8 border-4 border-[#E65100] border-t-transparent rounded-full animate-spin" />
           </div>
         )}
 
         {/* Empty state */}
-        {!loading && courses.length === 0 && (
+        {!coursesLoading && courses.length === 0 && (
           <div className="bg-white rounded-2xl border border-gray-100 shadow-sm px-8 py-16 text-center">
             <div className="w-20 h-20 rounded-2xl bg-orange-50 border border-orange-100 flex items-center justify-center mx-auto mb-6">
               <GraduationCap size={36} className="text-[#E65100]" />
@@ -117,12 +123,11 @@ export default function MyCoursesPage() {
         )}
 
         {/* Course list */}
-        {!loading && filtered.length > 0 && (
+        {!coursesLoading && filtered.length > 0 && (
           <div className="grid gap-4">
             {filtered.map((course) => (
               <div key={course.id}
                 className="bg-white rounded-2xl border border-gray-100 shadow-sm p-5 flex gap-5 hover:shadow-md transition-shadow">
-                {/* Thumbnail */}
                 <div className="w-24 h-20 rounded-xl bg-gradient-to-br from-orange-50 to-orange-100 flex items-center justify-center shrink-0 overflow-hidden">
                   {course.thumbnail_url ? (
                     <Image src={course.thumbnail_url} alt={course.courseTitle}
@@ -132,13 +137,10 @@ export default function MyCoursesPage() {
                   )}
                 </div>
 
-                {/* Info */}
                 <div className="flex-1 min-w-0">
                   <h3 className="font-semibold text-[#071A30] text-sm leading-snug mb-3">
                     {course.courseTitle}
                   </h3>
-
-                  {/* Progress */}
                   <div className="mb-3">
                     <div className="flex items-center justify-between mb-1">
                       <span className="text-xs text-gray-400">Progress</span>
@@ -149,7 +151,6 @@ export default function MyCoursesPage() {
                         style={{ width: `${course.progress}%` }} />
                     </div>
                   </div>
-
                   <div className="flex items-center justify-between flex-wrap gap-2">
                     <div className="flex items-center gap-3 text-xs text-gray-400">
                       <span className="flex items-center gap-1">
@@ -176,8 +177,7 @@ export default function MyCoursesPage() {
           </div>
         )}
 
-        {/* No search results */}
-        {!loading && courses.length > 0 && filtered.length === 0 && (
+        {!coursesLoading && courses.length > 0 && filtered.length === 0 && (
           <div className="bg-white rounded-2xl border border-gray-100 shadow-sm px-8 py-12 text-center">
             <p className="text-gray-500 text-sm">No courses match &quot;{search}&quot;</p>
             <button onClick={() => setSearch('')}

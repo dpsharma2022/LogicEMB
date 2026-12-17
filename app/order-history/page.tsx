@@ -5,6 +5,7 @@ import { useRouter } from 'next/navigation'
 import Link from 'next/link'
 import { BookOpen, Clock, Download, ArrowRight, ShoppingBag, Calendar, IndianRupee } from 'lucide-react'
 import { useAuth } from '@/lib/contexts/auth-context'
+import { useRequireAuth } from '@/lib/hooks/useRequireAuth'
 
 interface Order {
   id: string
@@ -27,13 +28,9 @@ const STATUS_STYLES = {
 }
 
 export default function OrderHistoryPage() {
-  const { user, token, isLoading } = useAuth()
-  const router = useRouter()
+  const { user } = useAuth()
+  const { isLoading } = useRequireAuth('/order-history')
   const [orders] = useState<Order[]>(MOCK_ORDERS)
-
-  useEffect(() => {
-    if (!isLoading && (!user || !token)) router.push('/login?redirect=/order-history')
-  }, [isLoading, user, token, router])
 
   if (isLoading) return (
     <div className="min-h-screen bg-[#F5F7FA] flex items-center justify-center">
@@ -41,7 +38,7 @@ export default function OrderHistoryPage() {
     </div>
   )
 
-  if (!user || !token) return null
+  if (!user) return null
 
   return (
     <div className="min-h-screen bg-[#F5F7FA] py-10 px-4">
