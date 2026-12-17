@@ -1,12 +1,10 @@
 'use client'
 
-import { useEffect } from 'react'
-import { useRouter } from 'next/navigation'
 import Link from 'next/link'
 import { User, Mail, Shield, BookOpen, Calendar, LogOut, ChevronRight } from 'lucide-react'
 import { useAuth } from '@/lib/contexts/auth-context'
-
 import { useRequireAuth } from '@/lib/hooks/useRequireAuth'
+import { useRouter } from 'next/navigation'
 
 export default function ProfilePage() {
   const { user, isLoading, signOut } = useAuth()
@@ -21,7 +19,7 @@ export default function ProfilePage() {
     )
   }
 
-  if (!user || !token) return null
+  if (!user) return null
 
   const initials = user.full_name.split(' ').map((n) => n[0]).join('').toUpperCase().slice(0, 2)
   const joinDate = new Date().toLocaleDateString('en-IN', { year: 'numeric', month: 'long' })
