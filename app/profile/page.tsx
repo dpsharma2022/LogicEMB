@@ -1,160 +1,104 @@
 'use client'
 
 import Link from 'next/link'
-import { User, Mail, Shield, BookOpen, Calendar, LogOut, ChevronRight } from 'lucide-react'
+import { useRouter } from 'next/navigation'
 import { useAuth } from '@/lib/contexts/auth-context'
 import { useRequireAuth } from '@/lib/hooks/useRequireAuth'
-import { useRouter } from 'next/navigation'
+import { ArrowUpRight, BookOpen, ChevronRight, GraduationCap, LogOut, Mail, Settings, ShieldCheck, User } from 'lucide-react'
+
+function getInitials(name?: string) {
+  return (name || 'User').trim().split(/\s+/).filter(Boolean).slice(0, 2).map((part) => part[0]).join('').toUpperCase()
+}
 
 export default function ProfilePage() {
-  const { user, isLoading, signOut } = useAuth()
-  const { isLoading: authLoading } = useRequireAuth('/profile')
+  const { user, signOut } = useAuth()
+  const { isLoading } = useRequireAuth('/profile')
   const router = useRouter()
 
-  if (authLoading) {
-    return (
-      <div className="min-h-screen bg-[#F5F7FA] flex items-center justify-center">
-        <div className="w-8 h-8 border-4 border-[#E65100] border-t-transparent rounded-full animate-spin" />
-      </div>
-    )
-  }
-
+  if (isLoading) return (
+    <div className="min-h-[60vh] flex items-center justify-center" role="status" aria-label="Loading profile">
+      <div className="w-8 h-8 border-[3px] border-[#E65100] border-t-transparent rounded-full animate-spin" />
+    </div>
+  )
   if (!user) return null
 
-  const initials = user.full_name.split(' ').map((n) => n[0]).join('').toUpperCase().slice(0, 2)
-  const joinDate = new Date().toLocaleDateString('en-IN', { year: 'numeric', month: 'long' })
-
+  const isAdmin = user.role === 'admin'
   const handleSignOut = () => {
     signOut()
-    router.push('/')
+    router.replace('/')
   }
 
   return (
-    <div className="min-h-screen bg-[#F5F7FA] py-10 px-4">
-      <div className="max-w-3xl mx-auto space-y-6">
+    <main className="min-h-[calc(100vh-5rem)] bg-[#F7F8FA] px-4 py-10 sm:px-6 lg:py-14">
+      <div className="mx-auto max-w-5xl">
+        <header className="mb-8 flex flex-col justify-between gap-5 border-b border-slate-200 pb-6 sm:flex-row sm:items-end">
+          <div>
+            <p className="mb-2 text-xs font-semibold uppercase tracking-[0.16em] text-[#C84A12]">Account</p>
+            <h1 className="text-3xl font-semibold tracking-tight text-[#10243A]">Your profile</h1>
+            <p className="mt-2 text-sm text-slate-500">Your account details and learning shortcuts.</p>
+          </div>
+          <Link href="/settings" className="inline-flex w-fit items-center gap-2 rounded-lg border border-slate-300 bg-white px-4 py-2.5 text-sm font-medium text-slate-700 transition hover:border-slate-400 hover:bg-slate-50 focus:outline-none focus:ring-2 focus:ring-orange-200">
+            <Settings size={16} /> Account settings
+          </Link>
+        </header>
 
-        {/* Profile Card */}
-        <div className="bg-white rounded-2xl shadow-sm border border-gray-100 overflow-hidden">
-          <div className="h-24 bg-gradient-to-r from-[#F4511E] via-[#E65100] to-[#BF360C]" />
-          <div className="px-8 pb-8">
-            <div className="flex items-end gap-5 -mt-10 mb-6">
-              <div className="w-20 h-20 rounded-2xl bg-white shadow-md border-4 border-white flex items-center justify-center">
-                <span className="text-2xl font-bold bg-gradient-to-br from-[#F4511E] to-[#BF360C] bg-clip-text text-transparent">
-                  {initials}
-                </span>
-              </div>
-              <div className="pb-1">
-                <h1 className="text-xl font-bold text-[#071A30]">{user.full_name}</h1>
-                <span className="inline-flex items-center gap-1 text-xs font-medium text-[#E65100] bg-orange-50 px-2.5 py-1 rounded-full border border-orange-100">
-                  <Shield size={11} />
-                  {user.role === 'admin' ? 'Admin' : 'Member'}                </span>
-              </div>
-            </div>
-
-            <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
-              <div className="flex items-center gap-3 p-4 bg-gray-50 rounded-xl border border-gray-100">
-                <div className="w-9 h-9 rounded-lg bg-orange-50 flex items-center justify-center shrink-0">
-                  <User size={16} className="text-[#E65100]" />
-                </div>
-                <div>
-                  <p className="text-xs text-gray-400 font-medium">Full Name</p>
-                  <p className="text-sm font-semibold text-[#071A30]">{user.full_name}</p>
-                </div>
-              </div>
-
-              <div className="flex items-center gap-3 p-4 bg-gray-50 rounded-xl border border-gray-100">
-                <div className="w-9 h-9 rounded-lg bg-orange-50 flex items-center justify-center shrink-0">
-                  <Mail size={16} className="text-[#E65100]" />
+        <div className="grid gap-6 lg:grid-cols-[minmax(0,1.7fr)_minmax(260px,0.8fr)]">
+          <section className="overflow-hidden rounded-xl border border-slate-200 bg-white shadow-[0_2px_8px_rgba(16,36,58,0.04)]">
+            <div className="h-1 bg-[#E65100]" />
+            <div className="p-6 sm:p-8">
+              <div className="flex items-center gap-4 border-b border-slate-100 pb-7">
+                <div className="flex h-16 w-16 shrink-0 items-center justify-center rounded-full bg-[#FFF3E8] text-xl font-semibold text-[#C84A12] ring-1 ring-[#F4D8C5]">
+                  {getInitials(user.full_name)}
                 </div>
                 <div className="min-w-0">
-                  <p className="text-xs text-gray-400 font-medium">Email</p>
-                  <p className="text-sm font-semibold text-[#071A30] truncate">{user.email}</p>
+                  <h2 className="truncate text-xl font-semibold text-[#10243A]">{user.full_name || 'LogicEMB member'}</h2>
+                  <span className="mt-1.5 inline-flex items-center gap-1.5 text-xs font-medium text-slate-600">
+                    <ShieldCheck size={14} className="text-[#C84A12]" /> {isAdmin ? 'Administrator' : 'Member'}
+                  </span>
                 </div>
               </div>
 
-              <div className="flex items-center gap-3 p-4 bg-gray-50 rounded-xl border border-gray-100">
-                <div className="w-9 h-9 rounded-lg bg-orange-50 flex items-center justify-center shrink-0">
-                  <Calendar size={16} className="text-[#E65100]" />
+              <div className="grid gap-x-8 sm:grid-cols-2">
+                <div className="flex gap-3 border-b border-slate-100 py-5">
+                  <User size={18} className="mt-0.5 shrink-0 text-slate-400" />
+                  <div className="min-w-0"><p className="text-xs font-medium text-slate-500">Full name</p><p className="mt-1 truncate text-sm font-medium text-slate-800">{user.full_name || 'Not provided'}</p></div>
                 </div>
-                <div>
-                  <p className="text-xs text-gray-400 font-medium">Member Since</p>
-                  <p className="text-sm font-semibold text-[#071A30]">{joinDate}</p>
+                <div className="flex gap-3 border-b border-slate-100 py-5">
+                  <Mail size={18} className="mt-0.5 shrink-0 text-slate-400" />
+                  <div className="min-w-0"><p className="text-xs font-medium text-slate-500">Email address</p><p className="mt-1 break-all text-sm font-medium text-slate-800">{user.email}</p></div>
                 </div>
-              </div>
-
-              <div className="flex items-center gap-3 p-4 bg-gray-50 rounded-xl border border-gray-100">
-                <div className="w-9 h-9 rounded-lg bg-orange-50 flex items-center justify-center shrink-0">
-                  <Shield size={16} className="text-[#E65100]" />
+                <div className="flex gap-3 py-5 sm:border-b sm:border-slate-100">
+                  <ShieldCheck size={18} className="mt-0.5 shrink-0 text-slate-400" />
+                  <div><p className="text-xs font-medium text-slate-500">Account type</p><p className="mt-1 text-sm font-medium capitalize text-slate-800">{user.role || 'Member'}</p></div>
                 </div>
-                <div>
-                  <p className="text-xs text-gray-400 font-medium">Account Type</p>
-                  <p className="text-sm font-semibold text-[#071A30] capitalize">{user.role}</p>
-                </div>
+                <Link href="/settings" className="group flex items-center justify-between gap-3 border-t border-slate-100 py-5 text-sm font-medium text-[#C84A12] hover:text-[#A33A0B] sm:border-t-0">
+                  Manage account details <ArrowUpRight size={16} className="transition-transform group-hover:translate-x-0.5 group-hover:-translate-y-0.5" />
+                </Link>
               </div>
             </div>
-          </div>
-        </div>
+          </section>
 
-        {/* Quick Links */}
-        <div className="bg-white rounded-2xl shadow-sm border border-gray-100">
-          <div className="px-6 py-4 border-b border-gray-100">
-            <h2 className="text-sm font-bold text-gray-500 uppercase tracking-wider">Quick Actions</h2>
-          </div>
-          <div className="divide-y divide-gray-50">
-            <Link href="/my-courses"
-              className="flex items-center justify-between px-6 py-4 hover:bg-gray-50 transition-colors group">
-              <div className="flex items-center gap-4">
-                <div className="w-10 h-10 rounded-xl bg-orange-50 flex items-center justify-center">
-                  <BookOpen size={18} className="text-[#E65100]" />
-                </div>
-                <div>
-                  <p className="text-sm font-semibold text-[#071A30]">My Courses</p>
-                  <p className="text-xs text-gray-400">View your enrolled courses</p>
-                </div>
-              </div>
-              <ChevronRight size={16} className="text-gray-300 group-hover:text-[#E65100] transition-colors" />
-            </Link>
-
-            <Link href="/courses"
-              className="flex items-center justify-between px-6 py-4 hover:bg-gray-50 transition-colors group">
-              <div className="flex items-center gap-4">
-                <div className="w-10 h-10 rounded-xl bg-blue-50 flex items-center justify-center">
-                  <BookOpen size={18} className="text-blue-500" />
-                </div>
-                <div>
-                  <p className="text-sm font-semibold text-[#071A30]">Browse Courses</p>
-                  <p className="text-xs text-gray-400">Explore all available courses</p>
-                </div>
-              </div>
-              <ChevronRight size={16} className="text-gray-300 group-hover:text-blue-500 transition-colors" />
-            </Link>
-
-            {user.role === 'admin' && (
-              <Link href="/admin"
-                className="flex items-center justify-between px-6 py-4 hover:bg-gray-50 transition-colors group">
-                <div className="flex items-center gap-4">
-                  <div className="w-10 h-10 rounded-xl bg-purple-50 flex items-center justify-center">
-                    <Shield size={18} className="text-purple-500" />
-                  </div>
-                  <div>
-                    <p className="text-sm font-semibold text-[#071A30]">Admin Panel</p>
-                    <p className="text-xs text-gray-400">Manage platform content</p>
-                  </div>
-                </div>
-                <ChevronRight size={16} className="text-gray-300 group-hover:text-purple-500 transition-colors" />
+          <aside className="flex flex-col overflow-hidden rounded-xl border border-slate-200 bg-white shadow-[0_2px_8px_rgba(16,36,58,0.04)]">
+            <div className="border-b border-slate-100 px-5 py-4"><h2 className="text-sm font-semibold text-[#10243A]">Continue learning</h2><p className="mt-1 text-xs text-slate-500">Pick up where you left off.</p></div>
+            <div className="flex-1 divide-y divide-slate-100">
+              <Link href="/my-courses" className="group flex items-center gap-3 px-5 py-4 transition hover:bg-slate-50">
+                <span className="flex h-10 w-10 items-center justify-center rounded-lg bg-[#FFF3E8] text-[#C84A12]"><BookOpen size={18} /></span>
+                <span className="min-w-0 flex-1"><span className="block text-sm font-medium text-slate-800">My courses</span><span className="mt-0.5 block text-xs text-slate-500">View your enrolled courses</span></span>
+                <ChevronRight size={17} className="text-slate-400 transition group-hover:translate-x-0.5 group-hover:text-[#C84A12]" />
               </Link>
-            )}
-          </div>
+              <Link href="/courses" className="group flex items-center gap-3 px-5 py-4 transition hover:bg-slate-50">
+                <span className="flex h-10 w-10 items-center justify-center rounded-lg bg-slate-100 text-slate-600"><GraduationCap size={19} /></span>
+                <span className="min-w-0 flex-1"><span className="block text-sm font-medium text-slate-800">Explore courses</span><span className="mt-0.5 block text-xs text-slate-500">Find your next subject</span></span>
+                <ChevronRight size={17} className="text-slate-400 transition group-hover:translate-x-0.5 group-hover:text-slate-700" />
+              </Link>
+              {isAdmin && <Link href="/admin" className="group flex items-center gap-3 px-5 py-4 transition hover:bg-slate-50"><span className="flex h-10 w-10 items-center justify-center rounded-lg bg-slate-100 text-slate-600"><ShieldCheck size={18} /></span><span className="min-w-0 flex-1"><span className="block text-sm font-medium text-slate-800">Admin dashboard</span><span className="mt-0.5 block text-xs text-slate-500">Manage platform content</span></span><ChevronRight size={17} className="text-slate-400" /></Link>}
+            </div>
+            <div className="border-t border-slate-100 p-4">
+              <button onClick={handleSignOut} className="inline-flex w-full items-center justify-center gap-2 rounded-lg border border-slate-300 px-4 py-2.5 text-sm font-medium text-slate-600 transition hover:border-red-200 hover:bg-red-50 hover:text-red-700 focus:outline-none focus:ring-2 focus:ring-red-100"><LogOut size={16} /> Sign out</button>
+            </div>
+          </aside>
         </div>
-
-        {/* Sign Out */}
-        <button onClick={handleSignOut}
-          className="w-full flex items-center justify-center gap-2 py-3.5 border border-red-200 text-red-500 rounded-2xl hover:bg-red-50 transition-colors text-sm font-semibold">
-          <LogOut size={16} />
-          Sign Out
-        </button>
-
       </div>
-    </div>
+    </main>
   )
 }

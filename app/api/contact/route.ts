@@ -95,7 +95,7 @@ export async function POST(request: NextRequest) {
     writeMessages(messages)
 
     // Log to console for now (in production, would send email)
-    console.log('\n📧 New Contact Message:')
+    console.log('\n New Contact Message:')
     console.log('━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━')
     console.log(`From: ${newMessage.name} <${newMessage.email}>`)
     console.log(`Category: ${newMessage.category}`)

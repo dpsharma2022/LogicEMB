@@ -1,4 +1,5 @@
 import Link from 'next/link'
+import { BookOpen, Code2, Cpu, Home, Lightbulb, Search, Wrench } from 'lucide-react'
 
 export default function NotFound() {
   return (
@@ -11,7 +12,7 @@ export default function NotFound() {
               404
             </div>
             <div className="absolute inset-0 flex items-center justify-center">
-              <div className="text-6xl">🔍</div>
+              <Search size={46} className="text-[#E65100]" aria-hidden="true" />
             </div>
           </div>
         </div>
@@ -30,7 +31,7 @@ export default function NotFound() {
             href="/"
             className="inline-flex items-center justify-center gap-2 px-6 py-3 bg-[#FF9418] text-white font-medium rounded hover:bg-[#E58110] transition-colors"
           >
-            🏠 Go to Homepage
+            <><Home size={16} aria-hidden="true" /> Go to Homepage</>
           </Link>
         </div>
 
@@ -42,28 +43,28 @@ export default function NotFound() {
               href="/embedded"
               className="p-4 border border-gray-200 rounded-lg hover:border-[#FF9418] hover:shadow-md transition-all bg-white"
             >
-              <div className="text-3xl mb-2">⚙️</div>
+              <Cpu size={26} className="mx-auto mb-2 text-[#E65100]" aria-hidden="true" />
               <p className="text-xs font-medium text-gray-700">Embedded Systems</p>
             </Link>
             <Link
               href="/python"
               className="p-4 border border-gray-200 rounded-lg hover:border-[#FF9418] hover:shadow-md transition-all bg-white"
             >
-              <div className="text-3xl mb-2">🐍</div>
+              <Code2 size={26} className="mx-auto mb-2 text-[#E65100]" aria-hidden="true" />
               <p className="text-xs font-medium text-gray-700">Python Programming</p>
             </Link>
             <Link
               href="/projects"
               className="p-4 border border-gray-200 rounded-lg hover:border-[#FF9418] hover:shadow-md transition-all bg-white"
             >
-              <div className="text-3xl mb-2">🔧</div>
+              <Wrench size={26} className="mx-auto mb-2 text-[#E65100]" aria-hidden="true" />
               <p className="text-xs font-medium text-gray-700">Browse Projects</p>
             </Link>
             <Link
               href="/"
               className="p-4 border border-gray-200 rounded-lg hover:border-[#FF9418] hover:shadow-md transition-all bg-white"
             >
-              <div className="text-3xl mb-2">📚</div>
+              <BookOpen size={26} className="mx-auto mb-2 text-[#E65100]" aria-hidden="true" />
               <p className="text-xs font-medium text-gray-700">All Tutorials</p>
             </Link>
           </div>
@@ -72,7 +73,7 @@ export default function NotFound() {
         {/* Search Suggestion */}
         <div className="mt-8 p-4 bg-gray-50 rounded-lg border border-gray-100">
           <p className="text-sm text-gray-600 mb-3">
-            <span className="font-medium text-gray-700">💡 Tip:</span> Use the search bar in the header to find tutorials, courses, or articles.
+            <span className="inline-flex items-center gap-1 font-medium text-gray-700"><Lightbulb size={15} aria-hidden="true" /> Tip:</span> Use the search bar in the header to find tutorials, courses, or articles.
           </p>
           <Link
             href="/"

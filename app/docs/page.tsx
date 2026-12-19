@@ -179,7 +179,7 @@ export default function DocsPage() {
                       <span className="text-xs font-semibold text-[#E65100] bg-[#E65100]/10 px-2 py-0.5 rounded">
                         {doc.category}
                       </span>
-                      <span className="text-xs text-gray-500">👁️ {doc.views} views</span>
+                      <span className="text-xs text-gray-500"> {doc.views} views</span>
                     </div>
                     <h3 className="text-base font-semibold text-[#071A30] group-hover:text-[#E65100] transition-colors">
                       {doc.title}

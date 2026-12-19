@@ -3,12 +3,12 @@ import { BookOpen, Code, Zap, ArrowRight, Cpu } from 'lucide-react'
 
 export default function MicrocontrollersPage() {
   const topics = [
-    { id: 1, title: 'STM32 Programming', icon: '🔧', lessons: 20 },
-    { id: 2, title: 'ESP32 & IoT', icon: '📡', lessons: 18 },
-    { id: 3, title: 'Arduino Basics', icon: '⚙️', lessons: 15 },
-    { id: 4, title: 'ARM Cortex-M', icon: '💻', lessons: 16 },
-    { id: 5, title: 'Nordic nRF Series', icon: '📶', lessons: 12 },
-    { id: 6, title: 'PIC Microcontrollers', icon: '🔌', lessons: 10 },
+    { id: 1, title: 'STM32 Programming', lessons: 20 },
+    { id: 2, title: 'ESP32 & IoT', lessons: 18 },
+    { id: 3, title: 'Arduino Basics', lessons: 15 },
+    { id: 4, title: 'ARM Cortex-M', lessons: 16 },
+    { id: 5, title: 'Nordic nRF Series', lessons: 12 },
+    { id: 6, title: 'PIC Microcontrollers', lessons: 10 },
   ]
 
   const tutorials = [
@@ -56,7 +56,7 @@ export default function MicrocontrollersPage() {
                 key={topic.id}
                 className="bg-white p-6 rounded-xl border border-gray-200 hover:border-[#43A047] hover:shadow-lg transition-all cursor-pointer group"
               >
-                <div className="text-4xl mb-3">{topic.icon}</div>
+                <div className="mb-3 flex h-11 w-11 items-center justify-center rounded-lg bg-orange-50 text-[#E65100]"><Cpu size={21} aria-hidden="true" /></div>
                 <h3 className="text-lg font-bold text-[#071A30] mb-2 group-hover:text-[#E65100] transition-colors">
                   {topic.title}
                 </h3>
@@ -129,12 +129,12 @@ export default function MicrocontrollersPage() {
                   </h4>
                   <div className="space-y-2 text-sm text-gray-600 mb-4">
                     <div className="flex items-center justify-between">
-                      <span>📚 {course.lessons} lessons</span>
-                      <span>⏱️ {course.duration}</span>
+                      <span> {course.lessons} lessons</span>
+                      <span>⏱ {course.duration}</span>
                     </div>
                     <div className="flex items-center justify-between">
-                      <span>📊 {course.level}</span>
-                      <span>👥 {course.students}</span>
+                      <span> {course.level}</span>
+                      <span> {course.students}</span>
                     </div>
                   </div>
                   <div className="mt-auto">

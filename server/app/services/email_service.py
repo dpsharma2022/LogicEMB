@@ -132,7 +132,7 @@ def send_password_reset_email(to_email: str, full_name: str, reset_token: str) -
 
 
 def send_welcome_email(to_email: str, full_name: str) -> bool:
-    subject = "Welcome to LogicEMB! 🎉"
+    subject = "Welcome to LogicEMB! "
     html_body = f"""
     <!DOCTYPE html>
     <html>
@@ -149,7 +149,7 @@ def send_welcome_email(to_email: str, full_name: str) -> bool:
             </tr>
             <tr>
               <td style="padding:36px 40px;">
-                <h2 style="color:#071A30;margin:0 0 12px;font-size:20px;">Welcome aboard, {full_name}! 🎉</h2>
+                <h2 style="color:#071A30;margin:0 0 12px;font-size:20px;">Welcome aboard, {full_name}! </h2>
                 <p style="color:#555;line-height:1.6;margin:0 0 20px;">Your account has been verified. You now have access to all LogicEMB learning resources.</p>
                 <ul style="color:#555;line-height:2;padding-left:20px;margin:0 0 28px;">
                   <li>1000+ Tutorials on Electronics &amp; Programming</li>

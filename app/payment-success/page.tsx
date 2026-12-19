@@ -42,7 +42,7 @@ function PaymentSuccessContent() {
         <div className={`bg-white rounded-2xl border border-gray-100 shadow-sm overflow-hidden transition-all duration-500 ${show ? 'translate-y-0 opacity-100' : 'translate-y-6 opacity-0'}`}>
           <div className="h-1.5 bg-gradient-to-r from-[#F4511E] via-[#E65100] to-[#BF360C]" />
           <div className="p-8 text-center">
-            <h1 className="text-2xl font-bold text-[#071A30] mb-2">Payment Successful! 🎉</h1>
+            <h1 className="text-2xl font-bold text-[#071A30] mb-2">Payment Successful! </h1>
             <p className="text-gray-500 text-sm mb-6">You now have lifetime access to the course.</p>
 
             {/* Course info */}
@@ -62,7 +62,7 @@ function PaymentSuccessContent() {
             <div className="grid grid-cols-2 gap-3 mb-8">
               {[
                 { label: 'Order ID', value: orderId },
-                { label: 'Status', value: 'Confirmed ✓' },
+                { label: 'Status', value: 'Confirmed ' },
                 { label: 'Access', value: 'Lifetime' },
                 { label: 'Support', value: 'Community' },
               ].map((item) => (

@@ -3,14 +3,14 @@ import Link from 'next/link'
 import { ArrowRight, Code2, Zap, BookOpen, Terminal, Download } from 'lucide-react'
 
 const PYTHON_TOPICS = [
-  { id: 1, title: 'Python Basics', icon: '🐍', articles: 32, color: 'bg-green-50' },
-  { id: 2, title: 'Hardware Automation', icon: '🔧', articles: 24, color: 'bg-blue-50' },
-  { id: 3, title: 'PySerial & UART', icon: '📡', articles: 18, color: 'bg-purple-50' },
-  { id: 4, title: 'PyVISA & Instruments', icon: '📊', articles: 20, color: 'bg-orange-50' },
-  { id: 5, title: 'Data Analysis', icon: '📈', articles: 28, color: 'bg-red-50' },
-  { id: 6, title: 'Raspberry Pi', icon: '🍓', articles: 22, color: 'bg-pink-50' },
-  { id: 7, title: 'MicroPython', icon: '⚡', articles: 16, color: 'bg-yellow-50' },
-  { id: 8, title: 'GUI with Tkinter', icon: '🖥️', articles: 15, color: 'bg-indigo-50' },
+  { id: 1, title: 'Python Basics', articles: 32, color: 'bg-green-50' },
+  { id: 2, title: 'Hardware Automation', articles: 24, color: 'bg-blue-50' },
+  { id: 3, title: 'PySerial & UART', articles: 18, color: 'bg-purple-50' },
+  { id: 4, title: 'PyVISA & Instruments', articles: 20, color: 'bg-orange-50' },
+  { id: 5, title: 'Data Analysis', articles: 28, color: 'bg-red-50' },
+  { id: 6, title: 'Raspberry Pi', articles: 22, color: 'bg-pink-50' },
+  { id: 7, title: 'MicroPython', articles: 16, color: 'bg-yellow-50' },
+  { id: 8, title: 'GUI with Tkinter', articles: 15, color: 'bg-indigo-50' },
 ]
 
 const PYTHON_ARTICLES = [
@@ -79,7 +79,6 @@ const PYTHON_ARTICLES = [
 const PYTHON_COURSES = [
   {
     id: 1,
-    icon: '🎓',
     title: 'Python for Electronics Engineers',
     description: 'Complete Python course focused on hardware automation, test scripting, and embedded systems.',
     lessons: '38 Lessons',
@@ -88,7 +87,6 @@ const PYTHON_COURSES = [
   },
   {
     id: 2,
-    icon: '🔬',
     title: 'Hardware Test Automation with Python',
     description: 'Build automated test systems using Python, PyVISA, and industry-standard instruments.',
     lessons: '30 Lessons',
@@ -97,7 +95,6 @@ const PYTHON_COURSES = [
   },
   {
     id: 3,
-    icon: '🍓',
     title: 'Raspberry Pi Projects with Python',
     description: 'Learn IoT, home automation, and hardware interfacing with Raspberry Pi and Python.',
     lessons: '25 Lessons',
@@ -152,7 +149,7 @@ export default function PythonPage() {
                 href={`/python/${topic.id}`}
                 className={`p-5 rounded-lg border border-gray-200 hover:border-[#FF9418] hover:shadow-md transition-all ${topic.color}`}
               >
-                <span className="text-4xl block mb-2">{topic.icon}</span>
+                <span className="mb-3 flex h-11 w-11 items-center justify-center rounded-lg bg-white/80 text-[#E65100]"><Code2 size={21} aria-hidden="true" /></span>
                 <h3 className="font-semibold text-[#071A30] text-sm mb-1">{topic.title}</h3>
                 <p className="text-xs text-gray-500">{topic.articles} Articles</p>
               </Link>
@@ -216,7 +213,7 @@ export default function PythonPage() {
                 className="bg-white border border-gray-200 rounded-lg overflow-hidden hover:shadow-md hover:border-[#FF9418] transition-all"
               >
                 <div className="h-32 bg-gradient-to-br from-green-50 to-emerald-100 flex items-center justify-center border-b border-gray-100">
-                  <span className="text-6xl">{course.icon}</span>
+                  <Code2 size={42} className="mx-auto text-white" aria-hidden="true" />
                 </div>
                 <div className="p-5 space-y-3">
                   <h3 className="text-base font-semibold text-[#071A30] leading-snug">

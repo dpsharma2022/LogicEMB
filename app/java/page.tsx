@@ -3,12 +3,12 @@ import { BookOpen, Code, Zap, ArrowRight, Coffee } from 'lucide-react'
 
 export default function JavaPage() {
   const topics = [
-    { id: 1, title: 'Java Fundamentals', icon: '☕', lessons: 18 },
-    { id: 2, title: 'Object-Oriented Programming', icon: '🎯', lessons: 15 },
-    { id: 3, title: 'Collections Framework', icon: '📦', lessons: 12 },
-    { id: 4, title: 'Exception Handling', icon: '⚠️', lessons: 8 },
-    { id: 5, title: 'Multithreading', icon: '🔄', lessons: 10 },
-    { id: 6, title: 'Java Streams & Lambda', icon: '⚡', lessons: 9 },
+    { id: 1, title: 'Java Fundamentals', lessons: 18 },
+    { id: 2, title: 'Object-Oriented Programming', lessons: 15 },
+    { id: 3, title: 'Collections Framework', lessons: 12 },
+    { id: 4, title: 'Exception Handling', lessons: 8 },
+    { id: 5, title: 'Multithreading', lessons: 10 },
+    { id: 6, title: 'Java Streams & Lambda', lessons: 9 },
   ]
 
   const tutorials = [
@@ -56,7 +56,7 @@ export default function JavaPage() {
                 key={topic.id}
                 className="bg-white p-6 rounded-xl border border-gray-200 hover:border-[#E76F00] hover:shadow-lg transition-all cursor-pointer group"
               >
-                <div className="text-4xl mb-3">{topic.icon}</div>
+                <div className="mb-3 flex h-11 w-11 items-center justify-center rounded-lg bg-orange-50 text-[#E65100]"><BookOpen size={21} aria-hidden="true" /></div>
                 <h3 className="text-lg font-bold text-[#071A30] mb-2 group-hover:text-[#E65100] transition-colors">
                   {topic.title}
                 </h3>
@@ -129,12 +129,12 @@ export default function JavaPage() {
                   </h4>
                   <div className="space-y-2 text-sm text-gray-600 mb-4">
                     <div className="flex items-center justify-between">
-                      <span>📚 {course.lessons} lessons</span>
-                      <span>⏱️ {course.duration}</span>
+                      <span> {course.lessons} lessons</span>
+                      <span>⏱ {course.duration}</span>
                     </div>
                     <div className="flex items-center justify-between">
-                      <span>📊 {course.level}</span>
-                      <span>👥 {course.students}</span>
+                      <span> {course.level}</span>
+                      <span> {course.students}</span>
                     </div>
                   </div>
                   <div className="mt-auto">

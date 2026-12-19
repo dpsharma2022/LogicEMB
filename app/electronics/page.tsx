@@ -3,12 +3,12 @@ import { BookOpen, Code, Zap, ArrowRight, Lightbulb } from 'lucide-react'
 
 export default function ElectronicsPage() {
   const topics = [
-    { id: 1, title: 'Circuit Fundamentals', icon: '⚡', lessons: 20 },
-    { id: 2, title: 'Op-Amps & Amplifiers', icon: '📊', lessons: 16 },
-    { id: 3, title: 'Power Electronics', icon: '🔋', lessons: 18 },
-    { id: 4, title: 'Digital Electronics', icon: '🔢', lessons: 15 },
-    { id: 5, title: 'Analog Circuits', icon: '📡', lessons: 14 },
-    { id: 6, title: 'Sensors & Actuators', icon: '🎚️', lessons: 12 },
+    { id: 1, title: 'Circuit Fundamentals', lessons: 20 },
+    { id: 2, title: 'Op-Amps & Amplifiers', lessons: 16 },
+    { id: 3, title: 'Power Electronics', lessons: 18 },
+    { id: 4, title: 'Digital Electronics', lessons: 15 },
+    { id: 5, title: 'Analog Circuits', lessons: 14 },
+    { id: 6, title: 'Sensors & Actuators', lessons: 12 },
   ]
 
   const tutorials = [
@@ -56,7 +56,7 @@ export default function ElectronicsPage() {
                 key={topic.id}
                 className="bg-white p-6 rounded-xl border border-gray-200 hover:border-[#F44336] hover:shadow-lg transition-all cursor-pointer group"
               >
-                <div className="text-4xl mb-3">{topic.icon}</div>
+                <div className="mb-3 flex h-11 w-11 items-center justify-center rounded-lg bg-orange-50 text-[#E65100]"><Zap size={21} aria-hidden="true" /></div>
                 <h3 className="text-lg font-bold text-[#071A30] mb-2 group-hover:text-[#E65100] transition-colors">
                   {topic.title}
                 </h3>
@@ -129,12 +129,12 @@ export default function ElectronicsPage() {
                   </h4>
                   <div className="space-y-2 text-sm text-gray-600 mb-4">
                     <div className="flex items-center justify-between">
-                      <span>📚 {course.lessons} lessons</span>
-                      <span>⏱️ {course.duration}</span>
+                      <span> {course.lessons} lessons</span>
+                      <span>⏱ {course.duration}</span>
                     </div>
                     <div className="flex items-center justify-between">
-                      <span>📊 {course.level}</span>
-                      <span>👥 {course.students}</span>
+                      <span> {course.level}</span>
+                      <span> {course.students}</span>
                     </div>
                   </div>
                   <div className="mt-auto">

@@ -66,7 +66,7 @@ export default function NewsletterPage() {
           {success ? (
             <div className="bg-green-900/30 border border-green-500/30 rounded-2xl p-6 inline-flex flex-col items-center gap-3">
               <CheckCircle size={40} className="text-green-400" />
-              <p className="text-white font-semibold text-lg">You&apos;re subscribed! 🎉</p>
+              <p className="text-white font-semibold text-lg">You&apos;re subscribed! </p>
               <p className="text-gray-400 text-sm">Check your inbox for a confirmation email.</p>
             </div>
           ) : (
@@ -153,7 +153,7 @@ export default function NewsletterPage() {
               </button>
             </form>
           )}
-          {success && <p className="text-white font-semibold">✓ You&apos;re subscribed! Check your inbox.</p>}
+          {success && <p className="text-white font-semibold"> You&apos;re subscribed! Check your inbox.</p>}
         </div>
       </section>
 

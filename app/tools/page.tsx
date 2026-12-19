@@ -72,12 +72,12 @@ export default function ToolsPage() {
   ]
 
   const utilityTools = [
-    { name: 'Code Formatter', description: 'Format your code online', icon: '📝' },
-    { name: 'Regex Tester', description: 'Test regular expressions', icon: '🔍' },
-    { name: 'JSON Validator', description: 'Validate JSON syntax', icon: '✅' },
-    { name: 'Color Picker', description: 'Pick colors for design', icon: '🎨' },
-    { name: 'Base64 Encoder', description: 'Encode/decode Base64', icon: '🔐' },
-    { name: 'ASCII Table', description: 'Character reference', icon: '📋' },
+    { name: 'Code Formatter', description: 'Format your code online' },
+    { name: 'Regex Tester', description: 'Test regular expressions' },
+    { name: 'JSON Validator', description: 'Validate JSON syntax' },
+    { name: 'Color Picker', description: 'Pick colors for design' },
+    { name: 'Base64 Encoder', description: 'Encode/decode Base64' },
+    { name: 'ASCII Table', description: 'Character reference' },
   ]
 
   return (
@@ -155,7 +155,7 @@ export default function ToolsPage() {
                 key={idx}
                 className="p-5 bg-white rounded-xl border border-gray-200 hover:border-[#E65100] hover:shadow-lg transition-all cursor-pointer text-center group"
               >
-                <div className="text-4xl mb-3">{tool.icon}</div>
+                <div className="mx-auto mb-3 flex h-11 w-11 items-center justify-center rounded-lg bg-orange-50 text-[#E65100]"><Wrench size={21} aria-hidden="true" /></div>
                 <p className="font-semibold text-sm text-[#071A30] group-hover:text-[#E65100] transition-colors mb-1">
                   {tool.name}
                 </p>
@@ -178,21 +178,21 @@ export default function ToolsPage() {
               <div>
                 <h4 className="font-semibold text-[#071A30] mb-3">For Programming:</h4>
                 <ul className="space-y-2 text-sm text-gray-700">
-                  <li>✓ VS Code + Extensions</li>
-                  <li>✓ Git & GitHub Desktop</li>
-                  <li>✓ Node.js & npm</li>
-                  <li>✓ Python & pip</li>
-                  <li>✓ Docker Desktop</li>
+                  <li> VS Code + Extensions</li>
+                  <li> Git & GitHub Desktop</li>
+                  <li> Node.js & npm</li>
+                  <li> Python & pip</li>
+                  <li> Docker Desktop</li>
                 </ul>
               </div>
               <div>
                 <h4 className="font-semibold text-[#071A30] mb-3">For Electronics:</h4>
                 <ul className="space-y-2 text-sm text-gray-700">
-                  <li>✓ KiCAD for PCB Design</li>
-                  <li>✓ LTspice for Simulation</li>
-                  <li>✓ STM32CubeIDE or Arduino IDE</li>
-                  <li>✓ PlatformIO Extension</li>
-                  <li>✓ Serial Monitor Tool</li>
+                  <li> KiCAD for PCB Design</li>
+                  <li> LTspice for Simulation</li>
+                  <li> STM32CubeIDE or Arduino IDE</li>
+                  <li> PlatformIO Extension</li>
+                  <li> Serial Monitor Tool</li>
                 </ul>
               </div>
             </div>

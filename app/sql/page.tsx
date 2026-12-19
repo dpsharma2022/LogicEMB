@@ -3,12 +3,12 @@ import { BookOpen, Code, Zap, ArrowRight, Database } from 'lucide-react'
 
 export default function SQLPage() {
   const topics = [
-    { id: 1, title: 'SQL Fundamentals', icon: '🗄️', lessons: 16 },
-    { id: 2, title: 'Queries & Joins', icon: '🔗', lessons: 14 },
-    { id: 3, title: 'Database Design', icon: '📐', lessons: 12 },
-    { id: 4, title: 'Indexes & Performance', icon: '⚡', lessons: 10 },
-    { id: 5, title: 'Stored Procedures', icon: '📝', lessons: 9 },
-    { id: 6, title: 'Transactions & ACID', icon: '🔒', lessons: 8 },
+    { id: 1, title: 'SQL Fundamentals', lessons: 16 },
+    { id: 2, title: 'Queries & Joins', lessons: 14 },
+    { id: 3, title: 'Database Design', lessons: 12 },
+    { id: 4, title: 'Indexes & Performance', lessons: 10 },
+    { id: 5, title: 'Stored Procedures', lessons: 9 },
+    { id: 6, title: 'Transactions & ACID', lessons: 8 },
   ]
 
   const tutorials = [
@@ -56,7 +56,7 @@ export default function SQLPage() {
                 key={topic.id}
                 className="bg-white p-6 rounded-xl border border-gray-200 hover:border-[#00A4BD] hover:shadow-lg transition-all cursor-pointer group"
               >
-                <div className="text-4xl mb-3">{topic.icon}</div>
+                <div className="mb-3 flex h-11 w-11 items-center justify-center rounded-lg bg-orange-50 text-[#E65100]"><Database size={21} aria-hidden="true" /></div>
                 <h3 className="text-lg font-bold text-[#071A30] mb-2 group-hover:text-[#E65100] transition-colors">
                   {topic.title}
                 </h3>
@@ -129,12 +129,12 @@ export default function SQLPage() {
                   </h4>
                   <div className="space-y-2 text-sm text-gray-600 mb-4">
                     <div className="flex items-center justify-between">
-                      <span>📚 {course.lessons} lessons</span>
-                      <span>⏱️ {course.duration}</span>
+                      <span> {course.lessons} lessons</span>
+                      <span>⏱ {course.duration}</span>
                     </div>
                     <div className="flex items-center justify-between">
-                      <span>📊 {course.level}</span>
-                      <span>👥 {course.students}</span>
+                      <span> {course.level}</span>
+                      <span> {course.students}</span>
                     </div>
                   </div>
                   <div className="mt-auto">
