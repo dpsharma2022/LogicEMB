@@ -223,9 +223,8 @@ export default function TermsPage() {
                   If you have any questions about these Terms, please contact us:
                 </p>
                 <ul className="list-none space-y-2 text-gray-600">
-                  <li>Email: legal@logicemb.com</li>
-                  <li>Phone: +1 (555) 123-4567</li>
-                  <li>Address: 123 Tech Street, Silicon Valley, CA 94025</li>
+                  <li>Email: <a className="hover:text-[#E65100]" href="mailto:official@logicemb.com">official@logicemb.com</a></li>
+                  <li>Phone: <a className="hover:text-[#E65100]" href="tel:+919825698956">+919825698956</a></li>
                 </ul>
               </div>
             </div>

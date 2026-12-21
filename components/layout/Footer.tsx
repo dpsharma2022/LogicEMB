@@ -1,5 +1,7 @@
 import Link from 'next/link'
 import Image from 'next/image'
+import { Facebook, Instagram, Linkedin } from 'lucide-react'
+import { CONTACT_DETAILS } from '@/lib/constants'
 
 export default function Footer() {
   const footerSections = [
@@ -109,6 +111,18 @@ export default function Footer() {
               We&apos;re Hiring!
             </Link>
           </div>
+        </div>
+
+        <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3 pb-6 text-sm text-gray-400">
+          <div className="flex flex-wrap gap-x-5 gap-y-2">
+            <a href={`tel:${CONTACT_DETAILS.phone}`} className="hover:text-[#E65100] transition-colors">{CONTACT_DETAILS.phone}</a>
+            <a href={`mailto:${CONTACT_DETAILS.email}`} className="hover:text-[#E65100] transition-colors">{CONTACT_DETAILS.email}</a>
+          </div>
+          <nav aria-label="Social media" className="flex items-center gap-4">
+            <a href={CONTACT_DETAILS.social.linkedin} target="_blank" rel="noopener noreferrer" aria-label="LinkedIn" title="LinkedIn" className="hover:text-[#E65100] transition-colors"><Linkedin size={19} /></a>
+            <a href={CONTACT_DETAILS.social.facebook} target="_blank" rel="noopener noreferrer" aria-label="Facebook" title="Facebook" className="hover:text-[#E65100] transition-colors"><Facebook size={19} /></a>
+            <a href={CONTACT_DETAILS.social.instagram} target="_blank" rel="noopener noreferrer" aria-label="Instagram" title="Instagram" className="hover:text-[#E65100] transition-colors"><Instagram size={19} /></a>
+          </nav>
         </div>
 
         {/* Bottom Bar */}

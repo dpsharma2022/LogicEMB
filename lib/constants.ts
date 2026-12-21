@@ -3,6 +3,15 @@ export const SITE_TAGLINE = 'Learn. Build. Innovate.'
 export const SITE_HEADLINE = 'Engineering Knowledge. Real-World Possibilities.'
 export const SITE_DESCRIPTION = 'LogicEMB operates at the intersection of electronics engineering, technical education and hardware technology.'
 export const SITE_URL = 'https://logicemb.com'
+export const CONTACT_DETAILS = {
+  phone: '+919825698956',
+  email: 'official@logicemb.com',
+  social: {
+    linkedin: 'https://www.linkedin.com/groups/10006664/',
+    facebook: 'https://www.facebook.com/share/1CAskmb48y/',
+    instagram: 'https://www.instagram.com/logicemb?gwpx=YmxjN2swbzJiZm90',
+  },
+} as const
 
 export const DIFFICULTY_LEVELS = ['Beginner', 'Intermediate', 'Advanced', 'Expert'] as const
 export type DifficultyLevel = typeof DIFFICULTY_LEVELS[number]

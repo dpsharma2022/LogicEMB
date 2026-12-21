@@ -2,6 +2,7 @@
 
 import { useState } from 'react'
 import { Mail, Phone, MapPin, Send, MessageSquare, Clock, CheckCircle } from 'lucide-react'
+import { CONTACT_DETAILS } from '@/lib/constants'
 
 export default function ContactPage() {
   const [isSubmitted, setIsSubmitted] = useState(false)
@@ -55,13 +56,13 @@ export default function ContactPage() {
     {
       icon: <Mail className="text-[#E65100]" size={24} />,
       title: 'Email Us',
-      info: 'support@logicemb.com',
+      info: CONTACT_DETAILS.email,
       description: 'Send us an email anytime!',
     },
     {
       icon: <Phone className="text-[#E65100]" size={24} />,
       title: 'Call Us',
-      info: '+91 82330 82230',
+      info: CONTACT_DETAILS.phone,
       description: 'Mon-Fri from 9am to 6pm IST',
     },
     {
@@ -120,7 +121,9 @@ export default function ContactPage() {
                   {item.icon}
                 </div>
                 <h3 className="font-bold text-[#071A30] mb-2">{item.title}</h3>
-                <p className="text-sm font-semibold text-[#E65100] mb-1">{item.info}</p>
+                <p className="text-sm font-semibold text-[#E65100] mb-1">
+                  {item.title === 'Email Us' ? <a href={`mailto:${item.info}`}>{item.info}</a> : item.title === 'Call Us' ? <a href={`tel:${item.info}`}>{item.info}</a> : item.info}
+                </p>
                 <p className="text-xs text-gray-600">{item.description}</p>
               </div>
             ))}
