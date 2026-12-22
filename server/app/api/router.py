@@ -12,6 +12,7 @@ from app.api.routes.article import router as article_router
 from app.api.routes.course import router as course_router
 from app.api.routes.career import router as career_router
 from app.api.routes.enrollment import router as enrollment_router
+from app.api.routes.visitors import router as visitors_router
 
 api_router = APIRouter()
 
@@ -72,3 +73,4 @@ api_router.include_router(
     tags=["Careers"]
 )
 api_router.include_router(extra_features_router)
+api_router.include_router(visitors_router)

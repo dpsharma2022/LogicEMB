@@ -54,6 +54,10 @@ export default function EnrollPage() {
   }, [params.id, router])
 
   const handleEnroll = async () => {
+    if (course && course.price > 0) {
+      router.push(`/checkout/${params.id}`)
+      return
+    }
     if (!user || !token) {
       router.push(`/login?redirect=/courses/${params.id}/enroll`)
       return

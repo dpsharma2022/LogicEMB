@@ -101,7 +101,7 @@ export default function CoursesPage() {
       key: 'price',
       label: 'Price',
       render: (course) => (
-        <span>{course.price === 0 ? 'Free' : `$${course.price}`}</span>
+        <span>{course.price === 0 ? 'Free' : `₹${course.price.toLocaleString('en-IN')}`}</span>
       ),
     },
   ]

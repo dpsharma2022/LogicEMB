@@ -29,6 +29,7 @@ export default function EditCoursePage() {
     title: '',
     slug: '',
     description: '',
+    price: '0',
     thumbnail_url: '',
     is_published: false,
     // Frontend-only display fields (not persisted to backend)
@@ -69,6 +70,7 @@ export default function EditCoursePage() {
             title: course.title,
             slug: course.slug,
             description: course.description ?? '',
+            price: String(course.price ?? 0),
             thumbnail_url: course.thumbnail_url ?? '',
             is_published: course.is_published,
           }))
@@ -119,6 +121,7 @@ export default function EditCoursePage() {
     if (!formData.title) newErrors.title = 'Title is required'
     if (!formData.slug) newErrors.slug = 'Slug is required'
     if (!formData.description) newErrors.description = 'Description is required'
+    if (!Number.isFinite(Number(formData.price)) || Number(formData.price) < 0) newErrors.price = 'Enter a valid price (0 or more)'
     setErrors(newErrors)
     return Object.keys(newErrors).length === 0
   }
@@ -137,6 +140,7 @@ export default function EditCoursePage() {
         title: formData.title,
         slug: formData.slug,
         description: formData.description,
+        price: Number(formData.price),
         thumbnail_url: formData.thumbnail_url || undefined,
         is_published: formData.is_published,
       })
@@ -225,6 +229,9 @@ export default function EditCoursePage() {
       </FormSection>
 
       <FormSection title="Course Details">
+        <FormInput label="Course Fee (₹)" type="number" value={formData.price}
+          onChange={(price) => setFormData((prev) => ({ ...prev, price }))}
+          placeholder="0 for free course" error={errors.price} />
         <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
           <FormInput
             label="Duration"

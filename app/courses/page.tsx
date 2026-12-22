@@ -72,10 +72,11 @@ export default function CoursesPage() {
   }, [courses, searchQuery])
 
   const handleEnroll = (course: Course) => {
+    const destination = course.price > 0 ? `/checkout/${course.id}` : `/courses/${course.id}/enroll`
     if (user && token) {
-      router.push(`/courses/${course.id}/enroll`)
+      router.push(destination)
     } else {
-      router.push(`/login?redirect=/courses/${course.id}/enroll`)
+      router.push(`/login?redirect=${encodeURIComponent(destination)}`)
     }
   }
 
@@ -232,7 +233,7 @@ export default function CoursesPage() {
                         </Link>
                         <button onClick={() => handleEnroll(course)} disabled={authLoading}
                           className="inline-flex items-center gap-1 px-4 py-2 rounded-lg bg-[#E65100] text-white text-xs font-semibold hover:bg-[#BF360C] transition-colors">
-                          {course.price === 0 ? 'Enroll Free' : 'Enroll Now'} <ArrowRight size={13} />
+                          {course.price === 0 ? 'Enroll Free' : 'Buy Now'} <ArrowRight size={13} />
                         </button>
                       </div>
                     </div>

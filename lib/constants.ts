@@ -10,6 +10,7 @@ export const CONTACT_DETAILS = {
     linkedin: 'https://www.linkedin.com/groups/10006664/',
     facebook: 'https://www.facebook.com/share/1CAskmb48y/',
     instagram: 'https://www.instagram.com/logicemb?gwpx=YmxjN2swbzJiZm90',
+    x: 'https://x.com/Logicemb',
   },
 } as const
 

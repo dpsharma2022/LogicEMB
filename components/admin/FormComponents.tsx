@@ -204,6 +204,36 @@ interface ImagePreviewProps {
 }
 
 export function ImagePreview({ label, imageUrl, onChange, required }: ImagePreviewProps) {
+  const [uploading, setUploading] = useState(false)
+  const [uploadError, setUploadError] = useState('')
+
+  const handleUpload = async (file: File | undefined) => {
+    if (!file) return
+    setUploadError('')
+    const token = localStorage.getItem('logicemb_token') ?? localStorage.getItem('admin_token') ?? ''
+    if (!token) {
+      setUploadError('Please sign in as an admin to upload images.')
+      return
+    }
+    const body = new FormData()
+    body.append('file', file)
+    setUploading(true)
+    try {
+      const response = await fetch('/api/admin/course-thumbnail', {
+        method: 'POST',
+        headers: { Authorization: `Bearer ${token}` },
+        body,
+      })
+      const result = await response.json()
+      if (!response.ok) throw new Error(result.error || 'Upload failed')
+      onChange(result.url)
+    } catch (error) {
+      setUploadError(error instanceof Error ? error.message : 'Upload failed')
+    } finally {
+      setUploading(false)
+    }
+  }
+
   return (
     <div className="space-y-2">
       <label className="block text-sm font-medium text-gray-700">
@@ -218,6 +248,15 @@ export function ImagePreview({ label, imageUrl, onChange, required }: ImagePrevi
         required={required}
         className="w-full px-4 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-[#E65100]"
       />
+      <div>
+        <label className="block text-xs font-medium text-gray-600 mb-1">Or upload from your device</label>
+        <input type="file" accept="image/jpeg,image/png,image/webp,image/gif" disabled={uploading}
+          onChange={(event) => { void handleUpload(event.target.files?.[0]); event.target.value = '' }}
+          className="block w-full text-sm text-gray-600 file:mr-3 file:rounded-lg file:border-0 file:bg-orange-50 file:px-3 file:py-2 file:font-medium file:text-[#E65100] hover:file:bg-orange-100 disabled:opacity-60" />
+        {uploading && <p className="text-xs text-gray-500 mt-1">Uploading thumbnail…</p>}
+        {uploadError && <p className="text-xs text-red-600 mt-1">{uploadError}</p>}
+        <p className="text-xs text-gray-400 mt-1">JPG, PNG, WebP or GIF · up to 5 MB</p>
+      </div>
       {imageUrl && (
         <div className="mt-2 relative w-full h-48 bg-gray-100 rounded-lg overflow-hidden border border-gray-200">
           <Image

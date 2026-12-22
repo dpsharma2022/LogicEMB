@@ -25,6 +25,7 @@ export default function AddCoursePage() {
     slug: '',
     category: '',
     description: '',
+    price: '0',
     badge: 'FREE COURSE' as 'FREE COURSE' | 'SELF PACED',
     badgeColor: 'bg-[#E65100]',
     rating: '4.5',
@@ -107,6 +108,7 @@ export default function AddCoursePage() {
     if (!formData.title) newErrors.title = 'Title is required'
     if (!formData.slug) newErrors.slug = 'Slug is required'
     if (!formData.description) newErrors.description = 'Description is required'
+    if (!Number.isFinite(Number(formData.price)) || Number(formData.price) < 0) newErrors.price = 'Enter a valid price (0 or more)'
 
     setErrors(newErrors)
     return Object.keys(newErrors).length === 0
@@ -132,7 +134,7 @@ export default function AddCoursePage() {
         slug: formData.slug,
         description: formData.description,
         thumbnail_url: formData.image || undefined,
-        price: 0,
+        price: Number(formData.price),
       })
 
       // 2. Create chapters + lessons
@@ -256,6 +258,9 @@ export default function AddCoursePage() {
       </FormSection>
 
       <FormSection title="Course Details">
+        <FormInput label="Course Fee (₹)" type="number" value={formData.price}
+          onChange={(price) => setFormData((prev) => ({ ...prev, price }))}
+          placeholder="0 for free course" error={errors.price} />
         <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
           <FormInput
             label="Duration"

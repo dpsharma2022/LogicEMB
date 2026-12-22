@@ -75,7 +75,7 @@ function mapApiToCourseDisplay(
     title: course.title,
     description: course.description ?? '',
     category: 'Electronics',
-    badge: course.price === 0 ? 'FREE COURSE' : `$${course.price}`,
+    badge: course.price === 0 ? 'FREE COURSE' : `₹${course.price.toLocaleString('en-IN')}`,
     rating: '—',
     reviewsCount: '0',
     enrolled: 'Enroll Free',
@@ -316,16 +316,16 @@ export default function CourseDetailPage({ params }: { params: { id: string } })
                 <button
                   onClick={() => {
                     if (authLoading || !user || !token) {
-                      router.push(`/login?redirect=/courses/${params.id}/enroll`)
+                      router.push(`/login?redirect=${encodeURIComponent(course.price > 0 ? `/checkout/${params.id}` : `/courses/${params.id}/enroll`)}`)
                     } else {
-                      router.push(`/courses/${params.id}/enroll`)
+                      router.push(course.price > 0 ? `/checkout/${params.id}` : `/courses/${params.id}/enroll`)
                     }
                   }}
                   disabled={authLoading}
                   className="w-full py-3 bg-gradient-to-r from-[#F4511E] via-[#E65100] to-[#BF360C] text-white font-bold rounded-lg shadow-lg hover:shadow-xl transition-all flex items-center justify-center gap-2 disabled:opacity-60"
                 >
                   <PlayCircle size={20} />
-                  {course.price === 0 ? 'Enroll Free Now' : `Enroll — $${course.price}`}
+                  {course.price === 0 ? 'Enroll Free Now' : `Buy Now — ₹${course.price.toLocaleString('en-IN')}`}
                 </button>
                 <div className="flex items-center justify-center gap-3 mt-3 text-xs text-gray-500">
                   <button
@@ -527,9 +527,9 @@ export default function CourseDetailPage({ params }: { params: { id: string } })
               <button
                 onClick={() => {
                   if (authLoading || !user || !token) {
-                    router.push(`/login?redirect=/courses/${params.id}/enroll`)
+                    router.push(`/login?redirect=${encodeURIComponent(course.price > 0 ? `/checkout/${params.id}` : `/courses/${params.id}/enroll`)}`)
                   } else {
-                    router.push(`/courses/${params.id}/enroll`)
+                    router.push(course.price > 0 ? `/checkout/${params.id}` : `/courses/${params.id}/enroll`)
                   }
                 }}
                 disabled={authLoading}
@@ -537,7 +537,7 @@ export default function CourseDetailPage({ params }: { params: { id: string } })
                 <PlayCircle size={24} />
                 {course.price === 0
                   ? 'Enroll in This Course — 100% Free'
-                  : `Enroll Now — $${course.price}`}
+                  : `Buy Now — ₹${course.price.toLocaleString('en-IN')}`}
               </button>
               <p className="text-xs text-gray-400 mt-4">
                 No credit card required · Instant access · Certificate upon completion
