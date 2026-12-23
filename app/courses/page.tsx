@@ -191,53 +191,55 @@ export default function CoursesPage() {
               </div>
               <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
                 {filtered.map((course) => (
-                  <div key={course.id}
-                    className="bg-white border border-gray-200 rounded-xl overflow-hidden hover:shadow-xl hover:border-gray-300 transition-all duration-300 flex flex-col group">
+                  <article key={course.id}
+                    className="group flex flex-col overflow-hidden rounded-2xl border border-slate-200/90 bg-white shadow-[0_3px_14px_rgba(7,26,48,0.04)] transition-all duration-300 hover:-translate-y-1 hover:border-slate-300 hover:shadow-[0_18px_40px_rgba(7,26,48,0.12)]">
 
-                    {/* Banner */}
-                    <div className="relative h-[180px] flex items-end p-5 overflow-hidden"
+                    {/* Course cover */}
+                    <Link href={`/courses/${course.id}`} aria-label={`View ${course.title}`} className="relative block h-[210px] overflow-hidden"
                       style={{ background: getCourseGradient(course.id) }}>
                       {course.thumbnail_url ? (
                         <Image src={course.thumbnail_url} alt={course.title} fill
-                          className="object-cover opacity-40" sizes="400px" unoptimized />
+                          className="object-cover transition-transform duration-500 group-hover:scale-105" sizes="400px" unoptimized />
                       ) : null}
-                      <div className="relative z-10">
-                        <span className="inline-block text-xs font-bold px-2.5 py-1 rounded-full bg-white/20 text-white mb-2">
-                          {course.price === 0 ? 'FREE' : `₹${course.price.toLocaleString('en-IN')}`}
+                      <div className="absolute inset-0 bg-gradient-to-t from-[#071A30]/95 via-[#071A30]/25 to-[#071A30]/5" />
+                      <div className="absolute inset-x-0 top-0 flex items-start justify-between p-4">
+                        <span className="rounded-full border border-white/20 bg-white/95 px-3 py-1.5 text-xs font-bold text-[#071A30] shadow-sm backdrop-blur">
+                          {course.price === 0 ? 'Free' : `₹${course.price.toLocaleString('en-IN')}`}
                         </span>
-                        <h3 className="text-white font-black text-xl leading-tight drop-shadow-sm line-clamp-2">
-                          {course.title}
-                        </h3>
+                        <span className="rounded-full border border-white/20 bg-[#071A30]/45 px-2.5 py-1 text-[10px] font-semibold uppercase tracking-[0.12em] text-white backdrop-blur-sm">Course</span>
                       </div>
-                    </div>
+                      <h3 className="absolute inset-x-0 bottom-0 z-10 line-clamp-2 px-5 pb-5 text-xl font-bold leading-snug tracking-tight text-white drop-shadow-sm">
+                        {course.title}
+                      </h3>
+                    </Link>
 
                     {/* Body */}
-                    <div className="p-5 flex flex-col flex-1">
-                      <p className="text-xs text-gray-500 line-clamp-2 leading-relaxed mb-4 min-h-[2.5rem]">
+                    <div className="flex flex-1 flex-col p-5">
+                      <p className="mb-5 line-clamp-2 min-h-[2.75rem] text-sm leading-6 text-slate-600">
                         {course.description ?? 'No description available.'}
                       </p>
 
-                      <div className="flex items-center gap-3 text-xs text-gray-400 mb-4">
-                        <span className="flex items-center gap-1">
-                          <Clock size={12} /> Self-Paced
+                      <div className="mb-5 flex items-center gap-2.5">
+                        <span className="inline-flex items-center gap-1.5 rounded-lg bg-slate-50 px-2.5 py-2 text-xs font-medium text-slate-600 ring-1 ring-inset ring-slate-100">
+                          <Clock size={14} className="text-[#E65100]" /> Self-paced
                         </span>
-                        <span className="flex items-center gap-1">
-                          <BarChart2 size={12} /> Beginner
+                        <span className="inline-flex items-center gap-1.5 rounded-lg bg-slate-50 px-2.5 py-2 text-xs font-medium text-slate-600 ring-1 ring-inset ring-slate-100">
+                          <BarChart2 size={14} className="text-[#E65100]" /> Beginner
                         </span>
                       </div>
 
-                      <div className="flex items-center justify-between mt-auto pt-4 border-t border-gray-100">
+                      <div className="mt-auto flex items-center justify-between gap-3 border-t border-slate-100 pt-4">
                         <Link href={`/courses/${course.id}`}
-                          className="text-xs text-gray-500 hover:text-[#E65100] transition-colors">
-                          View details
+                          className="inline-flex min-h-10 items-center gap-1.5 text-sm font-semibold text-slate-600 transition-colors hover:text-[#E65100]">
+                          Course details <ArrowRight size={14} />
                         </Link>
                         <button onClick={() => handleEnroll(course)} disabled={authLoading}
-                          className="inline-flex items-center gap-1 px-4 py-2 rounded-lg bg-[#E65100] text-white text-xs font-semibold hover:bg-[#BF360C] transition-colors">
-                          {course.price === 0 ? 'Enroll Free' : 'Buy Now'} <ArrowRight size={13} />
+                          className="inline-flex min-h-10 items-center justify-center gap-2 rounded-xl bg-[#E65100] px-4 text-sm font-semibold text-white shadow-sm shadow-orange-900/10 transition-all hover:bg-[#BF360C] hover:shadow-md disabled:cursor-wait disabled:opacity-60">
+                          {course.price === 0 ? 'Enroll free' : 'Buy course'} <ArrowRight size={15} />
                         </button>
                       </div>
                     </div>
-                  </div>
+                  </article>
                 ))}
               </div>
             </>
