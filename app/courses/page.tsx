@@ -9,10 +9,11 @@ import {
   TrendingUp, ArrowRight, ShieldCheck, Cpu, GraduationCap
 } from 'lucide-react'
 import { apiRequest } from '@/lib/api-client'
+import { getCategories, type CategoryResponse } from '@/lib/api/categories'
 import { useAuth } from '@/lib/contexts/auth-context'
 
 const CATEGORIES = ['All', 'PCB Design', 'Embedded Systems', 'Python', 'Electronics', 'Microcontrollers', 'IoT', 'JavaScript']
-const LEVELS = ['All Levels', 'Beginner', 'Intermediate', 'Advanced']
+const PRICE_FILTERS = ['All prices', 'Free', 'Paid']
 
 interface Course {
   id: number
@@ -45,9 +46,10 @@ export default function CoursesPage() {
   const { user, token, isLoading: authLoading } = useAuth()
 
   const [courses, setCourses] = useState<Course[]>([])
+  const [categories, setCategories] = useState<CategoryResponse[]>([])
   const [loading, setLoading] = useState(true)
   const [selectedCategory, setSelectedCategory] = useState('All')
-  const [selectedLevel, setSelectedLevel] = useState('All Levels')
+  const [selectedPrice, setSelectedPrice] = useState('All prices')
   const [searchQuery, setSearchQuery] = useState('')
 
   useEffect(() => {
@@ -55,6 +57,7 @@ export default function CoursesPage() {
       .then((data) => setCourses(Array.isArray(data) ? data : []))
       .catch(() => setCourses([]))
       .finally(() => setLoading(false))
+    getCategories().then((data) => setCategories(Array.isArray(data) ? data : [])).catch(() => setCategories([]))
   }, [])
 
   useEffect(() => {
@@ -67,9 +70,20 @@ export default function CoursesPage() {
       const matchesSearch = !searchQuery ||
         c.title.toLowerCase().includes(searchQuery.toLowerCase()) ||
         (c.description ?? '').toLowerCase().includes(searchQuery.toLowerCase())
-      return matchesSearch
+      const selectedCategoryData = categories.find((category) => category.name === selectedCategory)
+      const courseText = `${c.title} ${c.description ?? ''}`.toLowerCase()
+      const matchesCategory = selectedCategory === 'All' || (
+        selectedCategoryData
+          ? c.category_id === selectedCategoryData.id || (!c.category_id && courseText.includes(selectedCategory.toLowerCase()))
+          : courseText.includes(selectedCategory.toLowerCase())
+      )
+      const matchesPrice = selectedPrice === 'All prices' ||
+        (selectedPrice === 'Free' ? Number(c.price) === 0 : Number(c.price) > 0)
+      return matchesSearch && matchesCategory && matchesPrice
     })
-  }, [courses, searchQuery])
+  }, [courses, categories, searchQuery, selectedCategory, selectedPrice])
+
+  const categoryNames = categories.length > 0 ? categories.map((category) => category.name) : CATEGORIES.slice(1)
 
   const handleEnroll = (course: Course) => {
     const destination = course.price > 0 ? `/checkout/${course.id}` : `/courses/${course.id}/enroll`
@@ -115,7 +129,7 @@ export default function CoursesPage() {
         <div className="max-w-[1280px] mx-auto px-6 py-4">
           <div className="flex flex-col lg:flex-row gap-4 items-stretch lg:items-center justify-between">
             <div className="flex items-center gap-2 overflow-x-auto pb-2 lg:pb-0 scrollbar-none">
-              {CATEGORIES.map((cat) => (
+              {['All', ...categoryNames].map((cat) => (
                 <button key={cat} onClick={() => setSelectedCategory(cat)}
                   className={`px-3.5 py-1.5 rounded-full text-xs font-semibold whitespace-nowrap transition-all ${
                     selectedCategory === cat ? 'bg-[#E65100] text-white shadow-sm' : 'bg-gray-100 text-gray-700 hover:bg-gray-200'
@@ -131,9 +145,9 @@ export default function CoursesPage() {
                   onChange={(e) => setSearchQuery(e.target.value)}
                   className="w-full pl-9 pr-4 py-1.5 text-xs border border-gray-300 rounded-lg focus:outline-none focus:border-[#E65100]" />
               </div>
-              <select value={selectedLevel} onChange={(e) => setSelectedLevel(e.target.value)}
+              <select value={selectedPrice} onChange={(e) => setSelectedPrice(e.target.value)}
                 className="px-3 py-1.5 text-xs border border-gray-300 rounded-lg bg-white focus:outline-none focus:border-[#E65100]">
-                {LEVELS.map((l) => <option key={l}>{l}</option>)}
+                {PRICE_FILTERS.map((filter) => <option key={filter}>{filter}</option>)}
               </select>
             </div>
           </div>
