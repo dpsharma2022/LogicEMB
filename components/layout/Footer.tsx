@@ -114,7 +114,7 @@ export default function Footer() {
           </div>
         </div>
 
-        <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4 pb-6 text-sm text-gray-400">
+        <div className="mt-2 flex flex-col gap-4 border-t border-gray-700/70 pt-5 pb-6 text-sm text-gray-400 sm:flex-row sm:items-center sm:justify-between">
           <VisitorCounter />
           <div className="flex flex-wrap gap-x-5 gap-y-2">
             <a href={`tel:${CONTACT_DETAILS.phone}`} className="hover:text-[#E65100] transition-colors">{CONTACT_DETAILS.phone}</a>

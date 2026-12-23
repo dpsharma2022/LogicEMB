@@ -7,8 +7,17 @@ import { apiRequest } from '@/lib/api-client'
 const VISITOR_ID_KEY = 'logicemb_visitor_id'
 const REFRESH_INTERVAL_MS = 30_000
 
+function createVisitorId() {
+  if (typeof crypto !== 'undefined' && typeof crypto.randomUUID === 'function') return crypto.randomUUID()
+  return 'xxxxxxxx-xxxx-4xxx-yxxx-xxxxxxxxxxxx'.replace(/[xy]/g, (char) => {
+    const random = Math.floor(Math.random() * 16)
+    return (char === 'x' ? random : (random & 0x3) | 0x8).toString(16)
+  })
+}
+
 export default function VisitorCounter() {
   const [count, setCount] = useState<number | null>(null)
+  const [unavailable, setUnavailable] = useState(false)
 
   useEffect(() => {
     let active = true
@@ -17,7 +26,7 @@ export default function VisitorCounter() {
       try {
         let visitorId = localStorage.getItem(VISITOR_ID_KEY)
         if (!visitorId) {
-          visitorId = crypto.randomUUID()
+          visitorId = createVisitorId()
           localStorage.setItem(VISITOR_ID_KEY, visitorId)
         }
 
@@ -27,9 +36,12 @@ export default function VisitorCounter() {
               body: JSON.stringify({ visitor_id: visitorId }),
             })
           : await apiRequest<{ count: number }>('/visitors/count', { cache: 'no-store' })
-        if (active && Number.isFinite(result.count)) setCount(result.count)
+        if (active && Number.isFinite(result.count)) {
+          setCount(result.count)
+          setUnavailable(false)
+        }
       } catch {
-        // Keep the footer usable when analytics is temporarily unavailable.
+        if (active) setUnavailable(true)
       }
     }
 
@@ -42,21 +54,13 @@ export default function VisitorCounter() {
   }, [])
 
   return (
-    <div className="inline-flex items-center gap-3 rounded-2xl border border-white/10 bg-gradient-to-r from-[#24324d] to-[#1d2941] px-4 py-3 shadow-lg shadow-black/10">
-      <span className="flex h-10 w-10 items-center justify-center rounded-xl bg-[#E65100]/15 text-[#ff9b62]">
-        <Eye size={20} strokeWidth={2.2} />
+    <div className="inline-flex items-center gap-2.5 text-sm text-gray-400">
+      <Eye size={16} className="shrink-0 text-[#FF9418]" strokeWidth={1.8} />
+      <span>Visitors</span>
+      <span aria-live="polite" className="font-semibold tabular-nums text-gray-200">
+        {count === null ? (unavailable ? 'Unavailable' : 'Loading…') : count.toLocaleString('en-IN')}
       </span>
-      <span className="min-w-0">
-        <span className="flex items-center gap-1.5 text-[10px] font-semibold uppercase tracking-[0.16em] text-gray-400">
-          Unique visitors <Radio size={11} className="text-emerald-400" />
-        </span>
-        <span aria-live="polite" className="block text-lg font-bold tabular-nums text-white">
-          {count === null ? '—' : count.toLocaleString('en-IN')}
-        </span>
-      </span>
-      <span className="ml-1 flex items-center gap-1.5 rounded-full bg-emerald-400/10 px-2 py-1 text-[10px] font-medium text-emerald-300">
-        <span className="h-1.5 w-1.5 animate-pulse rounded-full bg-emerald-400" /> LIVE
-      </span>
+      {count !== null && <Radio size={12} aria-label="Visitor count is live" className="text-emerald-400" />}
     </div>
   )
 }
