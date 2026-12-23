@@ -23,7 +23,11 @@ export async function POST(request: NextRequest) {
   if (!apiUrl) return NextResponse.json({ error: 'API is not configured.' }, { status: 503 })
 
   try {
-    const profileResponse = await fetch(`${apiUrl}/api/v1/users/profile`, {
+    const normalizedApiUrl = apiUrl.replace(/\/$/, '')
+    const profileUrl = normalizedApiUrl.endsWith('/api/v1')
+      ? `${normalizedApiUrl}/users/profile`
+      : `${normalizedApiUrl}/api/v1/users/profile`
+    const profileResponse = await fetch(profileUrl, {
       headers: { Authorization: authorization },
       cache: 'no-store',
     })

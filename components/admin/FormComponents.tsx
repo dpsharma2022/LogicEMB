@@ -264,6 +264,7 @@ export function ImagePreview({ label, imageUrl, onChange, required }: ImagePrevi
             alt="Preview"
             fill
             className="object-cover"
+            unoptimized
             onError={(e) => {
               const target = e.target as HTMLImageElement
               target.src = '/placeholder-image.png'

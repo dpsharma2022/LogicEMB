@@ -199,11 +199,11 @@ export default function CoursesPage() {
                       style={{ background: getCourseGradient(course.id) }}>
                       {course.thumbnail_url ? (
                         <Image src={course.thumbnail_url} alt={course.title} fill
-                          className="object-cover opacity-40" sizes="400px" />
+                          className="object-cover opacity-40" sizes="400px" unoptimized />
                       ) : null}
                       <div className="relative z-10">
                         <span className="inline-block text-xs font-bold px-2.5 py-1 rounded-full bg-white/20 text-white mb-2">
-                          {course.price === 0 ? 'FREE' : `₹${course.price}`}
+                          {course.price === 0 ? 'FREE' : `₹${course.price.toLocaleString('en-IN')}`}
                         </span>
                         <h3 className="text-white font-black text-xl leading-tight drop-shadow-sm line-clamp-2">
                           {course.title}
