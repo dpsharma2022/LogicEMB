@@ -100,7 +100,7 @@ export default function JobApplicationsPage() {
       {applications.length === 0 ? (
         <div className="bg-white rounded-xl border border-gray-200 p-12 text-center">
           <Users className="mx-auto text-gray-300 mb-3" size={48} />
-          <p className="text-gray-500 font-medium">No applications yet</p>
+          <p className="text-gray-500 font-normal">No applications yet</p>
           <p className="text-sm text-gray-400 mt-1">Share the job posting to get more applicants.</p>
         </div>
       ) : (
@@ -115,7 +115,7 @@ export default function JobApplicationsPage() {
                   <div className="min-w-0">
                     <div className="flex items-center gap-2 flex-wrap">
                       <h3 className="font-bold text-[#071A30]">{app.full_name}</h3>
-                      <span className={`inline-flex items-center gap-1 text-xs font-semibold px-2.5 py-0.5 rounded-full border ${STATUS_STYLES[app.status as AppStatus]}`}>
+                      <span className={`inline-flex items-center gap-1 text-xs font-normal px-2.5 py-0.5 rounded-full border ${STATUS_STYLES[app.status as AppStatus]}`}>
                         {app.status.charAt(0).toUpperCase() + app.status.slice(1)}
                       </span>
                     </div>
@@ -133,7 +133,7 @@ export default function JobApplicationsPage() {
                   <div className="relative">
                     <select value={app.status} disabled={updating === app.id}
                       onChange={(e) => handleStatusChange(app.id, e.target.value as AppStatus)}
-                      className="pl-3 pr-7 py-2 border border-gray-200 rounded-lg text-xs font-medium bg-white focus:outline-none focus:border-[#E65100] appearance-none cursor-pointer disabled:opacity-50">
+                      className="pl-3 pr-7 py-2 border border-gray-200 rounded-lg text-xs font-normal bg-white focus:outline-none focus:border-[#E65100] appearance-none cursor-pointer disabled:opacity-50">
                       {STATUS_OPTIONS.map((s) => (
                         <option key={s} value={s}>{s.charAt(0).toUpperCase() + s.slice(1)}</option>
                       ))}
@@ -154,14 +154,14 @@ export default function JobApplicationsPage() {
                       <div className="flex items-center gap-2">
                         <Briefcase size={14} className="text-gray-400" />
                         <span className="text-gray-500">Experience:</span>
-                        <span className="font-semibold text-[#071A30]">{app.years_of_experience} years</span>
+                        <span className="font-normal text-[#071A30]">{app.years_of_experience} years</span>
                       </div>
                     )}
                     {app.current_location && (
                       <div className="flex items-center gap-2">
                         <Globe size={14} className="text-gray-400" />
                         <span className="text-gray-500">Location:</span>
-                        <span className="font-semibold text-[#071A30]">{app.current_location}</span>
+                        <span className="font-normal text-[#071A30]">{app.current_location}</span>
                       </div>
                     )}
                     {app.linkedin_url && (
@@ -185,7 +185,7 @@ export default function JobApplicationsPage() {
                   </div>
                   {app.cover_letter && (
                     <div>
-                      <p className="text-xs font-semibold text-gray-500 uppercase tracking-wider mb-2">Cover Letter</p>
+                      <p className="text-xs font-normal text-gray-500 uppercase tracking-wider mb-2">Cover Letter</p>
                       <div className="bg-white border border-gray-200 rounded-xl p-4">
                         <p className="text-sm text-gray-700 leading-relaxed whitespace-pre-wrap">{app.cover_letter}</p>
                       </div>
@@ -193,7 +193,7 @@ export default function JobApplicationsPage() {
                   )}
                   <div className="flex items-center gap-3 pt-2 border-t border-gray-200">
                     <a href={`mailto:${app.email}?subject=Re: Your application at LogicEMB`}
-                      className="inline-flex items-center gap-2 px-4 py-2 bg-[#071A30] text-white text-sm font-semibold rounded-xl hover:bg-[#0d2a4a] transition-colors">
+                      className="inline-flex items-center gap-2 px-4 py-2 bg-[#071A30] text-white text-sm font-normal rounded-xl hover:bg-[#0d2a4a] transition-colors">
                       <Mail size={14} /> Reply via Email
                     </a>
                   </div>

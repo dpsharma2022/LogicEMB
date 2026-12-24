@@ -47,7 +47,7 @@ export default function HomePage() {
                 onChange={(e) => setSearchQuery(e.target.value)}
                 className="flex-1 px-3 py-2.5 text-sm border border-gray-300 sm:rounded-l rounded focus:outline-none focus:border-[#E65100] w-full"
               />
-              <button type="submit" className="px-4 py-2.5 bg-[#E65100] text-white font-medium sm:rounded-r rounded hover:bg-[#BF360C] transition-colors flex items-center justify-center gap-2 w-full sm:w-auto">
+              <button type="submit" className="px-4 py-2.5 bg-[#E65100] text-white font-normal sm:rounded-r rounded hover:bg-[#BF360C] transition-colors flex items-center justify-center gap-2 w-full sm:w-auto">
                 <Search size={18} />
                 <span>Search</span>
               </button>
@@ -57,22 +57,22 @@ export default function HomePage() {
             <div className="grid grid-cols-2 sm:flex sm:flex-wrap gap-4 sm:gap-6 mt-6 md:mt-8">
               <div className="flex items-center gap-2 text-sm text-gray-700">
                 <TrendingUp size={20} className="text-[#E65100]" />
-                <span className="font-semibold">1000+</span>
+                <span className="font-normal">1000+</span>
                 <span>Tutorials</span>
               </div>
               <div className="flex items-center gap-2 text-sm text-gray-700">
                 <Users size={20} className="text-[#E65100]" />
-                <span className="font-semibold">50K+</span>
+                <span className="font-normal">50K+</span>
                 <span>Learners</span>
               </div>
               <div className="flex items-center gap-2 text-sm text-gray-700">
                 <BookOpen size={20} className="text-[#E65100]" />
-                <span className="font-semibold">100+</span>
+                <span className="font-normal">100+</span>
                 <span>Courses</span>
               </div>
               <div className="flex items-center gap-2 text-sm text-gray-700">
                 <Zap size={20} className="text-[#E65100]" />
-                <span className="font-semibold">Free</span>
+                <span className="font-normal">Free</span>
                 <span>Access</span>
               </div>
             </div>
@@ -81,13 +81,13 @@ export default function HomePage() {
             <div className="flex flex-col sm:flex-row gap-3 mt-6">
               <Link
                 href="/courses"
-                className="px-6 py-2.5 bg-[#E65100] text-white font-medium rounded hover:bg-[#BF360C] transition-colors text-center w-full sm:w-auto"
+                className="px-6 py-2.5 bg-[#E65100] text-white font-normal rounded hover:bg-[#BF360C] transition-colors text-center w-full sm:w-auto"
               >
                 Explore Courses
               </Link>
               <Link
                 href="/tutorials"
-                className="px-6 py-2.5 border border-gray-300 text-gray-700 font-medium rounded hover:border-[#E65100] hover:text-[#E65100] transition-colors text-center w-full sm:w-auto"
+                className="px-6 py-2.5 border border-gray-300 text-gray-700 font-normal rounded hover:border-[#E65100] hover:text-[#E65100] transition-colors text-center w-full sm:w-auto"
               >
                 Browse Tutorials
               </Link>
@@ -118,7 +118,7 @@ export default function HomePage() {
             <h2 className="text-xl sm:text-2xl font-bold text-[#071A30]">Courses</h2>
             <Link
               href="/courses"
-              className="text-sm font-medium text-gray-600 border border-gray-300 px-4 py-1.5 rounded-full hover:border-[#E65100] hover:text-[#E65100] transition-colors flex items-center gap-1"
+              className="text-sm font-normal text-gray-600 border border-gray-300 px-4 py-1.5 rounded-full hover:border-[#E65100] hover:text-[#E65100] transition-colors flex items-center gap-1"
             >
               View All <ArrowRight size={14} />
             </Link>
@@ -141,7 +141,7 @@ export default function HomePage() {
                     <h3 className="text-white font-black text-xl sm:text-2xl leading-tight drop-shadow-sm">
                       {course.bannerTitle}
                     </h3>
-                    <p className="text-white/80 text-xs mt-1 font-medium tracking-wide">
+                    <p className="text-white/80 text-xs mt-1 font-normal tracking-wide">
                       {course.bannerSubtitle}
                     </p>
                   </div>
@@ -149,7 +149,7 @@ export default function HomePage() {
 
                 {/* ── Body ── */}
                 <div className="p-4 flex flex-col flex-1">
-                  <p className="text-sm font-semibold text-[#071A30] leading-snug line-clamp-2 mb-3">
+                  <p className="text-sm font-normal text-[#071A30] leading-snug line-clamp-2 mb-3">
                     {course.title}
                   </p>
 
@@ -167,7 +167,7 @@ export default function HomePage() {
                     </span>
                     <Link
                       href={`/courses/${course.id}`}
-                      className="text-xs font-semibold text-[#E65100] hover:text-[#BF360C] hover:underline flex items-center gap-1 transition-colors"
+                      className="text-xs font-normal text-[#E65100] hover:text-[#BF360C] hover:underline flex items-center gap-1 transition-colors"
                     >
                       Explore now <ArrowRight size={12} />
                     </Link>
@@ -201,7 +201,7 @@ export default function HomePage() {
                 </h3>
 
                 {/* View more pill button */}
-                <span className="relative z-10 inline-flex items-center gap-1.5 px-5 py-1.5 rounded-full border border-white/60 text-white text-sm font-medium bg-white/15 group-hover:bg-white/25 group-hover:border-white transition-all duration-200">
+                <span className="relative z-10 inline-flex items-center gap-1.5 px-5 py-1.5 rounded-full border border-white/60 text-white text-sm font-normal bg-white/15 group-hover:bg-white/25 group-hover:border-white transition-all duration-200">
                   View more <ArrowRight size={14} />
                 </span>
               </Link>
@@ -259,8 +259,8 @@ export default function HomePage() {
                 </div>
                 <h3 className="text-lg font-bold text-[#071A30]">{path.title}</h3>
                 <p className="text-sm text-gray-600 leading-relaxed mt-2 min-h-[4.5rem]">{path.description}</p>
-                <p className="text-xs font-semibold text-gray-700 mt-4">{path.tags}</p>
-                <span className="inline-block text-sm font-semibold text-[#E65100] mt-5">Explore tutorials <ArrowRight size={14} className="inline ml-1" /></span>
+                <p className="text-xs font-normal text-gray-700 mt-4">{path.tags}</p>
+                <span className="inline-block text-sm font-normal text-[#E65100] mt-5">Explore tutorials <ArrowRight size={14} className="inline ml-1" /></span>
               </Link>
             ))}
           </div>
@@ -277,7 +277,7 @@ export default function HomePage() {
             <h2 className="text-xl sm:text-2xl font-bold text-[#071A30]">Latest Articles</h2>
             <Link
               href="/articles"
-              className="text-sm font-medium text-[#E65100] hover:underline flex items-center gap-1"
+              className="text-sm font-normal text-[#E65100] hover:underline flex items-center gap-1"
             >
               View All <ArrowRight size={16} />
             </Link>
@@ -301,10 +301,10 @@ export default function HomePage() {
                   />
                 </div>
                 <div className="p-4 md:p-5 flex flex-col flex-1">
-                  <span className={`text-xs px-2 py-0.5 rounded-full font-medium self-start mb-3 ${article.categoryColor}`}>
+                  <span className={`text-xs px-2 py-0.5 rounded-full font-normal self-start mb-3 ${article.categoryColor}`}>
                     {article.category}
                   </span>
-                  <h3 className="text-sm sm:text-base font-semibold text-[#071A30] line-clamp-2 leading-snug mb-2">
+                  <h3 className="text-sm sm:text-base font-bold text-[#071A30] line-clamp-2 leading-snug mb-2">
                     {article.title}
                   </h3>
                   <p className="text-sm text-gray-600 line-clamp-3 leading-relaxed flex-1">

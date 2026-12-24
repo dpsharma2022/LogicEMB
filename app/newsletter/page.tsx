@@ -53,7 +53,7 @@ export default function NewsletterPage() {
       {/* Hero */}
       <section className="bg-gradient-to-br from-[#071A30] to-[#0d2a4a] py-20 px-4">
         <div className="max-w-3xl mx-auto text-center">
-          <span className="inline-flex items-center gap-2 px-4 py-1.5 bg-white/10 text-orange-300 text-xs font-semibold rounded-full border border-white/10 mb-6">
+          <span className="inline-flex items-center gap-2 px-4 py-1.5 bg-white/10 text-orange-300 text-xs font-normal rounded-full border border-white/10 mb-6">
             <Mail size={13} /> Weekly Newsletter
           </span>
           <h1 className="text-4xl md:text-5xl font-bold text-white mb-4 leading-tight">
@@ -66,7 +66,7 @@ export default function NewsletterPage() {
           {success ? (
             <div className="bg-green-900/30 border border-green-500/30 rounded-2xl p-6 inline-flex flex-col items-center gap-3">
               <CheckCircle size={40} className="text-green-400" />
-              <p className="text-white font-semibold text-lg">You&apos;re subscribed! </p>
+              <p className="text-white font-normal text-lg">You&apos;re subscribed! </p>
               <p className="text-gray-400 text-sm">Check your inbox for a confirmation email.</p>
             </div>
           ) : (
@@ -78,7 +78,7 @@ export default function NewsletterPage() {
                   placeholder="Enter your email address" required />
               </div>
               <button type="submit" disabled={loading}
-                className="px-6 py-3.5 bg-gradient-to-r from-[#F4511E] to-[#BF360C] text-white font-semibold rounded-xl hover:brightness-105 transition-all disabled:opacity-60 flex items-center gap-2 justify-center shrink-0">
+                className="px-6 py-3.5 bg-gradient-to-r from-[#F4511E] to-[#BF360C] text-white font-normal rounded-xl hover:brightness-105 transition-all disabled:opacity-60 flex items-center gap-2 justify-center shrink-0">
                 {loading ? <span className="w-4 h-4 border-2 border-white border-t-transparent rounded-full animate-spin" /> : <>Subscribe <ArrowRight size={15} /></>}
               </button>
             </form>
@@ -125,10 +125,10 @@ export default function NewsletterPage() {
                   <Mail size={16} className="text-[#E65100]" />
                 </div>
                 <div>
-                  <span className={`inline-block text-xs font-semibold px-2 py-0.5 rounded-full border mb-2 ${TAG_COLORS[t.tag] || 'bg-gray-50 text-gray-600 border-gray-100'}`}>
+                  <span className={`inline-block text-xs font-normal px-2 py-0.5 rounded-full border mb-2 ${TAG_COLORS[t.tag] || 'bg-gray-50 text-gray-600 border-gray-100'}`}>
                     {t.tag}
                   </span>
-                  <p className="text-sm font-semibold text-[#071A30] leading-snug">{t.title}</p>
+                  <p className="text-sm font-normal text-[#071A30] leading-snug">{t.title}</p>
                   <p className="text-xs text-gray-400 mt-1">{t.date}</p>
                 </div>
               </div>
@@ -153,7 +153,7 @@ export default function NewsletterPage() {
               </button>
             </form>
           )}
-          {success && <p className="text-white font-semibold"> You&apos;re subscribed! Check your inbox.</p>}
+          {success && <p className="text-white font-normal"> You&apos;re subscribed! Check your inbox.</p>}
         </div>
       </section>
 

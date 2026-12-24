@@ -114,7 +114,7 @@ export default function SignUpPage() {
                 <p className="text-gray-500 text-sm leading-relaxed">
                   We&apos;ve sent a 6-digit verification code to
                 </p>
-                <p className="text-[#071A30] font-semibold text-sm mt-1 bg-orange-50 inline-block px-3 py-1 rounded-full border border-orange-100">
+                <p className="text-[#071A30] font-normal text-sm mt-1 bg-orange-50 inline-block px-3 py-1 rounded-full border border-orange-100">
                   {formData.email}
                 </p>
               </div>
@@ -140,7 +140,7 @@ export default function SignUpPage() {
               <form onSubmit={handleVerifyOtp} className="space-y-6">
                 {/* OTP Input */}
                 <div>
-                  <label className="block text-sm font-semibold text-gray-700 mb-3">
+                  <label className="block text-sm font-normal text-gray-700 mb-3">
                     Verification Code
                   </label>
                   <input
@@ -165,7 +165,7 @@ export default function SignUpPage() {
                 <button
                   type="submit"
                   disabled={loading || otp.length !== 6}
-                  className="w-full py-3.5 bg-gradient-to-r from-[#F4511E] via-[#E65100] to-[#BF360C] text-white font-semibold rounded-xl shadow-md hover:shadow-lg hover:brightness-105 transition-all disabled:opacity-50 disabled:cursor-not-allowed disabled:shadow-none flex items-center justify-center gap-2"
+                  className="w-full py-3.5 bg-gradient-to-r from-[#F4511E] via-[#E65100] to-[#BF360C] text-white font-normal rounded-xl shadow-md hover:shadow-lg hover:brightness-105 transition-all disabled:opacity-50 disabled:cursor-not-allowed disabled:shadow-none flex items-center justify-center gap-2"
                 >
                   {loading ? (
                     <>
@@ -185,11 +185,11 @@ export default function SignUpPage() {
                   <p className="text-sm text-gray-500 mb-2">Didn&apos;t receive the code?</p>
                   {resendTimer > 0 ? (
                     <p className="text-sm text-gray-400">
-                      Resend available in <span className="font-semibold text-[#E65100]">{resendTimer}s</span>
+                      Resend available in <span className="font-normal text-[#E65100]">{resendTimer}s</span>
                     </p>
                   ) : (
                     <button onClick={handleResend} disabled={resendLoading}
-                      className="text-sm font-semibold text-[#E65100] hover:text-[#BF360C] transition-colors disabled:opacity-50 underline underline-offset-2">
+                      className="text-sm font-normal text-[#E65100] hover:text-[#BF360C] transition-colors disabled:opacity-50 underline underline-offset-2">
                       {resendLoading ? 'Sending...' : 'Resend Code'}
                     </button>
                   )}
@@ -246,7 +246,7 @@ export default function SignUpPage() {
               )}
 
               <div>
-                <label className="block text-sm font-semibold text-gray-700 mb-1.5">Full Name</label>
+                <label className="block text-sm font-normal text-gray-700 mb-1.5">Full Name</label>
                 <div className="relative">
                   <User className="absolute left-3.5 top-1/2 -translate-y-1/2 text-gray-400" size={16} />
                   <input type="text" name="name" value={formData.name} onChange={handleChange}
@@ -256,7 +256,7 @@ export default function SignUpPage() {
               </div>
 
               <div>
-                <label className="block text-sm font-semibold text-gray-700 mb-1.5">Email Address</label>
+                <label className="block text-sm font-normal text-gray-700 mb-1.5">Email Address</label>
                 <div className="relative">
                   <Mail className="absolute left-3.5 top-1/2 -translate-y-1/2 text-gray-400" size={16} />
                   <input type="email" name="email" value={formData.email} onChange={handleChange}
@@ -266,7 +266,7 @@ export default function SignUpPage() {
               </div>
 
               <div>
-                <label className="block text-sm font-semibold text-gray-700 mb-1.5">Password</label>
+                <label className="block text-sm font-normal text-gray-700 mb-1.5">Password</label>
                 <div className="relative">
                   <Lock className="absolute left-3.5 top-1/2 -translate-y-1/2 text-gray-400" size={16} />
                   <input type={showPassword ? 'text' : 'password'} name="password" value={formData.password} onChange={handleChange}
@@ -280,7 +280,7 @@ export default function SignUpPage() {
               </div>
 
               <div>
-                <label className="block text-sm font-semibold text-gray-700 mb-1.5">Confirm Password</label>
+                <label className="block text-sm font-normal text-gray-700 mb-1.5">Confirm Password</label>
                 <div className="relative">
                   <Lock className="absolute left-3.5 top-1/2 -translate-y-1/2 text-gray-400" size={16} />
                   <input type={showConfirmPassword ? 'text' : 'password'} name="confirmPassword" value={formData.confirmPassword} onChange={handleChange}
@@ -298,14 +298,14 @@ export default function SignUpPage() {
                   className="w-4 h-4 mt-0.5 accent-[#E65100] rounded" required />
                 <label htmlFor="terms" className="text-sm text-gray-600 leading-relaxed">
                   I agree to the{' '}
-                  <Link href="/terms" className="text-[#E65100] font-medium hover:underline">Terms of Service</Link>
+                  <Link href="/terms" className="text-[#E65100] font-normal hover:underline">Terms of Service</Link>
                   {' '}and{' '}
-                  <Link href="/privacy" className="text-[#E65100] font-medium hover:underline">Privacy Policy</Link>
+                  <Link href="/privacy" className="text-[#E65100] font-normal hover:underline">Privacy Policy</Link>
                 </label>
               </div>
 
               <button type="submit" disabled={loading}
-                className="w-full py-3.5 bg-gradient-to-r from-[#F4511E] via-[#E65100] to-[#BF360C] text-white font-semibold rounded-xl shadow-md hover:shadow-lg hover:brightness-105 transition-all disabled:opacity-50 disabled:cursor-not-allowed flex items-center justify-center gap-2 mt-2">
+                className="w-full py-3.5 bg-gradient-to-r from-[#F4511E] via-[#E65100] to-[#BF360C] text-white font-normal rounded-xl shadow-md hover:shadow-lg hover:brightness-105 transition-all disabled:opacity-50 disabled:cursor-not-allowed flex items-center justify-center gap-2 mt-2">
                 {loading ? (
                   <>
                     <svg className="animate-spin h-4 w-4 text-white" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24">
@@ -352,7 +352,7 @@ export default function SignUpPage() {
           <div className="px-8 py-4 bg-gray-50 border-t border-gray-100 text-center">
             <p className="text-sm text-gray-500">
               Already have an account?{' '}
-              <Link href="/login" className="text-[#E65100] font-semibold hover:underline">Sign in</Link>
+              <Link href="/login" className="text-[#E65100] font-normal hover:underline">Sign in</Link>
             </p>
           </div>
         </div>

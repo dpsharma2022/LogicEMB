@@ -65,7 +65,7 @@ export default function SupportPage() {
 
       {/* Hero */}
       <section className="bg-gradient-to-br from-[#071A30] to-[#0d2a4a] py-16 px-4 text-center">
-        <span className="inline-flex items-center gap-2 px-4 py-1.5 bg-white/10 text-orange-300 text-xs font-semibold rounded-full border border-white/10 mb-5">
+        <span className="inline-flex items-center gap-2 px-4 py-1.5 bg-white/10 text-orange-300 text-xs font-normal rounded-full border border-white/10 mb-5">
           <Zap size={13} /> Help Center
         </span>
         <h1 className="text-3xl md:text-4xl font-bold text-white mb-3">How can we help you?</h1>
@@ -84,19 +84,19 @@ export default function SupportPage() {
         {filtered && (
           <div className="bg-white rounded-2xl border border-gray-100 shadow-sm overflow-hidden">
             <div className="px-6 py-4 border-b border-gray-100">
-              <p className="text-sm font-semibold text-gray-600">{filtered.length} result{filtered.length !== 1 ? 's' : ''} for &ldquo;{search}&rdquo;</p>
+              <p className="text-sm font-normal text-gray-600">{filtered.length} result{filtered.length !== 1 ? 's' : ''} for &ldquo;{search}&rdquo;</p>
             </div>
             {filtered.length === 0 ? (
               <div className="px-6 py-10 text-center">
                 <p className="text-gray-500 text-sm mb-3">No results found for &ldquo;{search}&rdquo;</p>
-                <button onClick={() => setSearch('')} className="text-sm text-[#E65100] font-medium hover:underline">Clear search</button>
+                <button onClick={() => setSearch('')} className="text-sm text-[#E65100] font-normal hover:underline">Clear search</button>
               </div>
             ) : (
               <div className="divide-y divide-gray-50">
                 {filtered.map((item, i) => (
                   <div key={i} className="p-6">
-                    <span className="text-xs font-semibold text-[#E65100] bg-orange-50 px-2 py-0.5 rounded-full border border-orange-100 mb-2 inline-block">{item.category}</span>
-                    <p className="text-sm font-semibold text-[#071A30] mb-2">{item.q}</p>
+                    <span className="text-xs font-normal text-[#E65100] bg-orange-50 px-2 py-0.5 rounded-full border border-orange-100 mb-2 inline-block">{item.category}</span>
+                    <p className="text-sm font-normal text-[#071A30] mb-2">{item.q}</p>
                     <p className="text-sm text-gray-500 leading-relaxed">{item.a}</p>
                   </div>
                 ))}
@@ -114,7 +114,7 @@ export default function SupportPage() {
                 <div className="w-10 h-10 rounded-xl bg-orange-50 flex items-center justify-center mx-auto mb-3 group-hover:bg-orange-100 transition-colors">
                   <span className="text-[#E65100]">{link.icon}</span>
                 </div>
-                <p className="text-sm font-semibold text-[#071A30]">{link.label}</p>
+                <p className="text-sm font-normal text-[#071A30]">{link.label}</p>
               </Link>
             ))}
           </div>
@@ -137,7 +137,7 @@ export default function SupportPage() {
                   <div key={i}>
                     <button onClick={() => setOpenItem(isOpen ? null : key)}
                       className="w-full flex items-center justify-between gap-4 px-6 py-4 text-left hover:bg-gray-50 transition-colors">
-                      <p className="text-sm font-semibold text-[#071A30]">{item.q}</p>
+                      <p className="text-sm font-normal text-[#071A30]">{item.q}</p>
                       {isOpen ? <ChevronUp size={16} className="text-[#E65100] shrink-0" /> : <ChevronDown size={16} className="text-gray-400 shrink-0" />}
                     </button>
                     {isOpen && (
@@ -163,11 +163,11 @@ export default function SupportPage() {
           </p>
           <div className="flex flex-col sm:flex-row gap-3 justify-center">
             <a href="mailto:official@logicemb.com"
-              className="inline-flex items-center justify-center gap-2 px-6 py-3 bg-gradient-to-r from-[#F4511E] to-[#BF360C] text-white font-semibold rounded-xl hover:brightness-105 transition-all text-sm">
+              className="inline-flex items-center justify-center gap-2 px-6 py-3 bg-gradient-to-r from-[#F4511E] to-[#BF360C] text-white font-normal rounded-xl hover:brightness-105 transition-all text-sm">
               <Mail size={15} /> Email Support
             </a>
             <Link href="/contact"
-              className="inline-flex items-center justify-center gap-2 px-6 py-3 bg-white/10 border border-white/20 text-white font-semibold rounded-xl hover:bg-white/20 transition-all text-sm">
+              className="inline-flex items-center justify-center gap-2 px-6 py-3 bg-white/10 border border-white/20 text-white font-normal rounded-xl hover:bg-white/20 transition-all text-sm">
               Contact Form <ArrowRight size={15} />
             </Link>
           </div>

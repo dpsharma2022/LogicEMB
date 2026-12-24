@@ -176,12 +176,12 @@ export default function DocsPage() {
                 <div className="flex items-center justify-between">
                   <div className="flex-1">
                     <div className="flex items-center gap-3 mb-2">
-                      <span className="text-xs font-semibold text-[#E65100] bg-[#E65100]/10 px-2 py-0.5 rounded">
+                      <span className="text-xs font-normal text-[#E65100] bg-[#E65100]/10 px-2 py-0.5 rounded">
                         {doc.category}
                       </span>
                       <span className="text-xs text-gray-500"> {doc.views} views</span>
                     </div>
-                    <h3 className="text-base font-semibold text-[#071A30] group-hover:text-[#E65100] transition-colors">
+                    <h3 className="text-base font-bold text-[#071A30] group-hover:text-[#E65100] transition-colors">
                       {doc.title}
                     </h3>
                   </div>
@@ -203,28 +203,28 @@ export default function DocsPage() {
               className="p-6 bg-white rounded-lg border border-gray-200 hover:border-[#E65100] hover:shadow-md transition-all text-center"
             >
               <BookOpen className="mx-auto mb-3 text-[#E65100]" size={32} />
-              <p className="font-semibold text-[#071A30]">Tutorials</p>
+              <p className="font-normal text-[#071A30]">Tutorials</p>
             </Link>
             <Link
               href="/courses"
               className="p-6 bg-white rounded-lg border border-gray-200 hover:border-[#E65100] hover:shadow-md transition-all text-center"
             >
               <Book className="mx-auto mb-3 text-[#E65100]" size={32} />
-              <p className="font-semibold text-[#071A30]">Courses</p>
+              <p className="font-normal text-[#071A30]">Courses</p>
             </Link>
             <Link
               href="/projects"
               className="p-6 bg-white rounded-lg border border-gray-200 hover:border-[#E65100] hover:shadow-md transition-all text-center"
             >
               <Layers className="mx-auto mb-3 text-[#E65100]" size={32} />
-              <p className="font-semibold text-[#071A30]">Projects</p>
+              <p className="font-normal text-[#071A30]">Projects</p>
             </Link>
             <Link
               href="/community"
               className="p-6 bg-white rounded-lg border border-gray-200 hover:border-[#E65100] hover:shadow-md transition-all text-center"
             >
               <FileText className="mx-auto mb-3 text-[#E65100]" size={32} />
-              <p className="font-semibold text-[#071A30]">Community</p>
+              <p className="font-normal text-[#071A30]">Community</p>
             </Link>
           </div>
         </div>

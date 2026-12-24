@@ -24,7 +24,7 @@ export default function Badge({ variant = 'default', difficulty, className, chil
   return (
     <span
       className={cn(
-        'inline-flex items-center px-2 py-0.5 rounded text-xs font-medium',
+        'inline-flex items-center px-2 py-0.5 rounded text-xs font-normal',
         colorClass,
         className
       )}

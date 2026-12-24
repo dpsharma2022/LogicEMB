@@ -51,7 +51,7 @@ export default function NewsletterForm() {
         <button
           type="submit"
           disabled={loading}
-          className="px-4 py-2.5 bg-[#E65100] text-white font-medium sm:rounded-r rounded hover:bg-[#BF360C] transition-colors w-full sm:w-auto justify-center flex items-center disabled:opacity-60 disabled:cursor-not-allowed"
+          className="px-4 py-2.5 bg-[#E65100] text-white font-normal sm:rounded-r rounded hover:bg-[#BF360C] transition-colors w-full sm:w-auto justify-center flex items-center disabled:opacity-60 disabled:cursor-not-allowed"
         >
           {loading ? 'Subscribing...' : 'Subscribe'}
         </button>

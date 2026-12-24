@@ -50,7 +50,7 @@ export default function ProjectsPage() {
       label: 'Title',
       render: (project) => (
         <div className="max-w-md">
-          <p className="font-semibold text-gray-900 line-clamp-1">{project.title}</p>
+          <p className="font-normal text-gray-900 line-clamp-1">{project.title}</p>
         </div>
       ),
     },
@@ -110,7 +110,7 @@ export default function ProjectsPage() {
         </div>
         <Link
           href="/admin/projects/add"
-          className="flex items-center gap-2 px-4 py-2 bg-[#E65100] text-white rounded-lg text-sm font-medium hover:bg-[#BF360C] transition-colors"
+          className="flex items-center gap-2 px-4 py-2 bg-[#E65100] text-white rounded-lg text-sm font-normal hover:bg-[#BF360C] transition-colors"
         >
           <Plus size={20} />
           Add Project

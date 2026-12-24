@@ -176,7 +176,7 @@ export default function CourseDetailPage({ params }: { params: { id: string } })
     return (
       <div className="min-h-screen bg-white flex items-center justify-center">
         <div className="text-center max-w-sm">
-          <p className="text-red-600 font-medium mb-2">Failed to load course</p>
+          <p className="text-red-600 font-normal mb-2">Failed to load course</p>
           <p className="text-gray-500 text-sm">{fetchError}</p>
           <Link href="/courses" className="mt-4 inline-block text-[#E65100] text-sm hover:underline">
             ← Back to courses
@@ -250,7 +250,7 @@ export default function CourseDetailPage({ params }: { params: { id: string } })
               <nav className="p-2">
                 <button
                   onClick={() => scrollToSection('overview')}
-                  className={`w-full text-left px-3 py-2.5 rounded-lg text-sm font-medium transition-colors flex items-center gap-2 ${
+                  className={`w-full text-left px-3 py-2.5 rounded-lg text-sm font-normal transition-colors flex items-center gap-2 ${
                     activeSection === 'overview'
                       ? 'bg-[#E65100] text-white'
                       : 'text-gray-700 hover:bg-gray-100'
@@ -262,7 +262,7 @@ export default function CourseDetailPage({ params }: { params: { id: string } })
                 {course.whatYouWillLearn.length > 0 && (
                   <button
                     onClick={() => scrollToSection('what-you-learn')}
-                    className={`w-full text-left px-3 py-2.5 rounded-lg text-sm font-medium transition-colors flex items-center gap-2 ${
+                    className={`w-full text-left px-3 py-2.5 rounded-lg text-sm font-normal transition-colors flex items-center gap-2 ${
                       activeSection === 'what-you-learn'
                         ? 'bg-[#E65100] text-white'
                         : 'text-gray-700 hover:bg-gray-100'
@@ -275,7 +275,7 @@ export default function CourseDetailPage({ params }: { params: { id: string } })
                 {course.syllabus.length > 0 && (
                   <button
                     onClick={() => scrollToSection('syllabus')}
-                    className={`w-full text-left px-3 py-2.5 rounded-lg text-sm font-medium transition-colors flex items-center gap-2 ${
+                    className={`w-full text-left px-3 py-2.5 rounded-lg text-sm font-normal transition-colors flex items-center gap-2 ${
                       activeSection === 'syllabus'
                         ? 'bg-[#E65100] text-white'
                         : 'text-gray-700 hover:bg-gray-100'
@@ -288,7 +288,7 @@ export default function CourseDetailPage({ params }: { params: { id: string } })
                 {course.prerequisites.length > 0 && (
                   <button
                     onClick={() => scrollToSection('prerequisites')}
-                    className={`w-full text-left px-3 py-2.5 rounded-lg text-sm font-medium transition-colors flex items-center gap-2 ${
+                    className={`w-full text-left px-3 py-2.5 rounded-lg text-sm font-normal transition-colors flex items-center gap-2 ${
                       activeSection === 'prerequisites'
                         ? 'bg-[#E65100] text-white'
                         : 'text-gray-700 hover:bg-gray-100'
@@ -300,7 +300,7 @@ export default function CourseDetailPage({ params }: { params: { id: string } })
                 )}
                 <button
                   onClick={() => scrollToSection('instructor')}
-                  className={`w-full text-left px-3 py-2.5 rounded-lg text-sm font-medium transition-colors flex items-center gap-2 ${
+                  className={`w-full text-left px-3 py-2.5 rounded-lg text-sm font-normal transition-colors flex items-center gap-2 ${
                     activeSection === 'instructor'
                       ? 'bg-[#E65100] text-white'
                       : 'text-gray-700 hover:bg-gray-100'

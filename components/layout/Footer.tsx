@@ -71,7 +71,7 @@ export default function Footer() {
           {/* Link Columns */}
           {footerSections.map((section) => (
             <div key={section.title}>
-              <h3 className="text-white font-semibold text-sm mb-4">{section.title}</h3>
+              <h3 className="text-white font-bold text-sm mb-4">{section.title}</h3>
               <ul className="space-y-2">
                 {section.links.map((link) => (
                   <li key={link.label}>
@@ -89,7 +89,7 @@ export default function Footer() {
 
           {/* Careers Column */}
           <div>
-            <h3 className="text-white font-semibold text-sm mb-4 flex items-center gap-1.5">
+            <h3 className="text-white font-bold text-sm mb-4 flex items-center gap-1.5">
               <span className="inline-block w-1.5 h-1.5 rounded-full bg-[#E65100]" />
               Careers
             </h3>
@@ -107,7 +107,7 @@ export default function Footer() {
             </ul>
             <Link
               href="/careers"
-              className="inline-block mt-4 px-3 py-1.5 text-xs font-semibold bg-[#E65100] text-white rounded-full hover:bg-[#BF360C] transition-colors"
+              className="inline-block mt-4 px-3 py-1.5 text-xs font-normal bg-[#E65100] text-white rounded-full hover:bg-[#BF360C] transition-colors"
             >
               We&apos;re Hiring!
             </Link>

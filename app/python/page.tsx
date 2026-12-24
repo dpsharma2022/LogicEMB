@@ -123,13 +123,13 @@ export default function PythonPage() {
             <div className="flex flex-wrap gap-4">
               <Link
                 href="#tutorials"
-                className="px-6 py-3 bg-[#FF9418] text-white font-medium rounded hover:bg-[#E58110] transition-colors"
+                className="px-6 py-3 bg-[#FF9418] text-white font-normal rounded hover:bg-[#E58110] transition-colors"
               >
                 Start Learning
               </Link>
               <Link
                 href="#courses"
-                className="px-6 py-3 border border-gray-300 text-gray-700 font-medium rounded hover:border-[#FF9418] hover:text-[#FF9418] transition-colors"
+                className="px-6 py-3 border border-gray-300 text-gray-700 font-normal rounded hover:border-[#FF9418] hover:text-[#FF9418] transition-colors"
               >
                 View Courses
               </Link>
@@ -150,7 +150,7 @@ export default function PythonPage() {
                 className={`p-5 rounded-lg border border-gray-200 hover:border-[#FF9418] hover:shadow-md transition-all ${topic.color}`}
               >
                 <span className="mb-3 flex h-11 w-11 items-center justify-center rounded-lg bg-white/80 text-[#E65100]"><Code2 size={21} aria-hidden="true" /></span>
-                <h3 className="font-semibold text-[#071A30] text-sm mb-1">{topic.title}</h3>
+                <h3 className="font-bold text-[#071A30] text-sm mb-1">{topic.title}</h3>
                 <p className="text-xs text-gray-500">{topic.articles} Articles</p>
               </Link>
             ))}
@@ -165,7 +165,7 @@ export default function PythonPage() {
             <h2 className="text-2xl font-bold text-[#071A30]">Latest Python Tutorials</h2>
             <Link
               href="/python/tutorials"
-              className="text-sm font-medium text-[#FF9418] hover:underline flex items-center gap-1"
+              className="text-sm font-normal text-[#FF9418] hover:underline flex items-center gap-1"
             >
               View All <ArrowRight size={16} />
             </Link>
@@ -179,14 +179,14 @@ export default function PythonPage() {
                 className="bg-white border border-gray-200 rounded-lg p-5 hover:shadow-md hover:border-[#FF9418] transition-all"
               >
                 <div className="flex items-center gap-2 mb-3">
-                  <span className={`text-xs px-2 py-0.5 rounded-full font-medium ${article.categoryColor}`}>
+                  <span className={`text-xs px-2 py-0.5 rounded-full font-normal ${article.categoryColor}`}>
                     {article.category}
                   </span>
-                  <span className={`text-xs px-2 py-0.5 rounded-full font-medium ${article.difficultyColor}`}>
+                  <span className={`text-xs px-2 py-0.5 rounded-full font-normal ${article.difficultyColor}`}>
                     {article.difficulty}
                   </span>
                 </div>
-                <h3 className="text-base font-semibold text-[#071A30] line-clamp-2 leading-snug mb-2">
+                <h3 className="text-base font-bold text-[#071A30] line-clamp-2 leading-snug mb-2">
                   {article.title}
                 </h3>
                 <p className="text-sm text-gray-600 line-clamp-3 leading-relaxed mb-3">
@@ -216,7 +216,7 @@ export default function PythonPage() {
                   <Code2 size={42} className="mx-auto text-white" aria-hidden="true" />
                 </div>
                 <div className="p-5 space-y-3">
-                  <h3 className="text-base font-semibold text-[#071A30] leading-snug">
+                  <h3 className="text-base font-bold text-[#071A30] leading-snug">
                     {course.title}
                   </h3>
                   <p className="text-sm text-gray-600 leading-relaxed">
@@ -238,7 +238,7 @@ export default function PythonPage() {
                   </div>
                   <Link
                     href={`/courses/python/${course.id}`}
-                    className="block w-full px-4 py-2 bg-[#FF9418] text-white text-sm font-medium text-center rounded hover:bg-[#E58110] transition-colors mt-3"
+                    className="block w-full px-4 py-2 bg-[#FF9418] text-white text-sm font-normal text-center rounded hover:bg-[#E58110] transition-colors mt-3"
                   >
                     Enroll Free
                   </Link>
@@ -256,21 +256,21 @@ export default function PythonPage() {
           <div className="grid grid-cols-1 md:grid-cols-2 gap-5">
             <div className="bg-white border border-gray-200 rounded-lg p-6 hover:shadow-md transition-shadow">
               <Code2 className="text-[#FF9418] mb-3" size={32} />
-              <h3 className="text-lg font-semibold text-[#071A30] mb-2">Hardware Scripts</h3>
+              <h3 className="text-lg font-bold text-[#071A30] mb-2">Hardware Scripts</h3>
               <p className="text-sm text-gray-600 mb-4">
                 Download Python scripts for serial communication, instrument control, and automation.
               </p>
-              <Link href="/python/examples" className="text-sm font-medium text-[#FF9418] hover:underline flex items-center gap-1">
+              <Link href="/python/examples" className="text-sm font-normal text-[#FF9418] hover:underline flex items-center gap-1">
                 Browse Examples <ArrowRight size={14} />
               </Link>
             </div>
             <div className="bg-white border border-gray-200 rounded-lg p-6 hover:shadow-md transition-shadow">
               <Download className="text-[#FF9418] mb-3" size={32} />
-              <h3 className="text-lg font-semibold text-[#071A30] mb-2">Libraries & Tools</h3>
+              <h3 className="text-lg font-bold text-[#071A30] mb-2">Libraries & Tools</h3>
               <p className="text-sm text-gray-600 mb-4">
                 Essential Python libraries for hardware engineers - PySerial, PyVISA, RPi.GPIO, and more.
               </p>
-              <Link href="/python/libraries" className="text-sm font-medium text-[#FF9418] hover:underline flex items-center gap-1">
+              <Link href="/python/libraries" className="text-sm font-normal text-[#FF9418] hover:underline flex items-center gap-1">
                 View Libraries <ArrowRight size={14} />
               </Link>
             </div>

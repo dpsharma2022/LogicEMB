@@ -125,7 +125,7 @@ export default function TutorialsPage() {
       label: 'Title',
       render: (tutorial) => (
         <div className="max-w-md">
-          <p className="font-semibold text-gray-900 line-clamp-1">{tutorial.title}</p>
+          <p className="font-normal text-gray-900 line-clamp-1">{tutorial.title}</p>
         </div>
       ),
     },
@@ -198,7 +198,7 @@ export default function TutorialsPage() {
               type="button"
               onClick={migrateLegacyTutorials}
               disabled={migrating}
-              className="flex items-center gap-2 px-4 py-2 border border-gray-300 text-gray-700 rounded-lg text-sm font-medium hover:bg-gray-50 disabled:opacity-60"
+              className="flex items-center gap-2 px-4 py-2 border border-gray-300 text-gray-700 rounded-lg text-sm font-normal hover:bg-gray-50 disabled:opacity-60"
             >
               <Upload size={17} />
               {migrating ? 'Importing...' : 'Import browser tutorials'}
@@ -206,7 +206,7 @@ export default function TutorialsPage() {
           )}
           <Link
             href="/admin/tutorials/add"
-            className="flex items-center gap-2 px-4 py-2 bg-[#E65100] text-white rounded-lg text-sm font-medium hover:bg-[#BF360C] transition-colors"
+            className="flex items-center gap-2 px-4 py-2 bg-[#E65100] text-white rounded-lg text-sm font-normal hover:bg-[#BF360C] transition-colors"
           >
             <Plus size={20} />
             Add Tutorial

@@ -56,7 +56,7 @@ export default function ForgotPasswordPage() {
                 )}
 
                 <div>
-                  <label htmlFor="email" className="block text-sm font-semibold text-gray-700 mb-2">
+                  <label htmlFor="email" className="block text-sm font-normal text-gray-700 mb-2">
                     Email Address
                   </label>
                   <div className="relative">
@@ -79,7 +79,7 @@ export default function ForgotPasswordPage() {
                 <button
                   type="submit"
                   disabled={loading}
-                  className="w-full py-3 bg-gradient-to-r from-[#F4511E] via-[#E65100] to-[#BF360C] text-white font-semibold rounded-lg shadow-lg hover:shadow-xl hover:brightness-105 transition-all disabled:opacity-60 disabled:cursor-not-allowed"
+                  className="w-full py-3 bg-gradient-to-r from-[#F4511E] via-[#E65100] to-[#BF360C] text-white font-normal rounded-lg shadow-lg hover:shadow-xl hover:brightness-105 transition-all disabled:opacity-60 disabled:cursor-not-allowed"
                 >
                   {loading ? 'Sending OTP...' : 'Send Reset OTP'}
                 </button>
@@ -87,7 +87,7 @@ export default function ForgotPasswordPage() {
 
               <Link
                 href="/login"
-                className="mt-6 flex items-center justify-center gap-2 text-sm font-medium text-gray-600 hover:text-[#E65100] transition-colors"
+                className="mt-6 flex items-center justify-center gap-2 text-sm font-normal text-gray-600 hover:text-[#E65100] transition-colors"
               >
                 <ArrowLeft size={16} />
                 Back to Login
@@ -103,11 +103,11 @@ export default function ForgotPasswordPage() {
               <p className="text-gray-600 mb-2">
                 We've sent a 6-digit OTP to
               </p>
-              <p className="font-semibold text-[#071A30] mb-6">{email}</p>
+              <p className="font-normal text-[#071A30] mb-6">{email}</p>
 
               <Link
                 href={`/reset-password?email=${encodeURIComponent(email)}`}
-                className="block w-full py-3 bg-gradient-to-r from-[#F4511E] via-[#E65100] to-[#BF360C] text-white font-semibold rounded-lg shadow-lg hover:shadow-xl hover:brightness-105 transition-all text-center"
+                className="block w-full py-3 bg-gradient-to-r from-[#F4511E] via-[#E65100] to-[#BF360C] text-white font-normal rounded-lg shadow-lg hover:shadow-xl hover:brightness-105 transition-all text-center"
               >
                 Enter OTP & Reset Password
               </Link>
@@ -116,7 +116,7 @@ export default function ForgotPasswordPage() {
                 <p>Didn&apos;t receive it? Check your spam folder or{' '}
                   <button
                     onClick={() => setStep('email')}
-                    className="text-[#E65100] font-medium hover:text-[#BF360C]"
+                    className="text-[#E65100] font-normal hover:text-[#BF360C]"
                   >
                     try again
                   </button>
@@ -125,7 +125,7 @@ export default function ForgotPasswordPage() {
 
               <Link
                 href="/login"
-                className="mt-4 flex items-center justify-center gap-2 text-sm font-medium text-gray-600 hover:text-[#E65100] transition-colors"
+                className="mt-4 flex items-center justify-center gap-2 text-sm font-normal text-gray-600 hover:text-[#E65100] transition-colors"
               >
                 <ArrowLeft size={16} />
                 Back to Login
@@ -137,7 +137,7 @@ export default function ForgotPasswordPage() {
         <div className="mt-6 text-center">
           <p className="text-sm text-gray-600">
             Need help?{' '}
-            <Link href="/contact" className="font-medium text-[#E65100] hover:text-[#BF360C] transition-colors">
+            <Link href="/contact" className="font-normal text-[#E65100] hover:text-[#BF360C] transition-colors">
               Contact Support
             </Link>
           </p>

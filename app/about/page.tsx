@@ -153,7 +153,7 @@ export default function AboutPage() {
                   <Cpu className="text-[#E65100]" size={32} />
                 </div>
                 <h3 className="font-bold text-[#071A30] text-center mb-1">{member.name}</h3>
-                <p className="text-sm text-[#E65100] text-center mb-3 font-medium">{member.role}</p>
+                <p className="text-sm text-[#E65100] text-center mb-3 font-normal">{member.role}</p>
                 <p className="text-sm text-gray-600 text-center leading-relaxed">{member.description}</p>
               </div>
             ))}
@@ -213,13 +213,13 @@ export default function AboutPage() {
           <div className="flex flex-wrap gap-4 justify-center">
             <Link
               href="/courses"
-              className="px-6 py-3 bg-white text-[#E65100] font-semibold rounded-lg hover:bg-gray-100 transition-colors"
+              className="px-6 py-3 bg-white text-[#E65100] font-normal rounded-lg hover:bg-gray-100 transition-colors"
             >
               Browse Courses
             </Link>
             <Link
               href="/contact"
-              className="px-6 py-3 border-2 border-white text-white font-semibold rounded-lg hover:bg-white/10 transition-colors"
+              className="px-6 py-3 border-2 border-white text-white font-normal rounded-lg hover:bg-white/10 transition-colors"
             >
               Contact Us
             </Link>

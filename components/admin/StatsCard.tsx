@@ -20,7 +20,7 @@ export function StatsCard({ title, value, change, icon: Icon, color, trend = 'up
         </div>
         {change && (
           <span
-            className={`text-sm font-semibold flex items-center gap-1 ${
+            className={`text-sm font-normal flex items-center gap-1 ${
               trend === 'up' ? 'text-green-600' : 'text-red-600'
             }`}
           >
@@ -29,7 +29,7 @@ export function StatsCard({ title, value, change, icon: Icon, color, trend = 'up
           </span>
         )}
       </div>
-      <h3 className="text-gray-600 text-sm font-medium mb-1">{title}</h3>
+      <h3 className="text-gray-600 text-sm font-bold mb-1">{title}</h3>
       <p className="text-3xl font-bold text-[#071A30]">{value}</p>
     </div>
   )

@@ -82,7 +82,7 @@ export default function CheckoutPage() {
           <ChevronRight size={14} />
           <Link href={`/courses/${courseId}`} className="hover:text-[#E65100] truncate max-w-[200px]">{course?.title}</Link>
           <ChevronRight size={14} />
-          <span className="text-gray-600 font-medium">Checkout</span>
+          <span className="text-gray-600 font-normal">Checkout</span>
         </nav>
 
         <div className="grid grid-cols-1 lg:grid-cols-5 gap-8">
@@ -99,7 +99,7 @@ export default function CheckoutPage() {
                 <form onSubmit={handleSubmit} className="space-y-5">
                   {/* Cardholder Name */}
                   <div>
-                    <label className="block text-sm font-semibold text-gray-700 mb-1.5">Cardholder Name</label>
+                    <label className="block text-sm font-normal text-gray-700 mb-1.5">Cardholder Name</label>
                     <input type="text" value={form.name}
                       onChange={(e) => setForm({ ...form, name: e.target.value })}
                       className={`w-full px-4 py-3 border rounded-xl text-sm focus:outline-none focus:ring-4 focus:ring-orange-50 focus:border-[#E65100] transition-all ${errors.name ? 'border-red-300' : 'border-gray-200'}`}
@@ -109,7 +109,7 @@ export default function CheckoutPage() {
 
                   {/* Card Number */}
                   <div>
-                    <label className="block text-sm font-semibold text-gray-700 mb-1.5">Card Number</label>
+                    <label className="block text-sm font-normal text-gray-700 mb-1.5">Card Number</label>
                     <div className="relative">
                       <CreditCard className="absolute left-3.5 top-1/2 -translate-y-1/2 text-gray-400" size={16} />
                       <input type="text" value={form.card}
@@ -123,7 +123,7 @@ export default function CheckoutPage() {
                   {/* Expiry + CVV */}
                   <div className="grid grid-cols-2 gap-4">
                     <div>
-                      <label className="block text-sm font-semibold text-gray-700 mb-1.5">Expiry Date</label>
+                      <label className="block text-sm font-normal text-gray-700 mb-1.5">Expiry Date</label>
                       <input type="text" value={form.expiry}
                         onChange={(e) => setForm({ ...form, expiry: formatExpiry(e.target.value) })}
                         className={`w-full px-4 py-3 border rounded-xl text-sm font-mono focus:outline-none focus:ring-4 focus:ring-orange-50 focus:border-[#E65100] transition-all ${errors.expiry ? 'border-red-300' : 'border-gray-200'}`}
@@ -131,7 +131,7 @@ export default function CheckoutPage() {
                       {errors.expiry && <p className="text-xs text-red-500 mt-1">{errors.expiry}</p>}
                     </div>
                     <div>
-                      <label className="block text-sm font-semibold text-gray-700 mb-1.5">CVV</label>
+                      <label className="block text-sm font-normal text-gray-700 mb-1.5">CVV</label>
                       <input type="password" value={form.cvv}
                         onChange={(e) => setForm({ ...form, cvv: e.target.value.replace(/\D/g, '').slice(0, 3) })}
                         className={`w-full px-4 py-3 border rounded-xl text-sm font-mono focus:outline-none focus:ring-4 focus:ring-orange-50 focus:border-[#E65100] transition-all ${errors.cvv ? 'border-red-300' : 'border-gray-200'}`}
@@ -178,7 +178,7 @@ export default function CheckoutPage() {
                   <BookOpen size={22} className="text-[#E65100]" />
                 </div>
                 <div>
-                  <p className="text-sm font-semibold text-[#071A30] leading-snug">{course?.title}</p>
+                  <p className="text-sm font-normal text-[#071A30] leading-snug">{course?.title}</p>
                   <p className="text-xs text-gray-400 mt-1">Lifetime access</p>
                 </div>
               </div>
@@ -218,7 +218,7 @@ export default function CheckoutPage() {
             <div className="bg-green-50 border border-green-100 rounded-2xl p-4 flex items-start gap-3">
               <CheckCircle size={16} className="text-green-500 shrink-0 mt-0.5" />
               <p className="text-xs text-green-700 leading-relaxed">
-                <span className="font-semibold">30-Day Money-Back Guarantee.</span> Not satisfied? Get a full refund within 30 days, no questions asked.
+                <span className="font-normal">30-Day Money-Back Guarantee.</span> Not satisfied? Get a full refund within 30 days, no questions asked.
               </p>
             </div>
           </div>

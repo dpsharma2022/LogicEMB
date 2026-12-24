@@ -73,7 +73,7 @@ function ResetPasswordForm() {
         </p>
         <Link
           href="/login"
-          className="block w-full py-3 bg-gradient-to-r from-[#F4511E] via-[#E65100] to-[#BF360C] text-white font-semibold rounded-lg shadow-lg hover:shadow-xl hover:brightness-105 transition-all text-center"
+          className="block w-full py-3 bg-gradient-to-r from-[#F4511E] via-[#E65100] to-[#BF360C] text-white font-normal rounded-lg shadow-lg hover:shadow-xl hover:brightness-105 transition-all text-center"
         >
           Continue to Login
         </Link>
@@ -91,7 +91,7 @@ function ResetPasswordForm() {
 
       {/* Email */}
       <div>
-        <label htmlFor="email" className="block text-sm font-semibold text-gray-700 mb-2">Email Address</label>
+        <label htmlFor="email" className="block text-sm font-normal text-gray-700 mb-2">Email Address</label>
         <input
           type="email"
           id="email"
@@ -106,7 +106,7 @@ function ResetPasswordForm() {
 
       {/* OTP */}
       <div>
-        <label htmlFor="otp" className="block text-sm font-semibold text-gray-700 mb-2">OTP Code</label>
+        <label htmlFor="otp" className="block text-sm font-normal text-gray-700 mb-2">OTP Code</label>
         <input
           type="text"
           id="otp"
@@ -123,7 +123,7 @@ function ResetPasswordForm() {
 
       {/* New Password */}
       <div>
-        <label htmlFor="new_password" className="block text-sm font-semibold text-gray-700 mb-2">New Password</label>
+        <label htmlFor="new_password" className="block text-sm font-normal text-gray-700 mb-2">New Password</label>
         <div className="relative">
           <Lock className="absolute left-3 top-1/2 -translate-y-1/2 text-gray-400" size={20} />
           <input
@@ -145,7 +145,7 @@ function ResetPasswordForm() {
 
       {/* Confirm Password */}
       <div>
-        <label htmlFor="confirmPassword" className="block text-sm font-semibold text-gray-700 mb-2">Confirm Password</label>
+        <label htmlFor="confirmPassword" className="block text-sm font-normal text-gray-700 mb-2">Confirm Password</label>
         <div className="relative">
           <Lock className="absolute left-3 top-1/2 -translate-y-1/2 text-gray-400" size={20} />
           <input
@@ -168,13 +168,13 @@ function ResetPasswordForm() {
       <button
         type="submit"
         disabled={loading}
-        className="w-full py-3 bg-gradient-to-r from-[#F4511E] via-[#E65100] to-[#BF360C] text-white font-semibold rounded-lg shadow-lg hover:shadow-xl hover:brightness-105 transition-all disabled:opacity-60 disabled:cursor-not-allowed"
+        className="w-full py-3 bg-gradient-to-r from-[#F4511E] via-[#E65100] to-[#BF360C] text-white font-normal rounded-lg shadow-lg hover:shadow-xl hover:brightness-105 transition-all disabled:opacity-60 disabled:cursor-not-allowed"
       >
         {loading ? 'Resetting...' : 'Reset Password'}
       </button>
 
       <p className="text-center text-sm text-gray-600">
-        <Link href="/forgot-password" className="text-[#E65100] hover:text-[#BF360C] font-medium">
+        <Link href="/forgot-password" className="text-[#E65100] hover:text-[#BF360C] font-normal">
           ← Request a new OTP
         </Link>
       </p>
@@ -203,7 +203,7 @@ export default function ResetPasswordPage() {
         <div className="mt-6 text-center">
           <p className="text-sm text-gray-600">
             Remember your password?{' '}
-            <Link href="/login" className="font-medium text-[#E65100] hover:text-[#BF360C] transition-colors">
+            <Link href="/login" className="font-normal text-[#E65100] hover:text-[#BF360C] transition-colors">
               Sign in
             </Link>
           </p>

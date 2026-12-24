@@ -76,7 +76,7 @@ export default function AdminLoginPage() {
       <div className="hidden lg:flex lg:w-1/2 bg-[#071A30] p-12 flex-col justify-between">
         <div className="flex items-center gap-3 text-white">
           <div className="w-9 h-9 bg-[#E65100] rounded-lg flex items-center justify-center font-bold text-lg">L</div>
-          <span className="text-xl font-semibold">LogicEMB</span>
+          <span className="text-xl font-normal">LogicEMB</span>
         </div>
 
         <div className="space-y-6">
@@ -121,7 +121,7 @@ export default function AdminLoginPage() {
 
               <form onSubmit={handleLogin} className="space-y-5">
                 <div>
-                  <label className="block text-sm font-semibold text-gray-700 mb-1.5">Email</label>
+                  <label className="block text-sm font-normal text-gray-700 mb-1.5">Email</label>
                   <div className="relative">
                     <Mail className="absolute left-3.5 top-1/2 -translate-y-1/2 text-gray-400" size={16} />
                     <input type="email" value={formData.email}
@@ -133,9 +133,9 @@ export default function AdminLoginPage() {
 
                 <div>
                   <div className="flex items-center justify-between mb-1.5">
-                    <label className="text-sm font-semibold text-gray-700">Password</label>
+                    <label className="text-sm font-normal text-gray-700">Password</label>
                     <button type="button" onClick={() => setView('forgot')}
-                      className="text-xs text-[#E65100] hover:text-[#BF360C] font-medium transition-colors">
+                      className="text-xs text-[#E65100] hover:text-[#BF360C] font-normal transition-colors">
                       Forgot password?
                     </button>
                   </div>
@@ -181,7 +181,7 @@ export default function AdminLoginPage() {
 
               {success ? (
                 <div className="mb-6 p-4 bg-green-50 border border-green-100 rounded-xl">
-                  <p className="text-sm text-green-700 font-medium">{success}</p>
+                  <p className="text-sm text-green-700 font-normal">{success}</p>
                   <p className="text-xs text-green-600 mt-2">
                     Use the OTP at <a href="/reset-password" className="underline">/reset-password</a> to set a new password.
                   </p>
@@ -189,7 +189,7 @@ export default function AdminLoginPage() {
               ) : (
                 <form onSubmit={handleForgotPassword} className="space-y-5">
                   <div>
-                    <label className="block text-sm font-semibold text-gray-700 mb-1.5">Admin Email</label>
+                    <label className="block text-sm font-normal text-gray-700 mb-1.5">Admin Email</label>
                     <div className="relative">
                       <Mail className="absolute left-3.5 top-1/2 -translate-y-1/2 text-gray-400" size={16} />
                       <input type="email" value={forgotEmail}

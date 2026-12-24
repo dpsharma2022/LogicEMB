@@ -45,14 +45,14 @@ export default function Error({
         <div className="flex flex-col sm:flex-row gap-3 justify-center">
           <button
             onClick={reset}
-            className="inline-flex items-center justify-center gap-2 px-6 py-3 bg-[#E65100] text-white font-semibold rounded-lg hover:bg-[#D84315] transition-colors"
+            className="inline-flex items-center justify-center gap-2 px-6 py-3 bg-[#E65100] text-white font-normal rounded-lg hover:bg-[#D84315] transition-colors"
           >
             <RefreshCw size={18} />
             Try Again
           </button>
           <Link
             href="/"
-            className="inline-flex items-center justify-center gap-2 px-6 py-3 bg-white text-gray-700 font-semibold rounded-lg border border-gray-300 hover:bg-gray-50 transition-colors"
+            className="inline-flex items-center justify-center gap-2 px-6 py-3 bg-white text-gray-700 font-normal rounded-lg border border-gray-300 hover:bg-gray-50 transition-colors"
           >
             <Home size={18} />
             Go Home

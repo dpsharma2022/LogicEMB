@@ -132,7 +132,7 @@ export default function TutorialsPage() {
                 <button
                   key={cat}
                   onClick={() => setSelectedCategory(cat)}
-                  className={`px-3.5 py-1.5 rounded-full text-xs font-semibold whitespace-nowrap transition-all ${
+                  className={`px-3.5 py-1.5 rounded-full text-xs font-normal whitespace-nowrap transition-all ${
                     selectedCategory === cat
                       ? 'bg-[#E65100] text-white shadow-sm'
                       : 'bg-gray-100 text-gray-700 hover:bg-gray-200'
@@ -175,7 +175,7 @@ export default function TutorialsPage() {
                   setSelectedDifficulty('All Levels')
                   setSearchQuery('')
                 }}
-                className="text-xs text-[#E65100] hover:underline font-medium"
+                className="text-xs text-[#E65100] hover:underline font-normal"
               >
                 Reset filters
               </button>
@@ -187,7 +187,7 @@ export default function TutorialsPage() {
           ) : filteredTutorials.length === 0 ? (
             <div className="bg-white rounded-xl border border-gray-200 p-12 text-center max-w-md mx-auto my-8">
               <BookOpen size={48} className="mx-auto text-gray-300 mb-3" />
-              <h3 className="text-lg font-semibold text-[#071A30]">No tutorials found</h3>
+              <h3 className="text-lg font-bold text-[#071A30]">No tutorials found</h3>
               <p className="text-sm text-gray-500 mt-1">
                 Try searching for other keywords like STM32, PCB, Python, or MOSFET.
               </p>
@@ -197,7 +197,7 @@ export default function TutorialsPage() {
                   setSelectedDifficulty('All Levels')
                   setSearchQuery('')
                 }}
-                className="mt-4 px-4 py-2 bg-[#E65100] text-white text-xs font-medium rounded-lg hover:bg-[#BF360C]"
+                className="mt-4 px-4 py-2 bg-[#E65100] text-white text-xs font-normal rounded-lg hover:bg-[#BF360C]"
               >
                 Reset Search
               </button>
@@ -222,7 +222,7 @@ export default function TutorialsPage() {
                         {tut.category}
                       </span>
                     </div>
-                    <span className="absolute bottom-3 right-3 text-[10px] font-semibold px-2 py-0.5 rounded bg-black/60 text-white backdrop-blur-sm">
+                    <span className="absolute bottom-3 right-3 text-[10px] font-normal px-2 py-0.5 rounded bg-black/60 text-white backdrop-blur-sm">
                       {tut.difficulty}
                     </span>
                   </div>
@@ -268,7 +268,7 @@ export default function TutorialsPage() {
                         {tut.tags.slice(0, 2).map((tag) => (
                           <span
                             key={tag}
-                            className="text-[10px] bg-gray-100 text-gray-600 px-2 py-0.5 rounded font-medium"
+                            className="text-[10px] bg-gray-100 text-gray-600 px-2 py-0.5 rounded font-normal"
                           >
                             #{tag}
                           </span>
@@ -276,7 +276,7 @@ export default function TutorialsPage() {
                       </div>
                       <Link
                         href={`/tutorials/${tut.slug}`}
-                        className="text-xs font-semibold text-[#E65100] hover:text-[#BF360C] flex items-center gap-1 hover:underline shrink-0"
+                        className="text-xs font-normal text-[#E65100] hover:text-[#BF360C] flex items-center gap-1 hover:underline shrink-0"
                       >
                         Read Tutorial <ArrowRight size={13} />
                       </Link>
@@ -326,7 +326,7 @@ export default function TutorialsPage() {
                   <span>{cs.downloadCount}</span>
                   <button
                     type="button"
-                    className="flex items-center gap-1 text-[#E65100] font-semibold hover:underline"
+                    className="flex items-center gap-1 text-[#E65100] font-normal hover:underline"
                   >
                     <Download size={13} />
                     <span>View</span>

@@ -131,7 +131,7 @@ export default function CoursesPage() {
             <div className="flex items-center gap-2 overflow-x-auto pb-2 lg:pb-0 scrollbar-none">
               {['All', ...categoryNames].map((cat) => (
                 <button key={cat} onClick={() => setSelectedCategory(cat)}
-                  className={`px-3.5 py-1.5 rounded-full text-xs font-semibold whitespace-nowrap transition-all ${
+                  className={`px-3.5 py-1.5 rounded-full text-xs font-normal whitespace-nowrap transition-all ${
                     selectedCategory === cat ? 'bg-[#E65100] text-white shadow-sm' : 'bg-gray-100 text-gray-700 hover:bg-gray-200'
                   }`}>
                   {cat}
@@ -176,7 +176,7 @@ export default function CoursesPage() {
                 Our team is building world-class courses. Subscribe to get notified when new courses launch.
               </p>
               <Link href="/newsletter"
-                className="inline-flex items-center gap-2 px-6 py-3 bg-gradient-to-r from-[#F4511E] to-[#BF360C] text-white font-semibold rounded-xl hover:brightness-105 transition-all">
+                className="inline-flex items-center gap-2 px-6 py-3 bg-gradient-to-r from-[#F4511E] to-[#BF360C] text-white font-normal rounded-xl hover:brightness-105 transition-all">
                 Get Notified <ArrowRight size={15} />
               </Link>
             </div>
@@ -186,10 +186,10 @@ export default function CoursesPage() {
           {!loading && courses.length > 0 && filtered.length === 0 && (
             <div className="bg-white rounded-xl border border-gray-200 p-12 text-center max-w-md mx-auto">
               <BookOpen size={48} className="mx-auto text-gray-300 mb-3" />
-              <h3 className="text-lg font-semibold text-[#071A30]">No courses found</h3>
+              <h3 className="text-lg font-bold text-[#071A30]">No courses found</h3>
               <p className="text-sm text-gray-500 mt-1">Try adjusting your search.</p>
               <button onClick={() => setSearchQuery('')}
-                className="mt-4 px-4 py-2 bg-[#E65100] text-white text-xs font-medium rounded-lg hover:bg-[#BF360C]">
+                className="mt-4 px-4 py-2 bg-[#E65100] text-white text-xs font-normal rounded-lg hover:bg-[#BF360C]">
                 Clear Search
               </button>
             </div>
@@ -227,7 +227,7 @@ export default function CoursesPage() {
 
                       <div className="mt-auto flex flex-wrap items-center justify-between gap-x-3 gap-y-4 border-t border-gray-100 pt-4">
                         <Link href={`/courses/${course.id}`}
-                          className="text-sm font-medium text-gray-600 hover:text-[#E65100]">
+                          className="text-sm font-normal text-gray-600 hover:text-[#E65100]">
                           View details
                         </Link>
                         <div className="ml-auto flex items-center gap-3">
@@ -235,7 +235,7 @@ export default function CoursesPage() {
                             {course.price === 0 ? 'Free' : `₹${Number(course.price).toLocaleString('en-IN')}`}
                           </span>
                           <button onClick={() => handleEnroll(course)} disabled={authLoading}
-                            className="inline-flex min-h-10 items-center justify-center gap-2 whitespace-nowrap rounded-lg bg-[#E65100] px-4 text-sm font-semibold text-white transition-colors hover:bg-[#BF360C] disabled:cursor-wait disabled:opacity-60">
+                            className="inline-flex min-h-10 items-center justify-center gap-2 whitespace-nowrap rounded-lg bg-[#E65100] px-4 text-sm font-normal text-white transition-colors hover:bg-[#BF360C] disabled:cursor-wait disabled:opacity-60">
                             {course.price === 0 ? 'Enroll' : 'Buy'} <ArrowRight size={15} />
                           </button>
                         </div>

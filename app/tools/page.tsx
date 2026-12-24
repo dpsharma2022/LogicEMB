@@ -86,7 +86,7 @@ export default function ToolsPage() {
       <section className="bg-gradient-to-br from-[#E65100] to-[#FF9418] py-16">
         <div className="max-w-[1280px] mx-auto px-6">
           <div className="max-w-3xl">
-            <div className="inline-flex items-center gap-2 bg-white/20 backdrop-blur-sm px-3 py-1 rounded-full text-sm font-semibold text-white mb-4">
+            <div className="inline-flex items-center gap-2 bg-white/20 backdrop-blur-sm px-3 py-1 rounded-full text-sm font-normal text-white mb-4">
               <Wrench size={16} />
               <span>Developer Tools</span>
             </div>
@@ -127,7 +127,7 @@ export default function ToolsPage() {
                     >
                       <div className="flex items-start justify-between gap-3">
                         <div>
-                          <p className="font-semibold text-[#071A30] group-hover:text-[#E65100] transition-colors">
+                          <p className="font-normal text-[#071A30] group-hover:text-[#E65100] transition-colors">
                             {tool.name}
                           </p>
                           <p className="text-xs text-gray-600 mt-0.5">
@@ -156,7 +156,7 @@ export default function ToolsPage() {
                 className="p-5 bg-white rounded-xl border border-gray-200 hover:border-[#E65100] hover:shadow-lg transition-all cursor-pointer text-center group"
               >
                 <div className="mx-auto mb-3 flex h-11 w-11 items-center justify-center rounded-lg bg-orange-50 text-[#E65100]"><Wrench size={21} aria-hidden="true" /></div>
-                <p className="font-semibold text-sm text-[#071A30] group-hover:text-[#E65100] transition-colors mb-1">
+                <p className="font-normal text-sm text-[#071A30] group-hover:text-[#E65100] transition-colors mb-1">
                   {tool.name}
                 </p>
                 <p className="text-xs text-gray-600">
@@ -176,7 +176,7 @@ export default function ToolsPage() {
             <h3 className="text-xl font-bold text-[#071A30] mb-4">Complete Development Environment</h3>
             <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
               <div>
-                <h4 className="font-semibold text-[#071A30] mb-3">For Programming:</h4>
+                <h4 className="font-bold text-[#071A30] mb-3">For Programming:</h4>
                 <ul className="space-y-2 text-sm text-gray-700">
                   <li> VS Code + Extensions</li>
                   <li> Git & GitHub Desktop</li>
@@ -186,7 +186,7 @@ export default function ToolsPage() {
                 </ul>
               </div>
               <div>
-                <h4 className="font-semibold text-[#071A30] mb-3">For Electronics:</h4>
+                <h4 className="font-bold text-[#071A30] mb-3">For Electronics:</h4>
                 <ul className="space-y-2 text-sm text-gray-700">
                   <li> KiCAD for PCB Design</li>
                   <li> LTspice for Simulation</li>
@@ -199,7 +199,7 @@ export default function ToolsPage() {
             <div className="mt-6 pt-6 border-t border-gray-200">
               <Link
                 href="/docs/setup"
-                className="inline-flex items-center gap-2 px-6 py-3 bg-[#E65100] text-white font-semibold rounded-lg hover:bg-[#BF360C] transition-colors"
+                className="inline-flex items-center gap-2 px-6 py-3 bg-[#E65100] text-white font-normal rounded-lg hover:bg-[#BF360C] transition-colors"
               >
                 View Complete Setup Guide
               </Link>

@@ -74,14 +74,14 @@ export function Modal({
           <div className="flex items-center justify-end gap-3 p-6 border-t border-gray-200">
             <button
               onClick={onClose}
-              className="px-4 py-2 text-sm font-medium text-gray-700 hover:bg-gray-100 rounded-lg transition-colors"
+              className="px-4 py-2 text-sm font-normal text-gray-700 hover:bg-gray-100 rounded-lg transition-colors"
             >
               Cancel
             </button>
             {onConfirm && (
               <button
                 onClick={onConfirm}
-                className="px-4 py-2 text-sm font-medium text-white bg-[#E65100] hover:bg-[#BF360C] rounded-lg transition-colors"
+                className="px-4 py-2 text-sm font-normal text-white bg-[#E65100] hover:bg-[#BF360C] rounded-lg transition-colors"
               >
                 {confirmLabel || 'Confirm'}
               </button>
@@ -136,7 +136,7 @@ export function ConfirmModal({
         <div className="flex gap-3 justify-center">
           <button
             onClick={onClose}
-            className="px-4 py-2 text-sm font-medium text-gray-700 bg-white border border-gray-300 hover:bg-gray-50 rounded-lg transition-colors"
+            className="px-4 py-2 text-sm font-normal text-gray-700 bg-white border border-gray-300 hover:bg-gray-50 rounded-lg transition-colors"
           >
             Cancel
           </button>
@@ -145,7 +145,7 @@ export function ConfirmModal({
               onConfirm()
               onClose()
             }}
-            className={`px-4 py-2 text-sm font-medium text-white ${buttonColors[variant]} rounded-lg transition-colors`}
+            className={`px-4 py-2 text-sm font-normal text-white ${buttonColors[variant]} rounded-lg transition-colors`}
           >
             {confirmLabel}
           </button>

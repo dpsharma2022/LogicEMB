@@ -31,7 +31,7 @@ const Button = forwardRef<HTMLButtonElement, ButtonProps>((
     ref={ref}
     disabled={disabled || loading}
     className={cn(
-      'inline-flex items-center justify-center rounded-md font-medium transition-colors duration-200 focus:outline-none focus:ring-2 focus:ring-primary-500 focus:ring-offset-2 disabled:opacity-60 disabled:cursor-not-allowed',
+      'inline-flex items-center justify-center rounded-md font-normal transition-colors duration-200 focus:outline-none focus:ring-2 focus:ring-primary-500 focus:ring-offset-2 disabled:opacity-60 disabled:cursor-not-allowed',
       variantClasses[variant],
       sizeClasses[size],
       className

@@ -52,7 +52,7 @@ function PaymentSuccessContent() {
                   <BookOpen size={18} className="text-[#E65100]" />
                 </div>
                 <div>
-                  <p className="text-xs text-gray-500 font-medium">Enrolled in</p>
+                  <p className="text-xs text-gray-500 font-normal">Enrolled in</p>
                   <p className="text-sm font-bold text-[#071A30]">{courseName}</p>
                 </div>
               </div>
@@ -68,7 +68,7 @@ function PaymentSuccessContent() {
               ].map((item) => (
                 <div key={item.label} className="bg-gray-50 rounded-xl p-3 text-left">
                   <p className="text-xs text-gray-400 mb-0.5">{item.label}</p>
-                  <p className="text-sm font-semibold text-[#071A30]">{item.value}</p>
+                  <p className="text-sm font-normal text-[#071A30]">{item.value}</p>
                 </div>
               ))}
             </div>
@@ -82,12 +82,12 @@ function PaymentSuccessContent() {
               <div className="grid grid-cols-2 gap-3">
                 {courseId && (
                   <Link href={`/certificate/${courseId}`}
-                    className="flex items-center justify-center gap-2 py-2.5 border border-gray-200 text-gray-700 text-sm font-semibold rounded-xl hover:bg-gray-50 transition-all">
+                    className="flex items-center justify-center gap-2 py-2.5 border border-gray-200 text-gray-700 text-sm font-normal rounded-xl hover:bg-gray-50 transition-all">
                     <Download size={14} /> Certificate
                   </Link>
                 )}
                 <Link href="/order-history"
-                  className="flex items-center justify-center gap-2 py-2.5 border border-gray-200 text-gray-700 text-sm font-semibold rounded-xl hover:bg-gray-50 transition-all">
+                  className="flex items-center justify-center gap-2 py-2.5 border border-gray-200 text-gray-700 text-sm font-normal rounded-xl hover:bg-gray-50 transition-all">
                   <Share2 size={14} /> Order History
                 </Link>
               </div>

@@ -117,7 +117,7 @@ export function DataTable<T>({
         {selectedRows.size > 0 && onBulkDelete && (
           <button
             onClick={handleBulkDelete}
-            className="flex items-center gap-2 px-4 py-2 bg-red-600 text-white rounded-lg text-sm font-medium hover:bg-red-700 transition-colors"
+            className="flex items-center gap-2 px-4 py-2 bg-red-600 text-white rounded-lg text-sm font-normal hover:bg-red-700 transition-colors"
           >
             <Trash2 size={16} />
             Delete {selectedRows.size} selected
@@ -143,7 +143,7 @@ export function DataTable<T>({
               {columns.map((col) => (
                 <th
                   key={col.key}
-                  className={`px-6 py-3 text-left text-xs font-semibold text-gray-600 uppercase ${
+                  className={`px-6 py-3 text-left text-xs font-normal text-gray-600 uppercase ${
                     col.sortable !== false ? 'cursor-pointer hover:bg-gray-100' : ''
                   }`}
                   onClick={() => col.sortable !== false && handleSort(col.key)}
@@ -163,7 +163,7 @@ export function DataTable<T>({
                 </th>
               ))}
               {(onEdit || onDelete) && (
-                <th className="px-6 py-3 text-left text-xs font-semibold text-gray-600 uppercase">
+                <th className="px-6 py-3 text-left text-xs font-normal text-gray-600 uppercase">
                   Actions
                 </th>
               )}
@@ -235,7 +235,7 @@ export function DataTable<T>({
             >
               <ChevronLeft size={18} />
             </button>
-            <span className="text-sm font-medium text-gray-700">
+            <span className="text-sm font-normal text-gray-700">
               Page {currentPage} of {totalPages}
             </span>
             <button

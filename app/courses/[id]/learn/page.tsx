@@ -145,7 +145,7 @@ export default function CourseLearnPage() {
             <ArrowLeft size={15} /> My Courses
           </Link>
           <span className="text-gray-600">|</span>
-          <h1 className="text-white font-semibold text-sm truncate">{course?.title}</h1>
+          <h1 className="text-white font-bold text-sm truncate">{course?.title}</h1>
         </div>
         <div className="text-xs text-gray-400 shrink-0">
           {totalLessons} lessons · {Math.round(totalMinutes / 60)}h {totalMinutes % 60}m
@@ -157,7 +157,7 @@ export default function CourseLearnPage() {
         {/* Sidebar — course content */}
         <div className="w-80 bg-[#161b22] border-r border-gray-800 flex flex-col shrink-0 overflow-y-auto hidden lg:flex">
           <div className="px-4 py-4 border-b border-gray-800">
-            <p className="text-xs font-semibold text-gray-400 uppercase tracking-wider">Course Content</p>
+            <p className="text-xs font-normal text-gray-400 uppercase tracking-wider">Course Content</p>
             <p className="text-xs text-gray-500 mt-1">{chapters.length} sections · {totalLessons} lessons</p>
           </div>
 
@@ -177,7 +177,7 @@ export default function CourseLearnPage() {
                         {String(chapter.order).padStart(2, '0')}
                       </span>
                       <div className="min-w-0">
-                        <p className="text-sm font-semibold text-gray-200 leading-snug">{chapter.title}</p>
+                        <p className="text-sm font-normal text-gray-200 leading-snug">{chapter.title}</p>
                         <p className="text-xs text-gray-500 mt-0.5">{lessons.length} lessons</p>
                       </div>
                     </div>
@@ -209,7 +209,7 @@ export default function CourseLearnPage() {
                               )}
                             </div>
                             <div className="flex-1 min-w-0">
-                              <p className={`text-xs leading-snug ${isActive ? 'text-white font-medium' : 'text-gray-400'}`}>
+                              <p className={`text-xs leading-snug ${isActive ? 'text-white font-normal' : 'text-gray-400'}`}>
                                 {lesson.title}
                               </p>
                               {lesson.duration_minutes > 0 && (

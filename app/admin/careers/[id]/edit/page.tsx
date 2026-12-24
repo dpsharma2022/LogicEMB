@@ -181,7 +181,7 @@ export default function EditCareerPage() {
             <span className={`absolute top-1 w-4 h-4 bg-white rounded-full shadow transition-transform ${form.is_active ? 'translate-x-6' : 'translate-x-1'}`} />
           </button>
           <div>
-            <p className="text-sm font-semibold text-[#071A30]">
+            <p className="text-sm font-normal text-[#071A30]">
               {form.is_active ? 'Active — visible on careers page' : 'Inactive — hidden from careers page'}
             </p>
             <p className="text-xs text-gray-500">Toggle to show or hide this position</p>
@@ -192,11 +192,11 @@ export default function EditCareerPage() {
       {/* Actions */}
       <div className="flex items-center justify-end gap-4 pt-4 border-t border-gray-200">
         <Link href="/admin/careers"
-          className="px-5 py-2.5 text-sm font-medium text-gray-700 hover:bg-gray-100 rounded-xl transition-colors">
+          className="px-5 py-2.5 text-sm font-normal text-gray-700 hover:bg-gray-100 rounded-xl transition-colors">
           Cancel
         </Link>
         <button type="submit" disabled={submitting}
-          className="inline-flex items-center gap-2 px-6 py-2.5 bg-[#E65100] text-white text-sm font-semibold rounded-xl hover:bg-[#BF360C] transition-colors disabled:opacity-60">
+          className="inline-flex items-center gap-2 px-6 py-2.5 bg-[#E65100] text-white text-sm font-normal rounded-xl hover:bg-[#BF360C] transition-colors disabled:opacity-60">
           {submitting
             ? <span className="w-4 h-4 border-2 border-white border-t-transparent rounded-full animate-spin" />
             : <Save size={16} />

@@ -191,11 +191,11 @@ export default function AdminCareersPage() {
                   <div className="flex items-center gap-3 mb-2">
                     <h3 className="text-xl font-bold text-[#071A30]">{job.title}</h3>
                     {job.is_active ? (
-                      <span className="px-2 py-1 bg-green-100 text-green-800 text-xs font-semibold rounded">
+                      <span className="px-2 py-1 bg-green-100 text-green-800 text-xs font-normal rounded">
                         Active
                       </span>
                     ) : (
-                      <span className="px-2 py-1 bg-gray-100 text-gray-800 text-xs font-semibold rounded">
+                      <span className="px-2 py-1 bg-gray-100 text-gray-800 text-xs font-normal rounded">
                         Inactive
                       </span>
                     )}

@@ -62,7 +62,7 @@ export default function TutorialDetailPage({ params }: { params: { slug: string 
       <div className="min-h-screen flex flex-col items-center justify-center gap-3 px-6 text-center">
         <h1 className="text-xl font-bold text-[#071A30]">Tutorial unavailable</h1>
         <p className="text-sm text-gray-600">We couldn’t load this tutorial right now. Please try again shortly.</p>
-        <Link href="/tutorials" className="text-sm font-semibold text-[#E65100] hover:underline">Browse tutorials</Link>
+        <Link href="/tutorials" className="text-sm font-normal text-[#E65100] hover:underline">Browse tutorials</Link>
       </div>
     )
   }
@@ -107,7 +107,7 @@ export default function TutorialDetailPage({ params }: { params: { slug: string 
               {tutorial.category}
             </Link>
             <span>/</span>
-            <span className="text-gray-900 font-medium line-clamp-1">{tutorial.title}</span>
+            <span className="text-gray-900 font-normal line-clamp-1">{tutorial.title}</span>
           </div>
         </div>
       </div>
@@ -131,7 +131,7 @@ export default function TutorialDetailPage({ params }: { params: { slug: string 
                     <button
                       key={item.id}
                       onClick={() => scrollToSection(item.id)}
-                      className={`w-full text-left px-3 py-2.5 rounded-lg text-sm font-medium transition-colors flex items-center gap-2 ${
+                      className={`w-full text-left px-3 py-2.5 rounded-lg text-sm font-normal transition-colors flex items-center gap-2 ${
                         activeSection === item.id
                           ? 'bg-[#E65100] text-white'
                           : 'text-gray-700 hover:bg-gray-100'
@@ -148,17 +148,17 @@ export default function TutorialDetailPage({ params }: { params: { slug: string 
               <div className="p-4 bg-gray-50 border-t border-gray-200 space-y-3">
                 <div className="text-xs">
                   <p className="text-gray-500 mb-1">Difficulty</p>
-                  <span className="inline-block px-2 py-1 bg-gray-200 text-gray-700 rounded font-semibold">
+                  <span className="inline-block px-2 py-1 bg-gray-200 text-gray-700 rounded font-normal">
                     {tutorial.difficulty}
                   </span>
                 </div>
                 <div className="text-xs">
                   <p className="text-gray-500 mb-1">Reading Time</p>
-                  <span className="font-semibold text-gray-900">{tutorial.readTime}</span>
+                  <span className="font-normal text-gray-900">{tutorial.readTime}</span>
                 </div>
                 <div className="text-xs">
                   <p className="text-gray-500 mb-1">Last Updated</p>
-                  <span className="font-semibold text-gray-900">{tutorial.date}</span>
+                  <span className="font-normal text-gray-900">{tutorial.date}</span>
                 </div>
               </div>
             </div>
@@ -172,7 +172,7 @@ export default function TutorialDetailPage({ params }: { params: { slug: string 
                 <span className={`text-xs font-bold px-3 py-1 rounded-full ${tutorial.categoryColor}`}>
                   {tutorial.category}
                 </span>
-                <span className="text-xs font-semibold px-2.5 py-1 rounded bg-gray-100 text-gray-700">
+                <span className="text-xs font-normal px-2.5 py-1 rounded bg-gray-100 text-gray-700">
                   {tutorial.difficulty}
                 </span>
               </div>
@@ -224,7 +224,7 @@ export default function TutorialDetailPage({ params }: { params: { slug: string 
                   <li key={item.id}>
                     <button
                       onClick={() => scrollToSection(item.id)}
-                      className="text-[#E65100] hover:underline font-medium text-left"
+                      className="text-[#E65100] hover:underline font-normal text-left"
                     >
                       {idx + 1}. {item.label}
                     </button>
@@ -263,7 +263,7 @@ export default function TutorialDetailPage({ params }: { params: { slug: string 
                         {tutorial.codeSnippet.filename}
                       </span>
                     </div>
-                    <span className="text-xs text-gray-400 uppercase font-semibold">
+                    <span className="text-xs text-gray-400 uppercase font-normal">
                       {tutorial.codeSnippet.language}
                     </span>
                   </div>
@@ -325,7 +325,7 @@ export default function TutorialDetailPage({ params }: { params: { slug: string 
                 {tutorial.tags.map((tag) => (
                   <span
                     key={tag}
-                    className="px-3 py-1.5 bg-gray-100 text-gray-700 text-xs font-medium rounded-full hover:bg-[#E65100] hover:text-white transition-colors cursor-pointer"
+                    className="px-3 py-1.5 bg-gray-100 text-gray-700 text-xs font-normal rounded-full hover:bg-[#E65100] hover:text-white transition-colors cursor-pointer"
                   >
                     #{tag}
                   </span>
@@ -343,7 +343,7 @@ export default function TutorialDetailPage({ params }: { params: { slug: string 
                   <ArrowLeft size={20} className="text-[#E65100] shrink-0" />
                   <div className="text-left">
                     <p className="text-xs text-gray-500 mb-1">Previous Tutorial</p>
-                    <p className="text-sm font-semibold text-gray-900 group-hover:text-[#E65100] line-clamp-2">
+                    <p className="text-sm font-normal text-gray-900 group-hover:text-[#E65100] line-clamp-2">
                       {prevTutorial.title}
                     </p>
                   </div>
@@ -359,7 +359,7 @@ export default function TutorialDetailPage({ params }: { params: { slug: string 
                 >
                   <div>
                     <p className="text-xs text-gray-500 mb-1">Next Tutorial</p>
-                    <p className="text-sm font-semibold text-gray-900 group-hover:text-[#E65100] line-clamp-2">
+                    <p className="text-sm font-normal text-gray-900 group-hover:text-[#E65100] line-clamp-2">
                       {nextTutorial.title}
                     </p>
                   </div>
@@ -383,7 +383,7 @@ export default function TutorialDetailPage({ params }: { params: { slug: string 
                       className="block group"
                     >
                       <div className="text-xs text-gray-500 mb-1">{related.category}</div>
-                      <h4 className="text-sm font-semibold text-gray-900 group-hover:text-[#E65100] line-clamp-2 leading-snug">
+                      <h4 className="text-sm font-bold text-gray-900 group-hover:text-[#E65100] line-clamp-2 leading-snug">
                         {related.title}
                       </h4>
                       <div className="text-xs text-gray-400 mt-1 flex items-center gap-2">

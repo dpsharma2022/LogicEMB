@@ -106,7 +106,7 @@ export default function AdminDashboard() {
                 <Plus className={a.color} size={20} />
               </div>
               <div>
-                <p className="font-semibold text-sm text-gray-900">{a.label}</p>
+                <p className="font-normal text-sm text-gray-900">{a.label}</p>
                 <p className="text-xs text-gray-500">{a.sub}</p>
               </div>
             </Link>
@@ -120,7 +120,7 @@ export default function AdminDashboard() {
         <div className="bg-white rounded-xl border border-gray-200 p-6">
           <div className="flex items-center justify-between mb-6">
             <h3 className="text-lg font-bold text-[#071A30]">Recent Users</h3>
-            <Link href="/admin/users" className="text-[#E65100] text-sm font-medium hover:underline">View All</Link>
+            <Link href="/admin/users" className="text-[#E65100] text-sm font-normal hover:underline">View All</Link>
           </div>
           {recentUsers.length === 0 ? (
             <p className="text-sm text-gray-400 text-center py-8">No users yet</p>
@@ -133,11 +133,11 @@ export default function AdminDashboard() {
                       {user.full_name.charAt(0).toUpperCase()}
                     </div>
                     <div>
-                      <p className="font-semibold text-sm text-gray-900">{user.full_name}</p>
+                      <p className="font-normal text-sm text-gray-900">{user.full_name}</p>
                       <p className="text-xs text-gray-500">{user.email}</p>
                     </div>
                   </div>
-                  <span className={`text-xs px-2 py-1 rounded-full font-medium ${user.role === 'admin' ? 'bg-orange-100 text-orange-700' : 'bg-green-100 text-green-700'}`}>
+                  <span className={`text-xs px-2 py-1 rounded-full font-normal ${user.role === 'admin' ? 'bg-orange-100 text-orange-700' : 'bg-green-100 text-green-700'}`}>
                     {user.role}
                   </span>
                 </div>
@@ -150,20 +150,20 @@ export default function AdminDashboard() {
         <div className="bg-white rounded-xl border border-gray-200 p-6">
           <div className="flex items-center justify-between mb-6">
             <h3 className="text-lg font-bold text-[#071A30]">Recent Courses</h3>
-            <Link href="/admin/courses" className="text-[#E65100] text-sm font-medium hover:underline">View All</Link>
+            <Link href="/admin/courses" className="text-[#E65100] text-sm font-normal hover:underline">View All</Link>
           </div>
           {recentCourses.length === 0 ? (
             <div className="text-center py-8">
               <p className="text-sm text-gray-400 mb-3">No courses yet</p>
               <Link href="/admin/courses/add"
-                className="text-xs text-[#E65100] font-semibold hover:underline">+ Add First Course</Link>
+                className="text-xs text-[#E65100] font-normal hover:underline">+ Add First Course</Link>
             </div>
           ) : (
             <div className="space-y-3">
               {recentCourses.map((course) => (
                 <div key={course.id} className="flex items-start justify-between py-2.5 border-b border-gray-100 last:border-0">
                   <div className="flex-1 min-w-0 mr-3">
-                    <p className="font-semibold text-sm text-gray-900 line-clamp-1">{course.title}</p>
+                    <p className="font-normal text-sm text-gray-900 line-clamp-1">{course.title}</p>
                     <div className="flex items-center gap-3 mt-1">
                       <span className="text-xs text-gray-400 flex items-center gap-1">
                         <Clock size={11} />
@@ -172,7 +172,7 @@ export default function AdminDashboard() {
                       <span className="text-xs text-gray-400">{course.price === 0 ? 'Free' : `₹${course.price}`}</span>
                     </div>
                   </div>
-                  <span className={`text-xs px-2 py-1 rounded-full font-medium shrink-0 ${course.is_published ? 'bg-green-100 text-green-700' : 'bg-gray-100 text-gray-600'}`}>
+                  <span className={`text-xs px-2 py-1 rounded-full font-normal shrink-0 ${course.is_published ? 'bg-green-100 text-green-700' : 'bg-gray-100 text-gray-600'}`}>
                     {course.is_published ? 'Live' : 'Draft'}
                   </span>
                 </div>

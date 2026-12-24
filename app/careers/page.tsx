@@ -75,7 +75,7 @@ export default function CareersPage() {
       <section className="bg-gradient-to-br from-[#071A30] to-[#0D2847] text-white py-16">
         <div className="max-w-[1280px] mx-auto px-6">
           <div className="max-w-3xl mx-auto text-center">
-            <div className="inline-flex items-center gap-2 bg-white/10 backdrop-blur-sm px-3 py-1 rounded-full text-sm font-semibold mb-4">
+            <div className="inline-flex items-center gap-2 bg-white/10 backdrop-blur-sm px-3 py-1 rounded-full text-sm font-normal mb-4">
               <Briefcase size={16} />
               <span>Join Our Team</span>
             </div>
@@ -153,7 +153,7 @@ export default function CareersPage() {
                     </div>
                   </div>
                   <div className="shrink-0">
-                    <span className="inline-block px-3 py-1 bg-[#FFF3E0] text-[#E65100] text-sm font-semibold rounded-full">
+                    <span className="inline-block px-3 py-1 bg-[#FFF3E0] text-[#E65100] text-sm font-normal rounded-full">
                       {job.experience}
                     </span>
                   </div>
@@ -161,7 +161,7 @@ export default function CareersPage() {
                 <p className="text-gray-600 leading-relaxed mb-4">{job.description}</p>
                 <Link
                   href={`/careers/apply?jobId=${job.id}`}
-                  className="inline-flex items-center gap-2 px-5 py-2.5 bg-[#E65100] text-white font-semibold rounded-lg hover:bg-[#BF360C] transition-colors"
+                  className="inline-flex items-center gap-2 px-5 py-2.5 bg-[#E65100] text-white font-normal rounded-lg hover:bg-[#BF360C] transition-colors"
                 >
                   Apply Now
                 </Link>
@@ -201,28 +201,28 @@ export default function CareersPage() {
               <div className="w-12 h-12 bg-[#E65100] text-white rounded-full flex items-center justify-center font-bold text-xl mx-auto mb-3">
                 1
               </div>
-              <h4 className="font-semibold text-[#071A30] mb-2">Apply Online</h4>
+              <h4 className="font-bold text-[#071A30] mb-2">Apply Online</h4>
               <p className="text-sm text-gray-600">Submit your application and resume through our portal.</p>
             </div>
             <div className="text-center">
               <div className="w-12 h-12 bg-[#E65100] text-white rounded-full flex items-center justify-center font-bold text-xl mx-auto mb-3">
                 2
               </div>
-              <h4 className="font-semibold text-[#071A30] mb-2">Initial Review</h4>
+              <h4 className="font-bold text-[#071A30] mb-2">Initial Review</h4>
               <p className="text-sm text-gray-600">Our team reviews your application within 5 business days.</p>
             </div>
             <div className="text-center">
               <div className="w-12 h-12 bg-[#E65100] text-white rounded-full flex items-center justify-center font-bold text-xl mx-auto mb-3">
                 3
               </div>
-              <h4 className="font-semibold text-[#071A30] mb-2">Interview</h4>
+              <h4 className="font-bold text-[#071A30] mb-2">Interview</h4>
               <p className="text-sm text-gray-600">Technical and cultural fit interviews with the team.</p>
             </div>
             <div className="text-center">
               <div className="w-12 h-12 bg-[#E65100] text-white rounded-full flex items-center justify-center font-bold text-xl mx-auto mb-3">
                 4
               </div>
-              <h4 className="font-semibold text-[#071A30] mb-2">Offer</h4>
+              <h4 className="font-bold text-[#071A30] mb-2">Offer</h4>
               <p className="text-sm text-gray-600">Receive your offer and join the team!</p>
             </div>
           </div>
@@ -238,7 +238,7 @@ export default function CareersPage() {
           </p>
           <Link
             href="/contact"
-            className="inline-block px-6 py-3 bg-white text-[#E65100] font-semibold rounded-lg hover:bg-gray-100 transition-colors"
+            className="inline-block px-6 py-3 bg-white text-[#E65100] font-normal rounded-lg hover:bg-gray-100 transition-colors"
           >
             Get in Touch
           </Link>

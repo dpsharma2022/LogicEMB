@@ -57,7 +57,7 @@ export default function VisitorCounter() {
     <div className="inline-flex items-center gap-2.5 text-sm text-gray-400">
       <Eye size={16} className="shrink-0 text-[#FF9418]" strokeWidth={1.8} />
       <span>Visitors</span>
-      <span aria-live="polite" className="font-semibold tabular-nums text-gray-200">
+      <span aria-live="polite" className="font-normal tabular-nums text-gray-200">
         {count === null ? (unavailable ? 'Unavailable' : 'Loading…') : count.toLocaleString('en-IN')}
       </span>
       {count !== null && <Radio size={12} aria-label="Visitor count is live" className="text-emerald-400" />}

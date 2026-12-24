@@ -80,7 +80,7 @@ export default function AddJobPage() {
       <form onSubmit={handleSubmit} className="bg-white rounded-lg border border-gray-200 p-6 space-y-6">
         {/* Title */}
         <div>
-          <label className="block text-sm font-semibold text-gray-700 mb-2">
+          <label className="block text-sm font-normal text-gray-700 mb-2">
             Job Title *
           </label>
           <input
@@ -97,7 +97,7 @@ export default function AddJobPage() {
         {/* Department & Location */}
         <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
           <div>
-            <label className="block text-sm font-semibold text-gray-700 mb-2">
+            <label className="block text-sm font-normal text-gray-700 mb-2">
               Department *
             </label>
             <input
@@ -111,7 +111,7 @@ export default function AddJobPage() {
             />
           </div>
           <div>
-            <label className="block text-sm font-semibold text-gray-700 mb-2">
+            <label className="block text-sm font-normal text-gray-700 mb-2">
               Location *
             </label>
             <input
@@ -129,7 +129,7 @@ export default function AddJobPage() {
         {/* Type & Experience */}
         <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
           <div>
-            <label className="block text-sm font-semibold text-gray-700 mb-2">
+            <label className="block text-sm font-normal text-gray-700 mb-2">
               Job Type *
             </label>
             <select
@@ -148,7 +148,7 @@ export default function AddJobPage() {
             </select>
           </div>
           <div>
-            <label className="block text-sm font-semibold text-gray-700 mb-2">
+            <label className="block text-sm font-normal text-gray-700 mb-2">
               Experience Required *
             </label>
             <input
@@ -165,7 +165,7 @@ export default function AddJobPage() {
 
         {/* Salary Range */}
         <div>
-          <label className="block text-sm font-semibold text-gray-700 mb-2">
+          <label className="block text-sm font-normal text-gray-700 mb-2">
             Salary Range (optional)
           </label>
           <input
@@ -180,7 +180,7 @@ export default function AddJobPage() {
 
         {/* Description */}
         <div>
-          <label className="block text-sm font-semibold text-gray-700 mb-2">
+          <label className="block text-sm font-normal text-gray-700 mb-2">
             Job Description *
           </label>
           <textarea
@@ -196,7 +196,7 @@ export default function AddJobPage() {
 
         {/* Requirements */}
         <div>
-          <label className="block text-sm font-semibold text-gray-700 mb-2">
+          <label className="block text-sm font-normal text-gray-700 mb-2">
             Requirements (optional)
           </label>
           <textarea
@@ -211,7 +211,7 @@ export default function AddJobPage() {
 
         {/* Responsibilities */}
         <div>
-          <label className="block text-sm font-semibold text-gray-700 mb-2">
+          <label className="block text-sm font-normal text-gray-700 mb-2">
             Responsibilities (optional)
           </label>
           <textarea
@@ -243,7 +243,7 @@ export default function AddJobPage() {
           <button
             type="submit"
             disabled={loading}
-            className="px-6 py-2 bg-[#E65100] text-white font-semibold rounded-lg hover:bg-[#BF360C] transition-colors disabled:opacity-60 disabled:cursor-not-allowed"
+            className="px-6 py-2 bg-[#E65100] text-white font-normal rounded-lg hover:bg-[#BF360C] transition-colors disabled:opacity-60 disabled:cursor-not-allowed"
           >
             {loading ? 'Creating...' : 'Create Job Posting'}
           </button>

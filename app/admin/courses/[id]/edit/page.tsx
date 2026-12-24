@@ -298,7 +298,7 @@ export default function EditCoursePage() {
           {formData.syllabus.map((module, index) => (
             <div key={index} className="p-4 border border-gray-300 rounded-lg space-y-3">
               <div className="flex items-center justify-between">
-                <h4 className="font-semibold text-gray-900">Module {index + 1}</h4>
+                <h4 className="font-bold text-gray-900">Module {index + 1}</h4>
                 <button
                   type="button"
                   onClick={() => removeModule(index)}
@@ -348,7 +348,7 @@ export default function EditCoursePage() {
         <button
           type="submit"
           disabled={submitting}
-          className="px-6 py-2 bg-[#E65100] text-white rounded-lg hover:bg-[#BF360C] transition-colors font-medium disabled:opacity-60"
+          className="px-6 py-2 bg-[#E65100] text-white rounded-lg hover:bg-[#BF360C] transition-colors font-normal disabled:opacity-60"
         >
           {submitting ? 'Saving...' : 'Update Course'}
         </button>

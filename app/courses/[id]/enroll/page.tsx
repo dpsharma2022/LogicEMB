@@ -120,7 +120,7 @@ export default function EnrollPage() {
           <div className="lg:col-span-2 space-y-6">
             <div className="bg-white rounded-2xl border border-gray-100 shadow-sm p-8">
               <h1 className="text-2xl font-bold text-[#071A30] mb-2">Enroll in Course</h1>
-              <h2 className="text-lg font-semibold text-gray-700 mb-4">{course.title}</h2>
+              <h2 className="text-lg font-bold text-gray-700 mb-4">{course.title}</h2>
               {course.description && (
                 <p className="text-gray-500 text-sm leading-relaxed mb-6">{course.description}</p>
               )}
@@ -138,7 +138,7 @@ export default function EnrollPage() {
                     </div>
                     <div>
                       <p className="text-xs text-gray-400">{item.label}</p>
-                      <p className="text-sm font-semibold text-[#071A30]">{item.value}</p>
+                      <p className="text-sm font-normal text-[#071A30]">{item.value}</p>
                     </div>
                   </div>
                 ))}
@@ -170,7 +170,7 @@ export default function EnrollPage() {
                   <div key={b.title} className="flex items-start gap-2">
                     {b.icon}
                     <div>
-                      <p className="text-xs font-semibold text-[#071A30]">{b.title}</p>
+                      <p className="text-xs font-normal text-[#071A30]">{b.title}</p>
                       <p className="text-xs text-gray-400">{b.desc}</p>
                     </div>
                   </div>
@@ -195,7 +195,7 @@ export default function EnrollPage() {
                 </div>
 
                 {enrolled ? (
-                  <div className="w-full py-3.5 bg-green-50 border border-green-200 rounded-xl flex items-center justify-center gap-2 text-green-700 font-semibold text-sm">
+                  <div className="w-full py-3.5 bg-green-50 border border-green-200 rounded-xl flex items-center justify-center gap-2 text-green-700 font-normal text-sm">
                     <CheckCircle2 size={18} /> Enrolled! Redirecting...
                   </div>
                 ) : (

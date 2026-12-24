@@ -77,7 +77,7 @@ export default function MyCoursesPage() {
             </p>
           </div>
           <Link href="/courses"
-            className="inline-flex items-center gap-2 px-4 py-2.5 bg-gradient-to-r from-[#F4511E] to-[#BF360C] text-white text-sm font-semibold rounded-xl shadow-sm hover:shadow-md hover:brightness-105 transition-all shrink-0">
+            className="inline-flex items-center gap-2 px-4 py-2.5 bg-gradient-to-r from-[#F4511E] to-[#BF360C] text-white text-sm font-normal rounded-xl shadow-sm hover:shadow-md hover:brightness-105 transition-all shrink-0">
             Browse Courses <ArrowRight size={15} />
           </Link>
         </div>
@@ -111,11 +111,11 @@ export default function MyCoursesPage() {
             </p>
             <div className="flex flex-col sm:flex-row gap-3 justify-center">
               <Link href="/courses"
-                className="inline-flex items-center justify-center gap-2 px-6 py-3 bg-gradient-to-r from-[#F4511E] to-[#BF360C] text-white font-semibold rounded-xl shadow-sm hover:brightness-105 transition-all">
+                className="inline-flex items-center justify-center gap-2 px-6 py-3 bg-gradient-to-r from-[#F4511E] to-[#BF360C] text-white font-normal rounded-xl shadow-sm hover:brightness-105 transition-all">
                 <BookOpen size={16} /> Explore Courses
               </Link>
               <Link href="/tutorials"
-                className="inline-flex items-center justify-center gap-2 px-6 py-3 border border-gray-200 text-gray-700 font-semibold rounded-xl hover:bg-gray-50 transition-all">
+                className="inline-flex items-center justify-center gap-2 px-6 py-3 border border-gray-200 text-gray-700 font-normal rounded-xl hover:bg-gray-50 transition-all">
                 Browse Tutorials
               </Link>
             </div>
@@ -138,13 +138,13 @@ export default function MyCoursesPage() {
                 </div>
 
                 <div className="flex-1 min-w-0">
-                  <h3 className="font-semibold text-[#071A30] text-sm leading-snug mb-3">
+                  <h3 className="font-bold text-[#071A30] text-sm leading-snug mb-3">
                     {course.courseTitle}
                   </h3>
                   <div className="mb-3">
                     <div className="flex items-center justify-between mb-1">
                       <span className="text-xs text-gray-400">Progress</span>
-                      <span className="text-xs font-semibold text-[#E65100]">{course.progress}%</span>
+                      <span className="text-xs font-normal text-[#E65100]">{course.progress}%</span>
                     </div>
                     <div className="h-1.5 bg-gray-100 rounded-full overflow-hidden">
                       <div className="h-full bg-gradient-to-r from-[#F4511E] to-[#BF360C] rounded-full"
@@ -161,13 +161,13 @@ export default function MyCoursesPage() {
                       </span>
                       {course.progress === 100 && (
                         <Link href={`/certificate/${course.courseId}`}
-                          className="flex items-center gap-1 text-[#E65100] font-medium">
+                          className="flex items-center gap-1 text-[#E65100] font-normal">
                           <Award size={12} /> Certificate
                         </Link>
                       )}
                     </div>
                     <Link href={`/courses/${course.courseId}/learn`}
-                      className="flex items-center gap-1 text-xs font-semibold text-[#E65100] hover:text-[#BF360C] transition-colors">
+                      className="flex items-center gap-1 text-xs font-normal text-[#E65100] hover:text-[#BF360C] transition-colors">
                       {course.progress === 0 ? 'Start Learning' : 'Continue'} <ChevronRight size={13} />
                     </Link>
                   </div>
@@ -181,7 +181,7 @@ export default function MyCoursesPage() {
           <div className="bg-white rounded-2xl border border-gray-100 shadow-sm px-8 py-12 text-center">
             <p className="text-gray-500 text-sm">No courses match &quot;{search}&quot;</p>
             <button onClick={() => setSearch('')}
-              className="mt-3 text-sm text-[#E65100] font-medium hover:underline">
+              className="mt-3 text-sm text-[#E65100] font-normal hover:underline">
               Clear search
             </button>
           </div>

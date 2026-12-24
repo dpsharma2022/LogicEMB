@@ -94,7 +94,7 @@ export default function ContactPage() {
       <section className="bg-gradient-to-br from-[#071A30] to-[#0D2847] text-white py-16">
         <div className="max-w-[1280px] mx-auto px-6">
           <div className="max-w-3xl">
-            <div className="inline-flex items-center gap-2 bg-white/10 backdrop-blur-sm px-3 py-1 rounded-full text-sm font-semibold mb-4">
+            <div className="inline-flex items-center gap-2 bg-white/10 backdrop-blur-sm px-3 py-1 rounded-full text-sm font-normal mb-4">
               <MessageSquare size={16} />
               <span>Get In Touch</span>
             </div>
@@ -121,7 +121,7 @@ export default function ContactPage() {
                   {item.icon}
                 </div>
                 <h3 className="font-bold text-[#071A30] mb-2">{item.title}</h3>
-                <p className="text-sm font-semibold text-[#E65100] mb-1">
+                <p className="text-sm font-normal text-[#E65100] mb-1">
                   {item.title === 'Email Us' ? <a href={`mailto:${item.info}`}>{item.info}</a> : item.title === 'Call Us' ? <a href={`tel:${item.info}`}>{item.info}</a> : item.info}
                 </p>
                 <p className="text-xs text-gray-600">{item.description}</p>
@@ -155,7 +155,7 @@ export default function ContactPage() {
                   {/* Name & Email */}
                   <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
                     <div>
-                      <label htmlFor="name" className="block text-sm font-semibold text-gray-700 mb-2">
+                      <label htmlFor="name" className="block text-sm font-normal text-gray-700 mb-2">
                         Full Name *
                       </label>
                       <input
@@ -170,7 +170,7 @@ export default function ContactPage() {
                       />
                     </div>
                     <div>
-                      <label htmlFor="email" className="block text-sm font-semibold text-gray-700 mb-2">
+                      <label htmlFor="email" className="block text-sm font-normal text-gray-700 mb-2">
                         Email Address *
                       </label>
                       <input
@@ -189,7 +189,7 @@ export default function ContactPage() {
                   {/* Category & Subject */}
                   <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
                     <div>
-                      <label htmlFor="category" className="block text-sm font-semibold text-gray-700 mb-2">
+                      <label htmlFor="category" className="block text-sm font-normal text-gray-700 mb-2">
                         Category *
                       </label>
                       <select
@@ -208,7 +208,7 @@ export default function ContactPage() {
                       </select>
                     </div>
                     <div>
-                      <label htmlFor="subject" className="block text-sm font-semibold text-gray-700 mb-2">
+                      <label htmlFor="subject" className="block text-sm font-normal text-gray-700 mb-2">
                         Subject *
                       </label>
                       <input
@@ -226,7 +226,7 @@ export default function ContactPage() {
 
                   {/* Message */}
                   <div>
-                    <label htmlFor="message" className="block text-sm font-semibold text-gray-700 mb-2">
+                    <label htmlFor="message" className="block text-sm font-normal text-gray-700 mb-2">
                       Message *
                     </label>
                     <textarea
@@ -245,7 +245,7 @@ export default function ContactPage() {
                   <button
                     type="submit"
                     disabled={loading}
-                    className="w-full py-3 bg-gradient-to-r from-[#F4511E] via-[#E65100] to-[#BF360C] text-white font-semibold rounded-lg shadow-lg hover:shadow-xl hover:brightness-105 transition-all flex items-center justify-center gap-2 disabled:opacity-60 disabled:cursor-not-allowed"
+                    className="w-full py-3 bg-gradient-to-r from-[#F4511E] via-[#E65100] to-[#BF360C] text-white font-normal rounded-lg shadow-lg hover:shadow-xl hover:brightness-105 transition-all flex items-center justify-center gap-2 disabled:opacity-60 disabled:cursor-not-allowed"
                   >
                     <Send size={20} />
                     {loading ? 'Sending...' : 'Send Message'}

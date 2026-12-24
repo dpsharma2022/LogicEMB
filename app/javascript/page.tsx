@@ -40,7 +40,7 @@ export default function JavaScriptPage() {
       <section className="bg-gradient-to-br from-[#F7DF1E] to-[#FFD700] py-16">
         <div className="max-w-[1280px] mx-auto px-6">
           <div className="max-w-3xl">
-            <div className="inline-flex items-center gap-2 bg-black/10 backdrop-blur-sm px-3 py-1 rounded-full text-sm font-semibold mb-4">
+            <div className="inline-flex items-center gap-2 bg-black/10 backdrop-blur-sm px-3 py-1 rounded-full text-sm font-normal mb-4">
               <Terminal size={16} />
               <span>JavaScript Programming</span>
             </div>
@@ -84,7 +84,7 @@ export default function JavaScriptPage() {
         <div className="max-w-[1280px] mx-auto px-6">
           <div className="flex items-center justify-between mb-8">
             <h2 className="text-2xl font-bold text-[#071A30]">JavaScript Tutorials</h2>
-            <Link href="/tutorials?category=JavaScript" className="text-sm font-medium text-[#E65100] hover:underline flex items-center gap-1">
+            <Link href="/tutorials?category=JavaScript" className="text-sm font-normal text-[#E65100] hover:underline flex items-center gap-1">
               View All <ArrowRight size={16} />
             </Link>
           </div>
@@ -100,14 +100,14 @@ export default function JavaScriptPage() {
                   <div className="flex items-start justify-between gap-4">
                     <div className="flex-1">
                       <div className="flex items-center gap-2 mb-2">
-                        <span className="text-xs font-semibold text-[#F7DF1E] bg-[#F7DF1E]/10 px-2 py-0.5 rounded">
+                        <span className="text-xs font-normal text-[#F7DF1E] bg-[#F7DF1E]/10 px-2 py-0.5 rounded">
                           {tutorial.category}
                         </span>
                         <span className="text-xs text-gray-500">{tutorial.difficulty}</span>
                         <span className="text-xs text-gray-400">•</span>
                         <span className="text-xs text-gray-500">{tutorial.readTime}</span>
                       </div>
-                      <h3 className="text-base font-semibold text-[#071A30] group-hover:text-[#E65100] transition-colors">
+                      <h3 className="text-base font-bold text-[#071A30] group-hover:text-[#E65100] transition-colors">
                         {tutorial.title}
                       </h3>
                       <p className="text-sm text-gray-600 mt-2 line-clamp-2">{tutorial.excerpt}</p>
@@ -134,7 +134,7 @@ export default function JavaScriptPage() {
         <div className="max-w-[1280px] mx-auto px-6">
           <div className="flex items-center justify-between mb-8">
             <h2 className="text-2xl font-bold text-[#071A30]">JavaScript Courses</h2>
-            <Link href="/courses?category=JavaScript" className="text-sm font-medium text-[#E65100] hover:underline flex items-center gap-1">
+            <Link href="/courses?category=JavaScript" className="text-sm font-normal text-[#E65100] hover:underline flex items-center gap-1">
               View All <ArrowRight size={16} />
             </Link>
           </div>
@@ -172,7 +172,7 @@ export default function JavaScriptPage() {
                   </div>
                   {/* Enroll button always at bottom */}
                   <div className="mt-auto">
-                    <span className="block w-full bg-[#E65100] text-white py-2.5 rounded-lg font-semibold group-hover:bg-[#BF360C] transition-colors text-center">
+                    <span className="block w-full bg-[#E65100] text-white py-2.5 rounded-lg font-normal group-hover:bg-[#BF360C] transition-colors text-center">
                       Enroll Free
                     </span>
                   </div>

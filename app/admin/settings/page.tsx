@@ -88,7 +88,7 @@ export default function SettingsPage() {
               A
             </div>
             <div>
-              <p className="font-semibold text-gray-900">Admin User</p>
+              <p className="font-normal text-gray-900">Admin User</p>
               <p className="text-sm text-gray-500">admin@logicemb.com</p>
             </div>
           </div>
@@ -107,7 +107,7 @@ export default function SettingsPage() {
         </button>
         <button
           type="submit"
-          className="px-6 py-2 bg-[#E65100] text-white rounded-lg hover:bg-[#BF360C] transition-colors font-medium"
+          className="px-6 py-2 bg-[#E65100] text-white rounded-lg hover:bg-[#BF360C] transition-colors font-normal"
         >
           Save Settings
         </button>

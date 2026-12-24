@@ -100,7 +100,7 @@ export default function SettingsPage() {
         {toast && (
           <div className={`flex items-center gap-3 p-4 rounded-xl border ${toast.type === 'success' ? 'bg-green-50 border-green-100 text-green-700' : 'bg-red-50 border-red-100 text-red-700'}`}>
             {toast.type === 'success' ? <CheckCircle size={18} /> : <AlertCircle size={18} />}
-            <p className="text-sm font-medium">{toast.message}</p>
+            <p className="text-sm font-normal">{toast.message}</p>
           </div>
         )}
 
@@ -110,7 +110,7 @@ export default function SettingsPage() {
             <div className="bg-white rounded-2xl border border-gray-100 shadow-sm p-2">
               {tabs.map((t) => (
                 <button key={t.id} onClick={() => setTab(t.id)}
-                  className={`w-full flex items-center gap-3 px-4 py-3 rounded-xl text-sm font-medium transition-all ${tab === t.id ? 'bg-orange-50 text-[#E65100]' : 'text-gray-600 hover:bg-gray-50'}`}>
+                  className={`w-full flex items-center gap-3 px-4 py-3 rounded-xl text-sm font-normal transition-all ${tab === t.id ? 'bg-orange-50 text-[#E65100]' : 'text-gray-600 hover:bg-gray-50'}`}>
                   {t.icon} {t.label}
                 </button>
               ))}
@@ -127,19 +127,19 @@ export default function SettingsPage() {
                 <form onSubmit={handleSaveProfile} className="p-6 space-y-5">
                   <h2 className="text-base font-bold text-[#071A30]">Profile Information</h2>
                   <div>
-                    <label className="block text-sm font-semibold text-gray-700 mb-1.5">Full Name</label>
+                    <label className="block text-sm font-normal text-gray-700 mb-1.5">Full Name</label>
                     <input type="text" value={name} onChange={(e) => setName(e.target.value)}
                       className="w-full px-4 py-3 border border-gray-200 rounded-xl text-sm focus:outline-none focus:ring-4 focus:ring-orange-50 focus:border-[#E65100] transition-all"
                       placeholder="Your full name" required />
                   </div>
                   <div>
-                    <label className="block text-sm font-semibold text-gray-700 mb-1.5">Email Address</label>
+                    <label className="block text-sm font-normal text-gray-700 mb-1.5">Email Address</label>
                     <input type="email" value={user.email} disabled
                       className="w-full px-4 py-3 border border-gray-100 rounded-xl text-sm bg-gray-50 text-gray-400 cursor-not-allowed" />
                     <p className="text-xs text-gray-400 mt-1">Email cannot be changed. Contact support if needed.</p>
                   </div>
                   <button type="submit" disabled={savingProfile}
-                    className="flex items-center gap-2 px-6 py-2.5 bg-gradient-to-r from-[#F4511E] to-[#BF360C] text-white text-sm font-semibold rounded-xl hover:brightness-105 transition-all disabled:opacity-60">
+                    className="flex items-center gap-2 px-6 py-2.5 bg-gradient-to-r from-[#F4511E] to-[#BF360C] text-white text-sm font-normal rounded-xl hover:brightness-105 transition-all disabled:opacity-60">
                     {savingProfile ? <span className="animate-spin h-4 w-4 border-2 border-white border-t-transparent rounded-full" /> : <Save size={15} />}
                     Save Changes
                   </button>
@@ -155,7 +155,7 @@ export default function SettingsPage() {
                     const placeholders = { current: 'Enter current password', newPass: 'Min. 8 characters', confirm: 'Confirm new password' }
                     return (
                       <div key={field}>
-                        <label className="block text-sm font-semibold text-gray-700 mb-1.5">{labels[field]}</label>
+                        <label className="block text-sm font-normal text-gray-700 mb-1.5">{labels[field]}</label>
                         <div className="relative">
                           <Lock className="absolute left-3.5 top-1/2 -translate-y-1/2 text-gray-400" size={15} />
                           <input
@@ -177,7 +177,7 @@ export default function SettingsPage() {
                     )
                   })}
                   <button type="submit" disabled={savingSecurity}
-                    className="flex items-center gap-2 px-6 py-2.5 bg-gradient-to-r from-[#F4511E] to-[#BF360C] text-white text-sm font-semibold rounded-xl hover:brightness-105 transition-all disabled:opacity-60">
+                    className="flex items-center gap-2 px-6 py-2.5 bg-gradient-to-r from-[#F4511E] to-[#BF360C] text-white text-sm font-normal rounded-xl hover:brightness-105 transition-all disabled:opacity-60">
                     {savingSecurity ? <span className="animate-spin h-4 w-4 border-2 border-white border-t-transparent rounded-full" /> : <Lock size={15} />}
                     Update Password
                   </button>
@@ -197,7 +197,7 @@ export default function SettingsPage() {
                     ].map((item) => (
                       <div key={item.key} className="flex items-center justify-between p-4 rounded-xl hover:bg-gray-50 transition-colors">
                         <div>
-                          <p className="text-sm font-semibold text-[#071A30]">{item.label}</p>
+                          <p className="text-sm font-normal text-[#071A30]">{item.label}</p>
                           <p className="text-xs text-gray-400 mt-0.5">{item.desc}</p>
                         </div>
                         <button
@@ -209,7 +209,7 @@ export default function SettingsPage() {
                     ))}
                   </div>
                   <button onClick={() => showToast('success', 'Notification preferences saved.')}
-                    className="flex items-center gap-2 px-6 py-2.5 bg-gradient-to-r from-[#F4511E] to-[#BF360C] text-white text-sm font-semibold rounded-xl hover:brightness-105 transition-all">
+                    className="flex items-center gap-2 px-6 py-2.5 bg-gradient-to-r from-[#F4511E] to-[#BF360C] text-white text-sm font-normal rounded-xl hover:brightness-105 transition-all">
                     <Save size={15} /> Save Preferences
                   </button>
                 </div>

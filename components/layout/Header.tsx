@@ -104,7 +104,7 @@ export default function Header() {
             <div className="relative py-2 -my-2"
               onMouseEnter={() => setTutorialsOpen(true)}
               onMouseLeave={() => setTutorialsOpen(false)}>
-              <button className="flex items-center gap-1 text-sm text-gray-700 hover:text-[#E65100] font-medium transition-colors">
+              <button className="flex items-center gap-1 text-sm text-gray-700 hover:text-[#E65100] font-normal transition-colors">
                 Tutorials <ChevronDown size={14} className={`transition-transform ${tutorialsOpen ? 'rotate-180' : ''}`} />
               </button>
               {tutorialsOpen && (
@@ -119,12 +119,12 @@ export default function Header() {
               )}
             </div>
 
-            <Link href="/courses" className="text-sm text-gray-700 hover:text-[#E65100] font-medium transition-colors">Courses</Link>
+            <Link href="/courses" className="text-sm text-gray-700 hover:text-[#E65100] font-normal transition-colors">Courses</Link>
 
             <div className="relative py-2 -my-2"
               onMouseEnter={() => setTopicsOpen(true)}
               onMouseLeave={() => setTopicsOpen(false)}>
-              <button className="flex items-center gap-1 text-sm text-gray-700 hover:text-[#E65100] font-medium transition-colors">
+              <button className="flex items-center gap-1 text-sm text-gray-700 hover:text-[#E65100] font-normal transition-colors">
                 Topics <ChevronDown size={14} className={`transition-transform ${topicsOpen ? 'rotate-180' : ''}`} />
               </button>
               {topicsOpen && (
@@ -139,12 +139,12 @@ export default function Header() {
               )}
             </div>
 
-            <Link href="/projects" className="text-sm text-gray-700 hover:text-[#E65100] font-medium transition-colors">Projects</Link>
+            <Link href="/projects" className="text-sm text-gray-700 hover:text-[#E65100] font-normal transition-colors">Projects</Link>
 
             <div className="relative py-2 -my-2"
               onMouseEnter={() => setResourcesOpen(true)}
               onMouseLeave={() => setResourcesOpen(false)}>
-              <button className="flex items-center gap-1 text-sm text-gray-700 hover:text-[#E65100] font-medium transition-colors">
+              <button className="flex items-center gap-1 text-sm text-gray-700 hover:text-[#E65100] font-normal transition-colors">
                 Resources <ChevronDown size={14} className={`transition-transform ${resourcesOpen ? 'rotate-180' : ''}`} />
               </button>
               {resourcesOpen && (
@@ -187,7 +187,7 @@ export default function Header() {
                   {profileOpen && (
                     <div className="absolute top-full right-0 mt-2 w-56 bg-white rounded-xl shadow-xl border border-gray-200 py-2 z-50">
                       <div className="px-4 py-3 border-b border-gray-100">
-                        <p className="text-sm font-semibold text-[#071A30] truncate">{user.full_name}</p>
+                        <p className="text-sm font-normal text-[#071A30] truncate">{user.full_name}</p>
                         <p className="text-xs text-gray-500 truncate">{user.email}</p>
                       </div>
                       <Link href="/profile" onClick={() => setProfileOpen(false)}
@@ -218,11 +218,11 @@ export default function Header() {
               ) : (
                 <>
                   <Link href="/login"
-                    className="hidden sm:inline-flex px-4 py-1.5 text-sm font-medium text-gray-700 border border-gray-300 rounded hover:border-gray-400 transition-colors">
+                    className="hidden sm:inline-flex px-4 py-1.5 text-sm font-normal text-gray-700 border border-gray-300 rounded hover:border-gray-400 transition-colors">
                     Login
                   </Link>
                   <Link href="/signup"
-                    className="hidden sm:inline-flex px-4 py-1.5 text-sm font-semibold text-white bg-gradient-to-r from-[#F4511E] via-[#E65100] to-[#BF360C] rounded-lg shadow-sm hover:shadow-md hover:brightness-105 transition-all">
+                    className="hidden sm:inline-flex px-4 py-1.5 text-sm font-normal text-white bg-gradient-to-r from-[#F4511E] via-[#E65100] to-[#BF360C] rounded-lg shadow-sm hover:shadow-md hover:brightness-105 transition-all">
                     Sign Up
                   </Link>
                 </>
@@ -259,7 +259,7 @@ export default function Header() {
                       {getInitials(user.full_name)}
                     </div>
                     <div>
-                      <p className="text-sm font-semibold text-[#071A30]">{user.full_name}</p>
+                      <p className="text-sm font-normal text-[#071A30]">{user.full_name}</p>
                       <p className="text-xs text-gray-500">{user.email}</p>
                     </div>
                   </div>
@@ -268,7 +268,7 @@ export default function Header() {
 
               <div className="px-2">
                 <button onClick={() => setMobileTutorialsOpen(!mobileTutorialsOpen)}
-                  className="flex items-center justify-between w-full text-xs font-semibold text-gray-500 mb-2 uppercase">
+                  className="flex items-center justify-between w-full text-xs font-normal text-gray-500 mb-2 uppercase">
                   Tutorials <ChevronDown size={16} className={`transition-transform ${mobileTutorialsOpen ? 'rotate-180' : ''}`} />
                 </button>
                 {mobileTutorialsOpen && (
@@ -282,11 +282,11 @@ export default function Header() {
               </div>
 
               <Link href="/courses" onClick={() => setMobileOpen(false)}
-                className="px-2 py-2 text-sm font-medium text-gray-700 hover:text-[#E65100]">Courses</Link>
+                className="px-2 py-2 text-sm font-normal text-gray-700 hover:text-[#E65100]">Courses</Link>
 
               <div className="px-2">
                 <button onClick={() => setMobileTopicsOpen(!mobileTopicsOpen)}
-                  className="flex items-center justify-between w-full text-xs font-semibold text-gray-500 mb-2 uppercase">
+                  className="flex items-center justify-between w-full text-xs font-normal text-gray-500 mb-2 uppercase">
                   Topics <ChevronDown size={16} className={`transition-transform ${mobileTopicsOpen ? 'rotate-180' : ''}`} />
                 </button>
                 {mobileTopicsOpen && (
@@ -300,11 +300,11 @@ export default function Header() {
               </div>
 
               <Link href="/projects" onClick={() => setMobileOpen(false)}
-                className="px-2 py-2 text-sm font-medium text-gray-700 hover:text-[#E65100]">Projects</Link>
+                className="px-2 py-2 text-sm font-normal text-gray-700 hover:text-[#E65100]">Projects</Link>
 
               <div className="px-2">
                 <button onClick={() => setMobileResourcesOpen(!mobileResourcesOpen)}
-                  className="flex items-center justify-between w-full text-xs font-semibold text-gray-500 mb-2 uppercase">
+                  className="flex items-center justify-between w-full text-xs font-normal text-gray-500 mb-2 uppercase">
                   Resources <ChevronDown size={16} className={`transition-transform ${mobileResourcesOpen ? 'rotate-180' : ''}`} />
                 </button>
                 {mobileResourcesOpen && (
@@ -321,22 +321,22 @@ export default function Header() {
                 {user && token ? (
                   <>
                     <Link href="/profile" onClick={() => setMobileOpen(false)}
-                      className="flex items-center gap-2 px-4 py-2.5 text-sm font-medium text-gray-700 border border-gray-300 rounded-lg">
+                      className="flex items-center gap-2 px-4 py-2.5 text-sm font-normal text-gray-700 border border-gray-300 rounded-lg">
                       <User size={16} /> My Profile
                     </Link>
                     <button onClick={handleSignOut}
-                      className="flex items-center justify-center gap-2 w-full px-4 py-2.5 text-sm font-medium text-red-600 border border-red-200 rounded-lg">
+                      className="flex items-center justify-center gap-2 w-full px-4 py-2.5 text-sm font-normal text-red-600 border border-red-200 rounded-lg">
                       <LogOut size={16} /> Sign Out
                     </button>
                   </>
                 ) : (
                   <>
                     <Link href="/login" onClick={() => setMobileOpen(false)}
-                      className="w-full px-4 py-2 text-sm font-medium text-center text-gray-700 border border-gray-300 rounded">
+                      className="w-full px-4 py-2 text-sm font-normal text-center text-gray-700 border border-gray-300 rounded">
                       Login
                     </Link>
                     <Link href="/signup" onClick={() => setMobileOpen(false)}
-                      className="w-full px-4 py-2 text-sm font-semibold text-center text-white bg-gradient-to-r from-[#F4511E] via-[#E65100] to-[#BF360C] rounded-lg shadow-sm">
+                      className="w-full px-4 py-2 text-sm font-normal text-center text-white bg-gradient-to-r from-[#F4511E] via-[#E65100] to-[#BF360C] rounded-lg shadow-sm">
                       Sign Up
                     </Link>
                   </>

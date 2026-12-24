@@ -66,7 +66,7 @@ function ToastItem({ toast, onClose }: { toast: Toast; onClose: () => void }) {
       className={`flex items-center gap-3 min-w-[320px] p-4 rounded-lg border shadow-lg animate-in slide-in-from-right ${bgColors[toast.type]}`}
     >
       {icons[toast.type]}
-      <p className="flex-1 text-sm font-medium text-gray-900">{toast.message}</p>
+      <p className="flex-1 text-sm font-normal text-gray-900">{toast.message}</p>
       <button
         onClick={onClose}
         className="text-gray-400 hover:text-gray-600 transition-colors"

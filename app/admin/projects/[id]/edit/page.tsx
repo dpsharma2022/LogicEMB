@@ -96,7 +96,7 @@ export default function EditProjectPage() {
         <button type="button" onClick={() => router.back()} className="px-6 py-2 text-gray-700 hover:bg-gray-100 rounded-lg">
           Cancel
         </button>
-        <button type="submit" className="px-6 py-2 bg-[#E65100] text-white rounded-lg hover:bg-[#BF360C] font-medium">
+        <button type="submit" className="px-6 py-2 bg-[#E65100] text-white rounded-lg hover:bg-[#BF360C] font-normal">
           Update Project
         </button>
       </div>

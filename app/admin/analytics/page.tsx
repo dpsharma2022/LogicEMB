@@ -45,7 +45,7 @@ export default function AnalyticsPage() {
         {loading ? <p className="text-sm text-gray-500">Loading course data…</p> : courses.length === 0 ? <p className="text-sm text-gray-500">No published courses found.</p> : (
           <div className="divide-y divide-gray-100">
             {courses.map((course) => <div key={course.id} className="flex items-center justify-between gap-4 py-3 text-sm">
-              <span className="font-medium text-gray-900">{course.title}</span>
+              <span className="font-normal text-gray-900">{course.title}</span>
               <span className="shrink-0 text-gray-600">{Number(course.price) === 0 ? 'Free' : `₹${Number(course.price).toLocaleString('en-IN')}`}</span>
             </div>)}
           </div>

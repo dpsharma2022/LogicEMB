@@ -45,7 +45,7 @@ export default function PrivacyPage() {
       <section className="bg-gradient-to-br from-[#071A30] to-[#0D2847] text-white py-16">
         <div className="max-w-[1280px] mx-auto px-6">
           <div className="max-w-3xl">
-            <div className="inline-flex items-center gap-2 bg-white/10 backdrop-blur-sm px-3 py-1 rounded-full text-sm font-semibold mb-4">
+            <div className="inline-flex items-center gap-2 bg-white/10 backdrop-blur-sm px-3 py-1 rounded-full text-sm font-normal mb-4">
               <Shield size={16} />
               <span>Your Privacy Matters</span>
             </div>
@@ -203,7 +203,7 @@ export default function PrivacyPage() {
             </p>
             <a
               href="/contact"
-              className="inline-block px-6 py-3 bg-gradient-to-r from-[#F4511E] via-[#E65100] to-[#BF360C] text-white font-semibold rounded-lg shadow-lg hover:shadow-xl hover:brightness-105 transition-all"
+              className="inline-block px-6 py-3 bg-gradient-to-r from-[#F4511E] via-[#E65100] to-[#BF360C] text-white font-normal rounded-lg shadow-lg hover:shadow-xl hover:brightness-105 transition-all"
             >
               Contact Us
             </a>

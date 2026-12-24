@@ -74,7 +74,7 @@ function ApplyForm() {
               <CheckCircle2 className="mx-auto mb-4 text-green-600" size={48} />
               <h1 className="text-2xl font-bold text-[#071A30]">Application submitted</h1>
               <p className="mt-2 text-gray-600">Thanks for applying for {job?.title}. Our team will review your application.</p>
-              <Link href="/careers" className="mt-6 inline-flex rounded-lg bg-[#E65100] px-5 py-3 font-semibold text-white hover:bg-[#BF360C]">
+              <Link href="/careers" className="mt-6 inline-flex rounded-lg bg-[#E65100] px-5 py-3 font-normal text-white hover:bg-[#BF360C]">
                 Return to careers
               </Link>
             </div>
@@ -85,7 +85,7 @@ function ApplyForm() {
             </div>
           ) : (
             <>
-              <p className="text-sm font-semibold uppercase tracking-wide text-[#E65100]">Job application</p>
+              <p className="text-sm font-normal uppercase tracking-wide text-[#E65100]">Job application</p>
               <h1 className="mt-2 text-2xl font-bold text-[#071A30]">{job.title}</h1>
               <p className="mt-1 text-sm text-gray-500">{job.department} · {job.location} · {job.type}</p>
 
@@ -93,37 +93,37 @@ function ApplyForm() {
                 {error && <p role="alert" className="rounded-lg border border-red-200 bg-red-50 p-3 text-sm text-red-700">{error}</p>}
 
                 <div className="grid gap-5 sm:grid-cols-2">
-                  <label className="text-sm font-medium text-gray-700">Full name *
+                  <label className="text-sm font-normal text-gray-700">Full name *
                     <input name="full_name" required maxLength={200} autoComplete="name" className="mt-1.5 w-full rounded-lg border border-gray-300 px-3 py-2.5" />
                   </label>
-                  <label className="text-sm font-medium text-gray-700">Email *
+                  <label className="text-sm font-normal text-gray-700">Email *
                     <input name="email" type="email" required autoComplete="email" className="mt-1.5 w-full rounded-lg border border-gray-300 px-3 py-2.5" />
                   </label>
-                  <label className="text-sm font-medium text-gray-700">Phone
+                  <label className="text-sm font-normal text-gray-700">Phone
                     <input name="phone" type="tel" maxLength={20} autoComplete="tel" className="mt-1.5 w-full rounded-lg border border-gray-300 px-3 py-2.5" />
                   </label>
-                  <label className="text-sm font-medium text-gray-700">Current location
+                  <label className="text-sm font-normal text-gray-700">Current location
                     <input name="current_location" maxLength={100} autoComplete="address-level2" className="mt-1.5 w-full rounded-lg border border-gray-300 px-3 py-2.5" />
                   </label>
-                  <label className="text-sm font-medium text-gray-700">Years of experience
+                  <label className="text-sm font-normal text-gray-700">Years of experience
                     <input name="years_of_experience" type="number" min={0} step={1} className="mt-1.5 w-full rounded-lg border border-gray-300 px-3 py-2.5" />
                   </label>
-                  <label className="text-sm font-medium text-gray-700">Resume link
+                  <label className="text-sm font-normal text-gray-700">Resume link
                     <input name="resume_url" type="url" maxLength={500} placeholder="https://..." className="mt-1.5 w-full rounded-lg border border-gray-300 px-3 py-2.5" />
                   </label>
-                  <label className="text-sm font-medium text-gray-700">LinkedIn profile
+                  <label className="text-sm font-normal text-gray-700">LinkedIn profile
                     <input name="linkedin_url" type="url" maxLength={500} placeholder="https://linkedin.com/in/..." className="mt-1.5 w-full rounded-lg border border-gray-300 px-3 py-2.5" />
                   </label>
-                  <label className="text-sm font-medium text-gray-700">Portfolio
+                  <label className="text-sm font-normal text-gray-700">Portfolio
                     <input name="portfolio_url" type="url" maxLength={500} placeholder="https://..." className="mt-1.5 w-full rounded-lg border border-gray-300 px-3 py-2.5" />
                   </label>
                 </div>
 
-                <label className="block text-sm font-medium text-gray-700">Cover letter
+                <label className="block text-sm font-normal text-gray-700">Cover letter
                   <textarea name="cover_letter" rows={5} className="mt-1.5 w-full rounded-lg border border-gray-300 px-3 py-2.5" />
                 </label>
 
-                <button type="submit" disabled={submitting} className="inline-flex w-full items-center justify-center gap-2 rounded-lg bg-[#E65100] px-5 py-3 font-semibold text-white hover:bg-[#BF360C] disabled:cursor-wait disabled:opacity-60">
+                <button type="submit" disabled={submitting} className="inline-flex w-full items-center justify-center gap-2 rounded-lg bg-[#E65100] px-5 py-3 font-normal text-white hover:bg-[#BF360C] disabled:cursor-wait disabled:opacity-60">
                   <Send size={17} /> {submitting ? 'Submitting...' : 'Submit application'}
                 </button>
               </form>

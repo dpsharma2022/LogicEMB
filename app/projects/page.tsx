@@ -149,13 +149,13 @@ export default function ProjectsPage() {
             <div className="flex flex-col sm:flex-row gap-3">
               <Link
                 href="#projects"
-                className="px-6 py-2.5 bg-[#FF9418] text-white font-medium rounded hover:bg-[#E58110] transition-colors text-center w-full sm:w-auto"
+                className="px-6 py-2.5 bg-[#FF9418] text-white font-normal rounded hover:bg-[#E58110] transition-colors text-center w-full sm:w-auto"
               >
                 Browse Projects
               </Link>
               <Link
                 href="#kits"
-                className="px-6 py-2.5 border border-gray-300 text-gray-700 font-medium rounded hover:border-[#FF9418] hover:text-[#FF9418] transition-colors text-center w-full sm:w-auto"
+                className="px-6 py-2.5 border border-gray-300 text-gray-700 font-normal rounded hover:border-[#FF9418] hover:text-[#FF9418] transition-colors text-center w-full sm:w-auto"
               >
                 View Project Kits
               </Link>
@@ -185,7 +185,7 @@ export default function ProjectsPage() {
                   <div className="absolute inset-0 bg-gradient-to-t from-black/60 to-transparent" />
                 </div>
                 <div className="p-3 sm:p-4">
-                  <h3 className="font-semibold text-[#071A30] text-sm mb-1 break-words">
+                  <h3 className="font-bold text-[#071A30] text-sm mb-1 break-words">
                     {category.title}
                   </h3>
                   <p className="text-xs text-gray-500">
@@ -205,7 +205,7 @@ export default function ProjectsPage() {
             <h2 className="text-2xl font-bold text-[#071A30]">Featured Projects</h2>
             <Link
               href="/projects/all"
-              className="text-sm font-medium text-[#E65100] hover:underline flex items-center gap-1"
+              className="text-sm font-normal text-[#E65100] hover:underline flex items-center gap-1"
             >
               View All <ArrowRight size={16} />
             </Link>
@@ -231,16 +231,16 @@ export default function ProjectsPage() {
                 <div className="p-5">
                   {/* Badges */}
                   <div className="flex items-center gap-2 mb-3">
-                    <span className={`text-xs px-2.5 py-1 rounded font-medium ${project.categoryColor}`}>
+                    <span className={`text-xs px-2.5 py-1 rounded font-normal ${project.categoryColor}`}>
                       {project.category}
                     </span>
-                    <span className={`text-xs px-2.5 py-1 rounded font-medium ${project.difficultyColor}`}>
+                    <span className={`text-xs px-2.5 py-1 rounded font-normal ${project.difficultyColor}`}>
                       {project.difficulty}
                     </span>
                   </div>
 
                   {/* Title */}
-                  <h3 className="text-base font-semibold text-[#071A30] line-clamp-2 leading-snug mb-2">
+                  <h3 className="text-base font-bold text-[#071A30] line-clamp-2 leading-snug mb-2">
                     {project.title}
                   </h3>
 
@@ -251,7 +251,7 @@ export default function ProjectsPage() {
                   
                   {/* Components */}
                   <div className="mb-4 pb-4 border-b border-gray-100">
-                    <p className="text-xs text-gray-500 font-medium mb-2">Components:</p>
+                    <p className="text-xs text-gray-500 font-normal mb-2">Components:</p>
                     <div className="flex flex-wrap gap-1.5">
                       {project.components.slice(0, 3).map((comp, idx) => (
                         <span key={idx} className="text-xs bg-gray-100 px-2 py-1 rounded text-gray-700">
@@ -303,7 +303,7 @@ export default function ProjectsPage() {
                   />
                 </div>
                 <div className="p-5">
-                  <h3 className="text-base font-semibold text-[#071A30] leading-snug mb-2">
+                  <h3 className="text-base font-bold text-[#071A30] leading-snug mb-2">
                     {kit.title}
                   </h3>
                   <p className="text-sm text-gray-600 leading-relaxed mb-4">
@@ -314,13 +314,13 @@ export default function ProjectsPage() {
                       <Wrench size={12} />
                       {kit.projects}
                     </span>
-                    <span className="bg-orange-50 px-2 py-0.5 rounded text-orange-700 font-medium">
+                    <span className="bg-orange-50 px-2 py-0.5 rounded text-orange-700 font-normal">
                       {kit.level}
                     </span>
                   </div>
                   <Link
                     href={`/kits/${kit.id}`}
-                    className="block w-full px-4 py-2.5 bg-[#E65100] text-white text-sm font-medium text-center rounded-lg hover:bg-[#BF360C] transition-colors"
+                    className="block w-full px-4 py-2.5 bg-[#E65100] text-white text-sm font-normal text-center rounded-lg hover:bg-[#BF360C] transition-colors"
                   >
                     View Kit Details
                   </Link>
@@ -338,21 +338,21 @@ export default function ProjectsPage() {
           <div className="grid grid-cols-1 md:grid-cols-2 gap-5">
             <div className="bg-white border border-gray-200 rounded-lg p-6 hover:shadow-md transition-shadow">
               <BookOpen className="text-[#FF9418] mb-3" size={32} />
-              <h3 className="text-lg font-semibold text-[#071A30] mb-2">Project Guides</h3>
+              <h3 className="text-lg font-bold text-[#071A30] mb-2">Project Guides</h3>
               <p className="text-sm text-gray-600 mb-4">
                 Detailed step-by-step guides with schematics, code, and troubleshooting tips.
               </p>
-              <Link href="/projects/guides" className="text-sm font-medium text-[#FF9418] hover:underline flex items-center gap-1">
+              <Link href="/projects/guides" className="text-sm font-normal text-[#FF9418] hover:underline flex items-center gap-1">
                 Browse Guides <ArrowRight size={14} />
               </Link>
             </div>
             <div className="bg-white border border-gray-200 rounded-lg p-6 hover:shadow-md transition-shadow">
               <Zap className="text-[#FF9418] mb-3" size={32} />
-              <h3 className="text-lg font-semibold text-[#071A30] mb-2">Quick Start Videos</h3>
+              <h3 className="text-lg font-bold text-[#071A30] mb-2">Quick Start Videos</h3>
               <p className="text-sm text-gray-600 mb-4">
                 Video tutorials showing assembly, wiring, and programming for each project.
               </p>
-              <Link href="/projects/videos" className="text-sm font-medium text-[#FF9418] hover:underline flex items-center gap-1">
+              <Link href="/projects/videos" className="text-sm font-normal text-[#FF9418] hover:underline flex items-center gap-1">
                 Watch Videos <ArrowRight size={14} />
               </Link>
             </div>

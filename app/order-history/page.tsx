@@ -51,7 +51,7 @@ export default function OrderHistoryPage() {
             <p className="text-sm text-gray-500 mt-1">{orders.length} order{orders.length !== 1 ? 's' : ''} placed</p>
           </div>
           <Link href="/courses"
-            className="inline-flex items-center gap-2 px-4 py-2.5 bg-gradient-to-r from-[#F4511E] to-[#BF360C] text-white text-sm font-semibold rounded-xl shadow-sm hover:brightness-105 transition-all shrink-0">
+            className="inline-flex items-center gap-2 px-4 py-2.5 bg-gradient-to-r from-[#F4511E] to-[#BF360C] text-white text-sm font-normal rounded-xl shadow-sm hover:brightness-105 transition-all shrink-0">
             Browse Courses <ArrowRight size={15} />
           </Link>
         </div>
@@ -67,7 +67,7 @@ export default function OrderHistoryPage() {
               You haven&apos;t purchased any courses yet. Explore our library and start your learning journey.
             </p>
             <Link href="/courses"
-              className="inline-flex items-center gap-2 px-6 py-3 bg-gradient-to-r from-[#F4511E] to-[#BF360C] text-white font-semibold rounded-xl shadow-sm hover:brightness-105 transition-all">
+              className="inline-flex items-center gap-2 px-6 py-3 bg-gradient-to-r from-[#F4511E] to-[#BF360C] text-white font-normal rounded-xl shadow-sm hover:brightness-105 transition-all">
               <BookOpen size={16} /> Explore Courses
             </Link>
           </div>
@@ -88,7 +88,7 @@ export default function OrderHistoryPage() {
                   <div className="flex-1 min-w-0">
                     <div className="flex flex-wrap items-start justify-between gap-2 mb-2">
                       <h3 className="text-sm font-bold text-[#071A30]">{order.courseTitle}</h3>
-                      <span className={`text-xs font-semibold px-2.5 py-1 rounded-full border capitalize ${STATUS_STYLES[order.status]}`}>
+                      <span className={`text-xs font-normal px-2.5 py-1 rounded-full border capitalize ${STATUS_STYLES[order.status]}`}>
                         {order.status}
                       </span>
                     </div>
@@ -110,11 +110,11 @@ export default function OrderHistoryPage() {
 
                     <div className="flex flex-wrap gap-3">
                       <Link href={`/courses/${order.courseId}`}
-                        className="inline-flex items-center gap-1.5 px-4 py-2 bg-gradient-to-r from-[#F4511E] to-[#BF360C] text-white text-xs font-semibold rounded-lg hover:brightness-105 transition-all">
+                        className="inline-flex items-center gap-1.5 px-4 py-2 bg-gradient-to-r from-[#F4511E] to-[#BF360C] text-white text-xs font-normal rounded-lg hover:brightness-105 transition-all">
                         View Course <ArrowRight size={12} />
                       </Link>
                       <Link href={`/certificate/${order.courseId}`}
-                        className="inline-flex items-center gap-1.5 px-4 py-2 border border-gray-200 text-gray-600 text-xs font-semibold rounded-lg hover:bg-gray-50 transition-all">
+                        className="inline-flex items-center gap-1.5 px-4 py-2 border border-gray-200 text-gray-600 text-xs font-normal rounded-lg hover:bg-gray-50 transition-all">
                         <Download size={12} /> Certificate
                       </Link>
                     </div>
@@ -125,7 +125,7 @@ export default function OrderHistoryPage() {
                 <div className="mt-4 pt-4 border-t border-gray-50 flex flex-wrap gap-6 text-xs text-gray-500">
                   <span>Course: ₹{order.amount.toLocaleString('en-IN')}</span>
                   <span>GST (18%): ₹{order.gst.toLocaleString('en-IN')}</span>
-                  <span className="font-semibold text-[#071A30]">Total: ₹{(order.amount + order.gst).toLocaleString('en-IN')}</span>
+                  <span className="font-normal text-[#071A30]">Total: ₹{(order.amount + order.gst).toLocaleString('en-IN')}</span>
                 </div>
               </div>
             ))}

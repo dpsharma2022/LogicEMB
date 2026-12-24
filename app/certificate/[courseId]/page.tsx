@@ -52,15 +52,15 @@ export default function CertificatePage() {
           </div>
           <div className="flex gap-3">
             <button onClick={() => window.print()}
-              className="flex items-center gap-2 px-4 py-2.5 border border-gray-200 text-gray-700 text-sm font-semibold rounded-xl hover:bg-gray-50 transition-all">
+              className="flex items-center gap-2 px-4 py-2.5 border border-gray-200 text-gray-700 text-sm font-normal rounded-xl hover:bg-gray-50 transition-all">
               <Printer size={15} /> Print
             </button>
             <button
-              className="flex items-center gap-2 px-4 py-2.5 border border-gray-200 text-gray-700 text-sm font-semibold rounded-xl hover:bg-gray-50 transition-all">
+              className="flex items-center gap-2 px-4 py-2.5 border border-gray-200 text-gray-700 text-sm font-normal rounded-xl hover:bg-gray-50 transition-all">
               <Share2 size={15} /> Share
             </button>
             <button
-              className="flex items-center gap-2 px-4 py-2.5 bg-gradient-to-r from-[#F4511E] to-[#BF360C] text-white text-sm font-semibold rounded-xl hover:brightness-105 transition-all">
+              className="flex items-center gap-2 px-4 py-2.5 bg-gradient-to-r from-[#F4511E] to-[#BF360C] text-white text-sm font-normal rounded-xl hover:brightness-105 transition-all">
               <Download size={15} /> Download PDF
             </button>
           </div>
@@ -85,7 +85,7 @@ export default function CertificatePage() {
             </div>
 
             {/* Header */}
-            <p className="text-xs font-semibold tracking-[0.3em] text-[#E65100] uppercase mb-2">LogicEMB</p>
+            <p className="text-xs font-normal tracking-[0.3em] text-[#E65100] uppercase mb-2">LogicEMB</p>
             <h2 className="text-3xl md:text-4xl font-bold text-[#071A30] mb-2" style={{ fontFamily: 'Georgia, serif' }}>
               Certificate of Completion
             </h2>
@@ -109,14 +109,14 @@ export default function CertificatePage() {
               <div className="text-center">
                 <div className="w-24 h-0.5 bg-gray-300 mb-2 mx-auto" />
                 <p className="text-xs text-gray-500">LogicEMB</p>
-                <p className="text-xs font-semibold text-[#071A30]">Director of Education</p>
+                <p className="text-xs font-normal text-[#071A30]">Director of Education</p>
               </div>
 
               <div className="flex flex-col items-center">
                 <div className="w-16 h-16 rounded-full bg-orange-50 border-2 border-orange-100 flex items-center justify-center mb-2">
                   <Award size={28} className="text-[#E65100]" />
                 </div>
-                <div className="flex items-center gap-1 text-xs text-green-600 font-semibold">
+                <div className="flex items-center gap-1 text-xs text-green-600 font-normal">
                   <CheckCircle size={12} /> Verified
                 </div>
               </div>
@@ -124,7 +124,7 @@ export default function CertificatePage() {
               <div className="text-center">
                 <div className="w-24 h-0.5 bg-gray-300 mb-2 mx-auto" />
                 <p className="text-xs text-gray-500">Date of Completion</p>
-                <p className="text-xs font-semibold text-[#071A30]">{completionDate}</p>
+                <p className="text-xs font-normal text-[#071A30]">{completionDate}</p>
               </div>
             </div>
 
@@ -139,9 +139,9 @@ export default function CertificatePage() {
         <div className="bg-white rounded-2xl border border-gray-100 shadow-sm p-5 flex items-start gap-4">
           <CheckCircle size={20} className="text-green-500 shrink-0 mt-0.5" />
           <div>
-            <p className="text-sm font-semibold text-[#071A30]">Certificate Verification</p>
+            <p className="text-sm font-normal text-[#071A30]">Certificate Verification</p>
             <p className="text-xs text-gray-500 mt-1">
-              This certificate can be verified using certificate ID <span className="font-mono font-semibold text-[#071A30]">{certId}</span> at <Link href="/verify" className="text-[#E65100] hover:underline">logicemb.com/verify</Link>
+              This certificate can be verified using certificate ID <span className="font-mono font-normal text-[#071A30]">{certId}</span> at <Link href="/verify" className="text-[#E65100] hover:underline">logicemb.com/verify</Link>
             </p>
           </div>
         </div>

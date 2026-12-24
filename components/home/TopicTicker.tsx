@@ -33,7 +33,7 @@ export default function TopicTicker() {
                     key={`${copy}-${topic.label}`}
                     href={topic.href}
                     tabIndex={copy === 1 ? -1 : undefined}
-                    className="inline-flex min-h-11 shrink-0 items-center gap-2 px-4 text-xs font-medium text-slate-200 transition-colors hover:text-white focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-[-3px] focus-visible:outline-orange-300"
+                    className="inline-flex min-h-11 shrink-0 items-center gap-2 px-4 text-xs font-normal text-slate-200 transition-colors hover:text-white focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-[-3px] focus-visible:outline-orange-300"
                   >
                     <span className="h-1.5 w-1.5 rounded-full bg-[#E65100]" aria-hidden="true" />
                     {topic.label}

@@ -275,7 +275,7 @@ export default function EditTutorialPage() {
         <button
           type="submit"
           disabled={submitting}
-          className="px-6 py-2 bg-[#E65100] text-white rounded-lg hover:bg-[#BF360C] transition-colors font-medium"
+          className="px-6 py-2 bg-[#E65100] text-white rounded-lg hover:bg-[#BF360C] transition-colors font-normal"
         >
           {submitting ? 'Saving...' : 'Save Changes'}
         </button>

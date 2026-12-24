@@ -32,7 +32,7 @@ export default function SQLPage() {
       <section className="bg-gradient-to-br from-[#00758F] to-[#00A4BD] py-16">
         <div className="max-w-[1280px] mx-auto px-6">
           <div className="max-w-3xl">
-            <div className="inline-flex items-center gap-2 bg-white/20 backdrop-blur-sm px-3 py-1 rounded-full text-sm font-semibold text-white mb-4">
+            <div className="inline-flex items-center gap-2 bg-white/20 backdrop-blur-sm px-3 py-1 rounded-full text-sm font-normal text-white mb-4">
               <Database size={16} />
               <span>SQL Programming</span>
             </div>
@@ -72,7 +72,7 @@ export default function SQLPage() {
         <div className="max-w-[1280px] mx-auto px-6">
           <div className="flex items-center justify-between mb-8">
             <h2 className="text-2xl font-bold text-[#071A30]">SQL Tutorials</h2>
-            <Link href="/tutorials" className="text-sm font-medium text-[#E65100] hover:underline flex items-center gap-1">
+            <Link href="/tutorials" className="text-sm font-normal text-[#E65100] hover:underline flex items-center gap-1">
               View All <ArrowRight size={16} />
             </Link>
           </div>
@@ -85,14 +85,14 @@ export default function SQLPage() {
                 <div className="flex items-start justify-between gap-4">
                   <div className="flex-1">
                     <div className="flex items-center gap-2 mb-2">
-                      <span className="text-xs font-semibold text-[#00A4BD] bg-[#00A4BD]/10 px-2 py-0.5 rounded">
+                      <span className="text-xs font-normal text-[#00A4BD] bg-[#00A4BD]/10 px-2 py-0.5 rounded">
                         {tutorial.category}
                       </span>
                       <span className="text-xs text-gray-500">{tutorial.level}</span>
                       <span className="text-xs text-gray-400">•</span>
                       <span className="text-xs text-gray-500">{tutorial.time} read</span>
                     </div>
-                    <h3 className="text-base font-semibold text-[#071A30] group-hover:text-[#E65100] transition-colors">
+                    <h3 className="text-base font-bold text-[#071A30] group-hover:text-[#E65100] transition-colors">
                       {tutorial.title}
                     </h3>
                   </div>
@@ -109,7 +109,7 @@ export default function SQLPage() {
         <div className="max-w-[1280px] mx-auto px-6">
           <div className="flex items-center justify-between mb-8">
             <h2 className="text-2xl font-bold text-[#071A30]">SQL Courses</h2>
-            <Link href="/courses" className="text-sm font-medium text-[#E65100] hover:underline flex items-center gap-1">
+            <Link href="/courses" className="text-sm font-normal text-[#E65100] hover:underline flex items-center gap-1">
               View All <ArrowRight size={16} />
             </Link>
           </div>
@@ -140,7 +140,7 @@ export default function SQLPage() {
                   <div className="mt-auto">
                     <Link
                       href={`/courses?category=SQL`}
-                      className="block w-full bg-[#E65100] text-white py-2.5 rounded-lg font-semibold hover:bg-[#BF360C] transition-colors text-center"
+                      className="block w-full bg-[#E65100] text-white py-2.5 rounded-lg font-normal hover:bg-[#BF360C] transition-colors text-center"
                     >
                       Enroll Free
                     </Link>

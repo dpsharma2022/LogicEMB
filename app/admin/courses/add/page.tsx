@@ -354,7 +354,7 @@ export default function AddCoursePage() {
           {formData.syllabus.map((module, index) => (
             <div key={index} className="p-4 border border-gray-300 rounded-lg space-y-3">
               <div className="flex items-center justify-between">
-                <h4 className="font-semibold text-gray-900">Module {index + 1}</h4>
+                <h4 className="font-bold text-gray-900">Module {index + 1}</h4>
                 <button
                   type="button"
                   onClick={() => removeModule(index)}
@@ -376,7 +376,7 @@ export default function AddCoursePage() {
                 placeholder="e.g., 2 hours"
               />
               <div>
-                <label className="block text-sm font-medium text-gray-700 mb-1">Lessons (one per line — prefix with YouTube URL to add video)</label>
+                <label className="block text-sm font-normal text-gray-700 mb-1">Lessons (one per line — prefix with YouTube URL to add video)</label>
                 <textarea
                   value={module.lessons.join('\n')}
                   onChange={(e) => updateModuleLessons(index, e.target.value)}
@@ -411,7 +411,7 @@ export default function AddCoursePage() {
         <button
           type="submit"
           disabled={submitting}
-          className="px-6 py-2 bg-[#E65100] text-white rounded-lg hover:bg-[#BF360C] transition-colors font-medium disabled:opacity-60"
+          className="px-6 py-2 bg-[#E65100] text-white rounded-lg hover:bg-[#BF360C] transition-colors font-normal disabled:opacity-60"
         >
           {submitting ? 'Creating...' : 'Create Course'}
         </button>

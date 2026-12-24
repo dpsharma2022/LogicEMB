@@ -25,7 +25,7 @@ export function FormInput({
 }: FormInputProps) {
   return (
     <div className="space-y-2">
-      <label className="block text-sm font-medium text-gray-700">
+      <label className="block text-sm font-normal text-gray-700">
         {label}
         {required && <span className="text-red-500 ml-1">*</span>}
       </label>
@@ -65,7 +65,7 @@ export function FormTextarea({
 }: FormTextareaProps) {
   return (
     <div className="space-y-2">
-      <label className="block text-sm font-medium text-gray-700">
+      <label className="block text-sm font-normal text-gray-700">
         {label}
         {required && <span className="text-red-500 ml-1">*</span>}
       </label>
@@ -96,7 +96,7 @@ interface FormSelectProps {
 export function FormSelect({ label, value, onChange, options, required, error }: FormSelectProps) {
   return (
     <div className="space-y-2">
-      <label className="block text-sm font-medium text-gray-700">
+      <label className="block text-sm font-normal text-gray-700">
         {label}
         {required && <span className="text-red-500 ml-1">*</span>}
       </label>
@@ -152,7 +152,7 @@ export function TagInput({ label, tags, onChange, placeholder, required }: TagIn
 
   return (
     <div className="space-y-2">
-      <label className="block text-sm font-medium text-gray-700">
+      <label className="block text-sm font-normal text-gray-700">
         {label}
         {required && <span className="text-red-500 ml-1">*</span>}
       </label>
@@ -178,7 +178,7 @@ export function TagInput({ label, tags, onChange, placeholder, required }: TagIn
           {tags.map((tag, index) => (
             <span
               key={index}
-              className="inline-flex items-center gap-1 px-3 py-1 bg-blue-100 text-blue-800 rounded-full text-sm font-medium"
+              className="inline-flex items-center gap-1 px-3 py-1 bg-blue-100 text-blue-800 rounded-full text-sm font-normal"
             >
               {tag}
               <button
@@ -236,7 +236,7 @@ export function ImagePreview({ label, imageUrl, onChange, required }: ImagePrevi
 
   return (
     <div className="space-y-2">
-      <label className="block text-sm font-medium text-gray-700">
+      <label className="block text-sm font-normal text-gray-700">
         {label}
         {required && <span className="text-red-500 ml-1">*</span>}
       </label>
@@ -249,10 +249,10 @@ export function ImagePreview({ label, imageUrl, onChange, required }: ImagePrevi
         className="w-full px-4 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-[#E65100]"
       />
       <div>
-        <label className="block text-xs font-medium text-gray-600 mb-1">Or upload from your device</label>
+        <label className="block text-xs font-normal text-gray-600 mb-1">Or upload from your device</label>
         <input type="file" accept="image/jpeg,image/png,image/webp,image/gif" disabled={uploading}
           onChange={(event) => { void handleUpload(event.target.files?.[0]); event.target.value = '' }}
-          className="block w-full text-sm text-gray-600 file:mr-3 file:rounded-lg file:border-0 file:bg-orange-50 file:px-3 file:py-2 file:font-medium file:text-[#E65100] hover:file:bg-orange-100 disabled:opacity-60" />
+          className="block w-full text-sm text-gray-600 file:mr-3 file:rounded-lg file:border-0 file:bg-orange-50 file:px-3 file:py-2 file:font-normal file:text-[#E65100] hover:file:bg-orange-100 disabled:opacity-60" />
         {uploading && <p className="text-xs text-gray-500 mt-1">Uploading thumbnail…</p>}
         {uploadError && <p className="text-xs text-red-600 mt-1">{uploadError}</p>}
         <p className="text-xs text-gray-400 mt-1">JPG, PNG, WebP or GIF · up to 5 MB</p>
@@ -284,7 +284,7 @@ interface FormSectionProps {
 export function FormSection({ title, children }: FormSectionProps) {
   return (
     <div className="space-y-4">
-      <h3 className="text-lg font-semibold text-[#071A30] border-b border-gray-200 pb-2">
+      <h3 className="text-lg font-bold text-[#071A30] border-b border-gray-200 pb-2">
         {title}
       </h3>
       {children}
