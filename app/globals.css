@@ -49,3 +49,45 @@ a {
 .animate-loading-bar {
   animation: loading-bar 0.5s ease-in-out;
 }
+
+@keyframes logicemb-topic-scroll {
+  from {
+    transform: translateX(0);
+  }
+  to {
+    transform: translateX(-50%);
+  }
+}
+
+.topic-ticker__viewport {
+  overflow: hidden;
+  mask-image: linear-gradient(to right, transparent, black 1.5%, black 98.5%, transparent);
+}
+
+.topic-ticker__track {
+  display: flex;
+  width: max-content;
+  animation: logicemb-topic-scroll 38s linear infinite;
+}
+
+.topic-ticker__group {
+  display: flex;
+  flex-shrink: 0;
+}
+
+.topic-ticker:hover .topic-ticker__track,
+.topic-ticker:focus-within .topic-ticker__track {
+  animation-play-state: paused;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .topic-ticker__viewport {
+    overflow-x: auto;
+    mask-image: none;
+    scrollbar-width: thin;
+  }
+
+  .topic-ticker__track {
+    animation: none;
+  }
+}

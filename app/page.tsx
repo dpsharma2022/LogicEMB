@@ -7,6 +7,7 @@ import Link from 'next/link'
 import { TrendingUp, Users, BookOpen, Zap, Search, ArrowRight, BarChart2 } from 'lucide-react'
 import { TOPICS, ARTICLE_CARDS, POPULAR_TAGS, COURSE_CARDS } from '@/lib/constants'
 import NewsletterForm from '@/components/home/NewsletterForm'
+import TopicTicker from '@/components/home/TopicTicker'
 
 export default function HomePage() {
   const router = useRouter()
@@ -21,6 +22,7 @@ export default function HomePage() {
 
   return (
     <div className="w-full bg-white">
+      <TopicTicker />
       
       {/* ========================================================================= */}
       {/* HERO SECTION                                                              */}
