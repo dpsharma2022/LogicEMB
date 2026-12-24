@@ -11,3 +11,4 @@ from app.models.course_review import CourseReview
 from app.models.career import JobPosting, JobApplication
 from app.models.otp import OTPVerification
 from app.models.site_visitor import SiteVisitor
+from app.models.tutorial import Tutorial

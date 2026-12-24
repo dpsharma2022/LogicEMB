@@ -1,7 +1,7 @@
 'use client'
 
 import { notFound } from 'next/navigation'
-import { useState } from 'react'
+import { useEffect, useState } from 'react'
 import Image from 'next/image'
 import Link from 'next/link'
 import {
@@ -14,25 +14,67 @@ import {
   ArrowRight,
   MessageCircle,
   Code,
-  Lightbulb,
   AlertCircle,
-  List,
   FileText
 } from 'lucide-react'
-import { ALL_TUTORIALS } from '@/lib/tutorials-data'
+import { getPublishedTutorialBySlug, getPublishedTutorials } from '@/lib/api/tutorials'
+import { ApiError } from '@/lib/api-client'
+import type { TutorialItem } from '@/lib/tutorials-data'
 
 export default function TutorialDetailPage({ params }: { params: { slug: string } }) {
-  const tutorial = ALL_TUTORIALS.find((t) => t.slug === params.slug)
+  const [tutorials, setTutorials] = useState<TutorialItem[]>([])
+  const [tutorial, setTutorial] = useState<TutorialItem | null>(null)
+  const [tutorialsLoaded, setTutorialsLoaded] = useState(false)
+  const [loadFailed, setLoadFailed] = useState(false)
+  const [notFoundOnServer, setNotFoundOnServer] = useState(false)
   const [activeSection, setActiveSection] = useState('introduction')
 
+  useEffect(() => {
+    let active = true
+    setTutorialsLoaded(false)
+    setLoadFailed(false)
+    setNotFoundOnServer(false)
+    setTutorial(null)
+    Promise.allSettled([getPublishedTutorialBySlug(params.slug), getPublishedTutorials()])
+      .then(([tutorialResult, listResult]) => {
+        if (!active) return
+        if (tutorialResult.status === 'fulfilled') {
+          setTutorial(tutorialResult.value)
+          setTutorials(listResult.status === 'fulfilled' ? listResult.value : [tutorialResult.value])
+        } else {
+          console.error('Failed to load tutorial', tutorialResult.reason)
+          if (tutorialResult.reason instanceof ApiError && tutorialResult.reason.status === 404) {
+            setNotFoundOnServer(true)
+          } else {
+            setLoadFailed(true)
+          }
+        }
+      })
+      .finally(() => { if (active) setTutorialsLoaded(true) })
+    return () => { active = false }
+  }, [params.slug])
+
+  if (!tutorialsLoaded) {
+    return <div className="min-h-screen flex items-center justify-center text-gray-500">Loading tutorial...</div>
+  }
+  if (loadFailed) {
+    return (
+      <div className="min-h-screen flex flex-col items-center justify-center gap-3 px-6 text-center">
+        <h1 className="text-xl font-bold text-[#071A30]">Tutorial unavailable</h1>
+        <p className="text-sm text-gray-600">We couldn’t load this tutorial right now. Please try again shortly.</p>
+        <Link href="/tutorials" className="text-sm font-semibold text-[#E65100] hover:underline">Browse tutorials</Link>
+      </div>
+    )
+  }
+  if (notFoundOnServer) notFound()
   if (!tutorial) {
     notFound()
   }
 
-  const currentIndex = ALL_TUTORIALS.findIndex((t) => t.slug === params.slug)
-  const prevTutorial = currentIndex > 0 ? ALL_TUTORIALS[currentIndex - 1] : null
-  const nextTutorial = currentIndex < ALL_TUTORIALS.length - 1 ? ALL_TUTORIALS[currentIndex + 1] : null
-  const relatedTutorials = ALL_TUTORIALS.filter(
+  const currentIndex = tutorials.findIndex((t) => t.slug === params.slug)
+  const prevTutorial = currentIndex > 0 ? tutorials[currentIndex - 1] : null
+  const nextTutorial = currentIndex < tutorials.length - 1 ? tutorials[currentIndex + 1] : null
+  const relatedTutorials = tutorials.filter(
     (t) => t.category === tutorial.category && t.id !== tutorial.id
   ).slice(0, 3)
 
@@ -46,10 +88,8 @@ export default function TutorialDetailPage({ params }: { params: { slug: string 
 
   const tableOfContents = [
     { id: 'introduction', label: 'Introduction', icon: BookOpen },
-    { id: 'key-concepts', label: 'Key Concepts & Theory', icon: Lightbulb },
-    { id: 'implementation', label: 'Step-by-Step Implementation', icon: List },
-    { id: 'code-example', label: 'Complete Code Example', icon: Code },
-    { id: 'best-practices', label: 'Best Practices & Key Takeaways', icon: CheckCircle2 },
+    { id: 'best-practices', label: 'Key Takeaways', icon: CheckCircle2 },
+    ...(tutorial.codeSnippet ? [{ id: 'code-example', label: 'Code Example', icon: Code }] : []),
     { id: 'conclusion', label: 'Conclusion', icon: FileText },
   ]
 
@@ -199,118 +239,11 @@ export default function TutorialDetailPage({ params }: { params: { slug: string 
                 Introduction
               </h2>
               <div className="prose prose-lg max-w-none text-gray-700 leading-relaxed space-y-4">
-                <p>
-                  {tutorial.excerpt} This comprehensive tutorial will walk you through the complete process
-                  with real-world examples, code snippets, and industry best practices.
-                </p>
-                <p>
-                  Whether you're a beginner or an experienced engineer, this guide provides practical insights
-                  that you can immediately apply to your projects. We'll cover everything from fundamental
-                  concepts to advanced optimization techniques.
-                </p>
+                <p className="whitespace-pre-wrap">{tutorial.content}</p>
               </div>
             </section>
 
-            {/* Key Concepts Section */}
-            <section id="key-concepts" className="mb-8 scroll-mt-20">
-              <h2 className="text-2xl font-bold text-[#071A30] mb-4 pb-2 border-b-2 border-[#E65100]">
-                Key Concepts & Theory
-              </h2>
-              <div className="space-y-4 text-gray-700">
-                <p>
-                  Before diving into implementation, let's understand the fundamental principles that make
-                  this approach effective. These concepts form the foundation of professional-grade solutions.
-                </p>
-
-                <div className="bg-blue-50 border-l-4 border-blue-500 p-5 rounded-r-lg">
-                  <div className="flex items-start gap-3">
-                    <Lightbulb size={22} className="text-blue-600 shrink-0 mt-0.5" />
-                    <div>
-                      <h3 className="font-bold text-blue-900 mb-2">Why This Matters</h3>
-                      <p className="text-sm text-blue-800 leading-relaxed">
-                        Understanding these core principles will help you make informed design decisions and
-                        avoid common pitfalls that can lead to unreliable systems or poor performance.
-                      </p>
-                    </div>
-                  </div>
-                </div>
-
-                <h3 className="text-xl font-bold text-[#071A30] mt-6 mb-3">
-                  Fundamental Principles
-                </h3>
-                <ul className="space-y-3 ml-5">
-                  {tutorial.tags.map((tag, idx) => (
-                    <li key={idx} className="flex items-start gap-2">
-                      <CheckCircle2 size={18} className="text-[#E65100] shrink-0 mt-0.5" />
-                      <span>
-                        <strong>{tag}:</strong> Critical component for ensuring robust and efficient implementation
-                        in production environments.
-                      </span>
-                    </li>
-                  ))}
-                </ul>
-              </div>
-            </section>
-
-            {/* Implementation Section */}
-            <section id="implementation" className="mb-8 scroll-mt-20">
-              <h2 className="text-2xl font-bold text-[#071A30] mb-4 pb-2 border-b-2 border-[#E65100]">
-                Step-by-Step Implementation
-              </h2>
-              <div className="space-y-6 text-gray-700">
-                <p>
-                  Now let's implement this solution step by step. Follow these instructions carefully to ensure
-                  proper configuration and optimal performance.
-                </p>
-
-                {/* Step 1 */}
-                <div className="border border-gray-200 rounded-lg p-5 bg-gray-50">
-                  <h3 className="text-lg font-bold text-[#071A30] mb-3 flex items-center gap-2">
-                    <span className="bg-[#E65100] text-white w-7 h-7 rounded-full flex items-center justify-center text-sm font-bold">
-                      1
-                    </span>
-                    Initial Setup & Configuration
-                  </h3>
-                  <p className="text-sm mb-3">
-                    Begin by configuring the necessary peripherals and enabling required clock sources.
-                    Proper initialization is critical for stable operation.
-                  </p>
-                  <ul className="text-sm space-y-1.5 ml-5 list-disc text-gray-600">
-                    <li>Enable peripheral clock domains</li>
-                    <li>Configure GPIO pins and alternate functions</li>
-                    <li>Set up interrupt priorities and NVIC settings</li>
-                  </ul>
-                </div>
-
-                {/* Step 2 */}
-                <div className="border border-gray-200 rounded-lg p-5 bg-gray-50">
-                  <h3 className="text-lg font-bold text-[#071A30] mb-3 flex items-center gap-2">
-                    <span className="bg-[#E65100] text-white w-7 h-7 rounded-full flex items-center justify-center text-sm font-bold">
-                      2
-                    </span>
-                    Core Implementation
-                  </h3>
-                  <p className="text-sm mb-3">
-                    Implement the main functionality with attention to timing constraints, memory alignment,
-                    and hardware-specific requirements.
-                  </p>
-                </div>
-
-                {/* Step 3 */}
-                <div className="border border-gray-200 rounded-lg p-5 bg-gray-50">
-                  <h3 className="text-lg font-bold text-[#071A30] mb-3 flex items-center gap-2">
-                    <span className="bg-[#E65100] text-white w-7 h-7 rounded-full flex items-center justify-center text-sm font-bold">
-                      3
-                    </span>
-                    Testing & Verification
-                  </h3>
-                  <p className="text-sm">
-                    Validate the implementation using oscilloscope measurements, logic analyzer traces,
-                    and boundary condition testing to ensure reliability.
-                  </p>
-                </div>
-              </div>
-            </section>
+            
 
             {/* Code Example Section */}
             {tutorial.codeSnippet && (
@@ -319,7 +252,7 @@ export default function TutorialDetailPage({ params }: { params: { slug: string 
                   Complete Code Example
                 </h2>
                 <p className="text-gray-700 mb-4">
-                  Here's a production-ready implementation that you can use as a starting point for your projects:
+                  Code example for this tutorial:
                 </p>
 
                 <div className="bg-[#1E1E1E] rounded-lg overflow-hidden border border-gray-700">
@@ -380,12 +313,7 @@ export default function TutorialDetailPage({ params }: { params: { slug: string 
               </h2>
               <div className="prose prose-lg max-w-none text-gray-700 leading-relaxed space-y-4">
                 <p>
-                  In this tutorial, we've covered the essential concepts and implementation details for {tutorial.title.toLowerCase()}.
-                  By following these guidelines and best practices, you'll be able to build robust and efficient solutions.
-                </p>
-                <p>
-                  Remember that understanding the underlying principles is just as important as the implementation itself.
-                  Continue experimenting, testing edge cases, and refining your approach based on real-world requirements.
+                  Validate the steps and code against the reference manual and electrical limits for your specific board before using them in a project.
                 </p>
               </div>
             </section>

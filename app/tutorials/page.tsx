@@ -18,7 +18,9 @@ import {
   Calendar,
   User
 } from 'lucide-react'
-import { ALL_TUTORIALS, CHEAT_SHEETS, TutorialItem } from '@/lib/tutorials-data'
+import { CHEAT_SHEETS } from '@/lib/tutorials-data'
+import type { TutorialItem } from '@/lib/tutorials-data'
+import { getPublishedTutorials } from '@/lib/api/tutorials'
 
 const TUTORIAL_CATEGORIES = [
   'All',
@@ -37,6 +39,19 @@ export default function TutorialsPage() {
   const [selectedCategory, setSelectedCategory] = useState('All')
   const [selectedDifficulty, setSelectedDifficulty] = useState('All Levels')
   const [searchQuery, setSearchQuery] = useState('')
+  const [tutorials, setTutorials] = useState<TutorialItem[]>([])
+  const [loadingTutorials, setLoadingTutorials] = useState(true)
+
+  useEffect(() => {
+    let active = true
+    getPublishedTutorials()
+      .then((items) => { if (active) setTutorials(items) })
+      .catch((error) => {
+        console.error('Failed to load tutorials', error)
+      })
+      .finally(() => { if (active) setLoadingTutorials(false) })
+    return () => { active = false }
+  }, [])
 
   // Initialize filters from URL params
   useEffect(() => {
@@ -56,7 +71,7 @@ export default function TutorialsPage() {
   }, [searchParams])
 
   const filteredTutorials = useMemo(() => {
-    return ALL_TUTORIALS.filter((tut) => {
+    return tutorials.filter((tut) => {
       const matchesCategory =
         selectedCategory === 'All' || tut.category === selectedCategory
 
@@ -73,7 +88,7 @@ export default function TutorialsPage() {
 
       return matchesCategory && matchesDifficulty && matchesSearch
     })
-  }, [selectedCategory, selectedDifficulty, searchQuery])
+  }, [tutorials, selectedCategory, selectedDifficulty, searchQuery])
 
   return (
     <div className="w-full bg-[#FAFAFA] min-h-screen">
@@ -151,7 +166,7 @@ export default function TutorialsPage() {
         <div className="max-w-[1280px] mx-auto px-6">
           <div className="flex items-center justify-between mb-8">
             <h2 className="text-xl font-bold text-[#071A30]">
-              Showing {filteredTutorials.length} {filteredTutorials.length === 1 ? 'Tutorial' : 'Tutorials'}
+              {loadingTutorials ? 'Loading tutorials...' : `Showing ${filteredTutorials.length} ${filteredTutorials.length === 1 ? 'Tutorial' : 'Tutorials'}`}
             </h2>
             {(selectedCategory !== 'All' || selectedDifficulty !== 'All Levels' || searchQuery) && (
               <button
@@ -167,7 +182,9 @@ export default function TutorialsPage() {
             )}
           </div>
 
-          {filteredTutorials.length === 0 ? (
+          {loadingTutorials ? (
+            <div className="py-12 text-center text-sm text-gray-500">Loading published tutorials...</div>
+          ) : filteredTutorials.length === 0 ? (
             <div className="bg-white rounded-xl border border-gray-200 p-12 text-center max-w-md mx-auto my-8">
               <BookOpen size={48} className="mx-auto text-gray-300 mb-3" />
               <h3 className="text-lg font-semibold text-[#071A30]">No tutorials found</h3>

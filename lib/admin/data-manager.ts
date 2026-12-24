@@ -1,7 +1,7 @@
 'use client'
 
 import { ALL_COURSES, DetailedCourse, CourseModule } from '@/lib/courses-data'
-import { ALL_TUTORIALS, TutorialItem } from '@/lib/tutorials-data'
+import type { TutorialItem } from '@/lib/tutorials-data'
 
 // Re-export types
 export type { DetailedCourse, CourseModule, TutorialItem }
@@ -47,7 +47,6 @@ export interface SiteSettings {
 // Storage keys
 const STORAGE_KEYS = {
   courses: 'logicemb_courses',
-  tutorials: 'logicemb_tutorials',
   projects: 'logicemb_projects',
   users: 'logicemb_users',
   settings: 'logicemb_site_settings',
@@ -66,9 +65,6 @@ export function initializeStorage() {
 
   // Seed courses
   localStorage.setItem(STORAGE_KEYS.courses, JSON.stringify(ALL_COURSES))
-
-  // Seed tutorials
-  localStorage.setItem(STORAGE_KEYS.tutorials, JSON.stringify(ALL_TUTORIALS))
 
   // Seed sample projects
   const sampleProjects: ProjectItem[] = [
@@ -298,28 +294,6 @@ export function deleteCourse(id: string): void {
   deleteById<DetailedCourse>(STORAGE_KEYS.courses, id)
 }
 
-// Tutorial functions
-export function getTutorials(): TutorialItem[] {
-  return getAll<TutorialItem>(STORAGE_KEYS.tutorials)
-}
-
-export function getTutorial(id: string): TutorialItem | null {
-  return getById<TutorialItem>(STORAGE_KEYS.tutorials, id)
-}
-
-export function saveTutorial(tutorial: TutorialItem): void {
-  const existing = getTutorial(tutorial.id)
-  if (existing) {
-    update<TutorialItem>(STORAGE_KEYS.tutorials, tutorial.id, tutorial)
-  } else {
-    create<TutorialItem>(STORAGE_KEYS.tutorials, tutorial)
-  }
-}
-
-export function deleteTutorial(id: string): void {
-  deleteById<TutorialItem>(STORAGE_KEYS.tutorials, id)
-}
-
 // Project functions
 export function getProjects(): ProjectItem[] {
   return getAll<ProjectItem>(STORAGE_KEYS.projects)
@@ -397,7 +371,6 @@ export function exportAllData(): string {
   if (!isBrowser()) return '{}'
   return JSON.stringify({
     courses: getCourses(),
-    tutorials: getTutorials(),
     projects: getProjects(),
     users: getUsers(),
     settings: getSiteSettings(),
@@ -409,7 +382,6 @@ export function importAllData(jsonString: string): void {
   try {
     const data = JSON.parse(jsonString)
     if (data.courses) localStorage.setItem(STORAGE_KEYS.courses, JSON.stringify(data.courses))
-    if (data.tutorials) localStorage.setItem(STORAGE_KEYS.tutorials, JSON.stringify(data.tutorials))
     if (data.projects) localStorage.setItem(STORAGE_KEYS.projects, JSON.stringify(data.projects))
     if (data.users) localStorage.setItem(STORAGE_KEYS.users, JSON.stringify(data.users))
     if (data.settings) localStorage.setItem(STORAGE_KEYS.settings, JSON.stringify(data.settings))

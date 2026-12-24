@@ -4,7 +4,7 @@ import { useSearchParams } from 'next/navigation'
 import { useState, useEffect } from 'react'
 import Link from 'next/link'
 import { Search, Clock, BookOpen, FileText, ArrowRight } from 'lucide-react'
-import { ALL_TUTORIALS } from '@/lib/tutorials-data'
+import { getPublishedTutorials } from '@/lib/api/tutorials'
 
 type SearchResult = {
   id: string
@@ -38,25 +38,30 @@ export default function SearchPage() {
       const foundResults: SearchResult[] = []
 
       // Search tutorials
-      ALL_TUTORIALS.forEach((tutorial) => {
-        if (
-          tutorial.title.toLowerCase().includes(searchLower) ||
-          tutorial.excerpt.toLowerCase().includes(searchLower) ||
-          tutorial.category.toLowerCase().includes(searchLower) ||
-          tutorial.tags?.some(tag => tag.toLowerCase().includes(searchLower))
-        ) {
-          foundResults.push({
-            id: tutorial.id,
-            type: 'tutorial',
-            title: tutorial.title,
-            description: tutorial.excerpt,
-            url: `/tutorials/${tutorial.slug}`,
-            category: tutorial.category,
-            readTime: tutorial.readTime,
-            level: tutorial.difficulty,
-          })
-        }
-      })
+      try {
+        const tutorials = await getPublishedTutorials()
+        tutorials.forEach((tutorial) => {
+          if (
+            tutorial.title.toLowerCase().includes(searchLower) ||
+            tutorial.excerpt.toLowerCase().includes(searchLower) ||
+            tutorial.category.toLowerCase().includes(searchLower) ||
+            tutorial.tags?.some(tag => tag.toLowerCase().includes(searchLower))
+          ) {
+            foundResults.push({
+              id: tutorial.id,
+              type: 'tutorial',
+              title: tutorial.title,
+              description: tutorial.excerpt,
+              url: `/tutorials/${tutorial.slug}`,
+              category: tutorial.category,
+              readTime: tutorial.readTime,
+              level: tutorial.difficulty,
+            })
+          }
+        })
+      } catch (error) {
+        console.error('Error fetching tutorials:', error)
+      }
 
       // Search courses (fetch from API)
       try {

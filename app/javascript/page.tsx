@@ -1,10 +1,23 @@
+'use client'
+
+import { useEffect, useState } from 'react'
 import Link from 'next/link'
 import { BookOpen, Code, Zap, ArrowRight, Terminal, Layers, Globe, Clock, BarChart3, MousePointer, Users } from 'lucide-react'
-import { ALL_TUTORIALS } from '@/lib/tutorials-data'
+import { getPublishedTutorials } from '@/lib/api/tutorials'
+import type { TutorialItem } from '@/lib/tutorials-data'
 
 export default function JavaScriptPage() {
-  // Filter JavaScript tutorials from actual data
-  const jsTutorials = ALL_TUTORIALS.filter(t => t.category === 'JavaScript').slice(0, 6)
+  const [jsTutorials, setJsTutorials] = useState<TutorialItem[]>([])
+
+  useEffect(() => {
+    let active = true
+    getPublishedTutorials()
+      .then((items) => {
+        if (active) setJsTutorials(items.filter(t => t.category === 'JavaScript').slice(0, 6))
+      })
+      .catch((error) => console.error('Failed to load JavaScript tutorials', error))
+    return () => { active = false }
+  }, [])
 
   const topics = [
     { id: 1, title: 'JavaScript Basics', icon: BookOpen, lessons: 15, slug: 'basics' },

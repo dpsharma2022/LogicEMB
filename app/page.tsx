@@ -208,6 +208,63 @@ export default function HomePage() {
         </div>
       </section>
 
+      {/* Practical embedded systems learning paths */}
+      <section className="py-10 md:py-16 bg-[#F9F9F9] border-y border-gray-100">
+        <div className="max-w-[1280px] mx-auto px-4 md:px-6">
+          <div className="max-w-2xl mb-8">
+            <p className="text-xs font-bold uppercase tracking-[0.16em] text-[#E65100] mb-2">Learn by building</p>
+            <h2 className="text-xl sm:text-2xl font-bold text-[#071A30]">Embedded systems, from first pin to connected project</h2>
+            <p className="text-sm sm:text-base text-gray-600 mt-3 leading-relaxed">
+              Start with the board and tools you have. Work through the fundamentals, then connect peripherals and put the pieces together in a real application.
+            </p>
+          </div>
+
+          <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
+            {[
+              {
+                number: '01',
+                title: 'STM32 foundations',
+                description: 'Get comfortable with GPIO, timers, interrupts, and the firmware workflow before moving on to communication and DMA.',
+                tags: 'GPIO · Timers · UART',
+                query: 'STM32',
+                tone: 'border-blue-200 bg-blue-50/60',
+              },
+              {
+                number: '02',
+                title: 'ESP32 and connected devices',
+                description: 'Bring sensors and interfaces together, then build toward Wi-Fi, Bluetooth, and useful device telemetry.',
+                tags: 'Sensors · Wi-Fi · IoT',
+                query: 'ESP32',
+                tone: 'border-emerald-200 bg-emerald-50/60',
+              },
+              {
+                number: '03',
+                title: 'Electronics into firmware',
+                description: 'Understand the circuit around your code: component behavior, signal paths, power, and how to validate a design.',
+                tags: 'Circuits · PCB · Testing',
+                query: 'MOSFET',
+                tone: 'border-orange-200 bg-orange-50/60',
+              },
+            ].map((path) => (
+              <Link
+                key={path.number}
+                href={`/tutorials?q=${encodeURIComponent(path.query)}`}
+                className={`group rounded-xl border p-5 sm:p-6 ${path.tone} hover:shadow-md transition-shadow`}
+              >
+                <div className="flex items-center justify-between mb-5">
+                  <span className="text-xs font-bold tracking-widest text-gray-500">PATH {path.number}</span>
+                  <ArrowRight size={18} className="text-[#E65100] group-hover:translate-x-1 transition-transform" />
+                </div>
+                <h3 className="text-lg font-bold text-[#071A30]">{path.title}</h3>
+                <p className="text-sm text-gray-600 leading-relaxed mt-2 min-h-[4.5rem]">{path.description}</p>
+                <p className="text-xs font-semibold text-gray-700 mt-4">{path.tags}</p>
+                <span className="inline-block text-sm font-semibold text-[#E65100] mt-5">Explore tutorials <ArrowRight size={14} className="inline ml-1" /></span>
+              </Link>
+            ))}
+          </div>
+        </div>
+      </section>
+
       {/* ========================================================================= */}
       {/* ARTICLES SECTION                                                          */}
       {/* ========================================================================= */}

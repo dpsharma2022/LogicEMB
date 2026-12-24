@@ -11,7 +11,8 @@ import {
   FormSection,
 } from '@/components/admin/FormComponents'
 import { useToast } from '@/components/admin/Toast'
-import { saveTutorial, getTutorials, type TutorialItem } from '@/lib/admin/data-manager'
+import { createTutorial, type TutorialInput } from '@/lib/api/tutorials'
+import type { TutorialItem } from '@/lib/tutorials-data'
 
 export default function AddTutorialPage() {
   const router = useRouter()
@@ -23,19 +24,21 @@ export default function AddTutorialPage() {
     category: '' as TutorialItem['category'] | '',
     categoryColor: 'bg-blue-100 text-blue-800 border-blue-200',
     readTime: '',
-    date: new Date().toISOString().split('T')[0],
     author: 'LogicEMB Hardware Lab',
     difficulty: '' as 'Beginner' | 'Intermediate' | 'Advanced' | '',
     image: '',
     excerpt: '',
+    content: '',
     tags: [] as string[],
     keyTakeaways: [] as string[],
     codeFilename: '',
     codeLanguage: '',
     codeSnippet: '',
+    isPublished: false,
   })
 
   const [errors, setErrors] = useState<Record<string, string>>({})
+  const [submitting, setSubmitting] = useState(false)
 
   const generateSlug = (title: string) => {
     return title.toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '')
@@ -58,19 +61,14 @@ export default function AddTutorialPage() {
     if (!formData.difficulty) newErrors.difficulty = 'Difficulty is required'
     if (!formData.readTime) newErrors.readTime = 'Read time is required'
     if (!formData.excerpt) newErrors.excerpt = 'Excerpt is required'
+    if (formData.content.trim().length < 20) newErrors.content = 'Add at least 20 characters of tutorial content'
     if (!formData.image) newErrors.image = 'Image URL is required'
-
-    // Check slug uniqueness
-    const existingTutorials = getTutorials()
-    if (existingTutorials.some((t) => t.slug === formData.slug)) {
-      newErrors.slug = 'Slug already exists'
-    }
 
     setErrors(newErrors)
     return Object.keys(newErrors).length === 0
   }
 
-  const handleSubmit = (e: React.FormEvent) => {
+  const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault()
 
     if (!validate()) {
@@ -78,18 +76,17 @@ export default function AddTutorialPage() {
       return
     }
 
-    const newTutorial: TutorialItem = {
-      id: `tut-${Date.now()}`,
+    const newTutorial: TutorialInput = {
       slug: formData.slug,
       title: formData.title,
       category: formData.category as TutorialItem['category'],
       categoryColor: formData.categoryColor,
       readTime: formData.readTime,
-      date: formData.date,
       author: formData.author,
       difficulty: formData.difficulty as 'Beginner' | 'Intermediate' | 'Advanced',
       image: formData.image,
       excerpt: formData.excerpt,
+      content: formData.content,
       tags: formData.tags,
       keyTakeaways: formData.keyTakeaways,
       codeSnippet:
@@ -100,11 +97,21 @@ export default function AddTutorialPage() {
               code: formData.codeSnippet,
             }
           : undefined,
+      is_published: formData.isPublished,
     }
 
-    saveTutorial(newTutorial)
-    showToast('Tutorial created successfully', 'success')
-    router.push('/admin/tutorials')
+    try {
+      setSubmitting(true)
+      const token = localStorage.getItem('logicemb_token')
+      if (!token) throw new Error('Admin session expired. Please sign in again.')
+      await createTutorial(newTutorial, token)
+      showToast(formData.isPublished ? 'Tutorial published successfully' : 'Tutorial saved as draft', 'success')
+      router.push('/admin/tutorials')
+    } catch (error) {
+      showToast(error instanceof Error ? error.message : 'Could not save tutorial', 'error')
+    } finally {
+      setSubmitting(false)
+    }
   }
 
   return (
@@ -189,6 +196,15 @@ export default function AddTutorialPage() {
       </FormSection>
 
       <FormSection title="Content">
+        <FormTextarea
+          label="Tutorial Content"
+          value={formData.content}
+          onChange={(content) => setFormData((prev) => ({ ...prev, content }))}
+          placeholder="Write the full tutorial content. Use plain text and line breaks for sections."
+          required
+          rows={14}
+          error={errors.content}
+        />
         <TagInput
           label="Tags"
           tags={formData.tags}
@@ -201,6 +217,18 @@ export default function AddTutorialPage() {
           onChange={(keyTakeaways) => setFormData((prev) => ({ ...prev, keyTakeaways }))}
           placeholder="Add takeaway and press Enter"
         />
+      </FormSection>
+
+      <FormSection title="Publishing">
+        <label className="flex items-start gap-3 text-sm text-gray-700">
+          <input
+            type="checkbox"
+            checked={formData.isPublished}
+            onChange={(event) => setFormData((prev) => ({ ...prev, isPublished: event.target.checked }))}
+            className="mt-0.5 h-4 w-4 accent-[#E65100]"
+          />
+          <span><strong className="block text-gray-900">Publish tutorial</strong>Published tutorials are visible to visitors. Leave unchecked to save as a draft.</span>
+        </label>
       </FormSection>
 
       <FormSection title="Code Snippet (Optional)">
@@ -238,9 +266,10 @@ export default function AddTutorialPage() {
         </button>
         <button
           type="submit"
+          disabled={submitting}
           className="px-6 py-2 bg-[#E65100] text-white rounded-lg hover:bg-[#BF360C] transition-colors font-medium"
         >
-          Create Tutorial
+          {submitting ? 'Saving...' : formData.isPublished ? 'Publish Tutorial' : 'Save Draft'}
         </button>
       </div>
     </form>
