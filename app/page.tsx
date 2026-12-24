@@ -1,25 +1,12 @@
-'use client'
-
-import { useState } from 'react'
-import { useRouter } from 'next/navigation'
 import Image from 'next/image'
 import Link from 'next/link'
-import { TrendingUp, Users, BookOpen, Zap, Search, ArrowRight, BarChart2 } from 'lucide-react'
+import { TrendingUp, Users, BookOpen, Zap, ArrowRight, BarChart2 } from 'lucide-react'
 import { TOPICS, ARTICLE_CARDS, POPULAR_TAGS, COURSE_CARDS } from '@/lib/constants'
 import NewsletterForm from '@/components/home/NewsletterForm'
 import TopicTicker from '@/components/home/TopicTicker'
+import HomeSearchForm from '@/components/home/HomeSearchForm'
 
 export default function HomePage() {
-  const router = useRouter()
-  const [searchQuery, setSearchQuery] = useState('')
-
-  const handleSearch = (e: React.FormEvent) => {
-    e.preventDefault()
-    if (searchQuery.trim()) {
-      router.push(`/search?q=${encodeURIComponent(searchQuery.trim())}`)
-    }
-  }
-
   return (
     <div className="w-full bg-white">
       <TopicTicker />
@@ -39,19 +26,7 @@ export default function HomePage() {
             </p>
 
             {/* Search Bar */}
-            <form onSubmit={handleSearch} className="flex flex-col sm:flex-row gap-2 sm:gap-0 mt-6 max-w-xl">
-              <input
-                type="text"
-                placeholder="Search for tutorials, courses, or topics..."
-                value={searchQuery}
-                onChange={(e) => setSearchQuery(e.target.value)}
-                className="flex-1 px-3 py-2.5 text-sm border border-gray-300 sm:rounded-l rounded focus:outline-none focus:border-[#E65100] w-full"
-              />
-              <button type="submit" className="px-4 py-2.5 bg-[#E65100] text-white font-normal sm:rounded-r rounded hover:bg-[#BF360C] transition-colors flex items-center justify-center gap-2 w-full sm:w-auto">
-                <Search size={18} />
-                <span>Search</span>
-              </button>
-            </form>
+            <HomeSearchForm />
 
             {/* Stats Row */}
             <div className="grid grid-cols-2 sm:flex sm:flex-wrap gap-4 sm:gap-6 mt-6 md:mt-8">
@@ -101,6 +76,7 @@ export default function HomePage() {
               alt="LogicEMB Learning Platform"
               width={550}
               height={500}
+              sizes="(max-width: 1024px) 100vw, 550px"
               priority
               className="w-full h-full rounded-xl object-cover shadow-lg"
             />
@@ -297,6 +273,7 @@ export default function HomePage() {
                     src={article.image}
                     alt={article.title}
                     fill
+                    sizes="(max-width: 768px) 100vw, (max-width: 1024px) 50vw, 33vw"
                     className="object-cover hover:scale-105 transition-transform duration-300"
                   />
                 </div>

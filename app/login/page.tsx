@@ -60,7 +60,7 @@ function LoginForm() {
     setGoogleLoading(true)
     setError(null)
     try {
-      await nextAuthSignIn('google', { callbackUrl: redirect })
+      await nextAuthSignIn('google', { callbackUrl: `/login?redirect=${encodeURIComponent(redirect)}` })
     } catch {
       setError('Google sign-in failed. Please try again.')
       setGoogleLoading(false)

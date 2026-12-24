@@ -1,0 +1,252 @@
+'use client'
+
+import { useState, useMemo } from 'react'
+import { useRouter } from 'next/navigation'
+import Link from 'next/link'
+import Image from 'next/image'
+import {
+  Search, BookOpen,
+  TrendingUp, ArrowRight, ShieldCheck, Cpu, GraduationCap
+} from 'lucide-react'
+import type { CategoryResponse } from '@/lib/api/categories'
+import { useAuth } from '@/lib/contexts/auth-context'
+
+const CATEGORIES = ['All', 'PCB Design', 'Embedded Systems', 'Python', 'Electronics', 'Microcontrollers', 'IoT', 'JavaScript']
+const PRICE_FILTERS = ['All prices', 'Free', 'Paid']
+
+export interface Course {
+  id: number
+  title: string
+  slug: string
+  description: string | null
+  thumbnail_url: string | null
+  price: number
+  is_published: boolean
+  category_id: number | null
+  instructor_id: number
+}
+
+const GRADIENT_POOL = [
+  'linear-gradient(135deg, #1a1a2e 0%, #16213e 50%, #0f3460 100%)',
+  'linear-gradient(135deg, #0d1b2a 0%, #1b4332 50%, #2d6a4f 100%)',
+  'linear-gradient(135deg, #2d1b69 0%, #11998e 100%)',
+  'linear-gradient(135deg, #1a0533 0%, #4a0080 50%, #7b2d8b 100%)',
+  'linear-gradient(135deg, #0f2027 0%, #203a43 50%, #2c5364 100%)',
+  'linear-gradient(135deg, #870000 0%, #190a05 100%)',
+]
+
+function getCourseGradient(id: number) {
+  return GRADIENT_POOL[id % GRADIENT_POOL.length]
+}
+
+export default function CoursesClient({ courses, categories, initialQuery = '' }: { courses: Course[]; categories: CategoryResponse[]; initialQuery?: string }) {
+  const router = useRouter()
+  const { user, token, isLoading: authLoading } = useAuth()
+
+  const [selectedCategory, setSelectedCategory] = useState('All')
+  const [selectedPrice, setSelectedPrice] = useState('All prices')
+  const [searchQuery, setSearchQuery] = useState(initialQuery)
+
+  const filtered = useMemo(() => {
+    return courses.filter((c) => {
+      const matchesSearch = !searchQuery ||
+        c.title.toLowerCase().includes(searchQuery.toLowerCase()) ||
+        (c.description ?? '').toLowerCase().includes(searchQuery.toLowerCase())
+      const selectedCategoryData = categories.find((category) => category.name === selectedCategory)
+      const courseText = `${c.title} ${c.description ?? ''}`.toLowerCase()
+      const matchesCategory = selectedCategory === 'All' || (
+        selectedCategoryData
+          ? c.category_id === selectedCategoryData.id || (!c.category_id && courseText.includes(selectedCategory.toLowerCase()))
+          : courseText.includes(selectedCategory.toLowerCase())
+      )
+      const matchesPrice = selectedPrice === 'All prices' ||
+        (selectedPrice === 'Free' ? Number(c.price) === 0 : Number(c.price) > 0)
+      return matchesSearch && matchesCategory && matchesPrice
+    })
+  }, [courses, categories, searchQuery, selectedCategory, selectedPrice])
+
+  const categoryNames = categories.length > 0 ? categories.map((category) => category.name) : CATEGORIES.slice(1)
+
+  const handleEnroll = (course: Course) => {
+    const destination = course.price > 0 ? `/checkout/${course.id}` : `/courses/${course.id}/enroll`
+    if (user && token) {
+      router.push(destination)
+    } else {
+      router.push(`/login?redirect=${encodeURIComponent(destination)}`)
+    }
+  }
+
+  return (
+    <div className="w-full bg-[#FAFAFA] min-h-screen">
+
+      {/* HERO */}
+      <section className="bg-[#071A30] text-white py-16 border-b border-gray-800">
+        <div className="max-w-[1280px] mx-auto px-6">
+          <div className="max-w-3xl">
+            <h1 className="text-3xl md:text-5xl font-bold tracking-tight leading-tight">
+              Master Electronics & Firmware Engineering
+            </h1>
+            <p className="text-gray-300 mt-4 text-base md:text-lg leading-relaxed">
+              Structured courses designed by practicing engineers. From bare-metal firmware and PCB design to Python automation and IoT systems.
+            </p>
+            <div className="grid grid-cols-2 sm:grid-cols-4 gap-4 mt-8 pt-8 border-t border-gray-700/60">
+              {[
+                { val: `${courses.length}+`, label: 'Courses' },
+                { val: '50K+', label: 'Active Learners' },
+                { val: '100%', label: 'Free & Open Access' },
+                { val: 'Verified', label: 'Lab-Tested Content' },
+              ].map((s) => (
+                <div key={s.label}>
+                  <p className="text-2xl font-bold text-[#FF9418]">{s.val}</p>
+                  <p className="text-xs text-gray-400 mt-0.5">{s.label}</p>
+                </div>
+              ))}
+            </div>
+          </div>
+        </div>
+      </section>
+
+      {/* FILTER BAR */}
+      <section className="sticky top-14 z-30 bg-white border-b border-gray-200 shadow-sm">
+        <div className="max-w-[1280px] mx-auto px-6 py-4">
+          <div className="flex flex-col lg:flex-row gap-4 items-stretch lg:items-center justify-between">
+            <div className="flex items-center gap-2 overflow-x-auto pb-2 lg:pb-0 scrollbar-none">
+              {['All', ...categoryNames].map((cat) => (
+                <button key={cat} onClick={() => setSelectedCategory(cat)}
+                  className={`px-3.5 py-1.5 rounded-full text-xs font-normal whitespace-nowrap transition-all ${
+                    selectedCategory === cat ? 'bg-[#E65100] text-white shadow-sm' : 'bg-gray-100 text-gray-700 hover:bg-gray-200'
+                  }`}>
+                  {cat}
+                </button>
+              ))}
+            </div>
+            <div className="flex items-center gap-3">
+              <div className="relative flex-1 sm:w-64">
+                <Search size={16} className="absolute left-3 top-1/2 -translate-y-1/2 text-gray-400" />
+                <input type="text" placeholder="Search courses..." value={searchQuery}
+                  onChange={(e) => setSearchQuery(e.target.value)}
+                  className="w-full pl-9 pr-4 py-1.5 text-xs border border-gray-300 rounded-lg focus:outline-none focus:border-[#E65100]" />
+              </div>
+              <select value={selectedPrice} onChange={(e) => setSelectedPrice(e.target.value)}
+                className="px-3 py-1.5 text-xs border border-gray-300 rounded-lg bg-white focus:outline-none focus:border-[#E65100]">
+                {PRICE_FILTERS.map((filter) => <option key={filter}>{filter}</option>)}
+              </select>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      {/* COURSES GRID */}
+      <section className="py-12">
+        <div className="max-w-[1280px] mx-auto px-6">
+
+          {/* Empty state */}
+          {courses.length === 0 && (
+            <div className="bg-white rounded-2xl border border-gray-200 p-16 text-center max-w-lg mx-auto">
+              <div className="w-20 h-20 rounded-2xl bg-orange-50 flex items-center justify-center mx-auto mb-6">
+                <GraduationCap size={36} className="text-[#E65100]" />
+              </div>
+              <h3 className="text-xl font-bold text-[#071A30] mb-2">Courses Coming Soon</h3>
+              <p className="text-sm text-gray-500 mb-6">
+                Our team is building world-class courses. Subscribe to get notified when new courses launch.
+              </p>
+              <Link href="/newsletter"
+                className="inline-flex items-center gap-2 px-6 py-3 bg-gradient-to-r from-[#F4511E] to-[#BF360C] text-white font-normal rounded-xl hover:brightness-105 transition-all">
+                Get Notified <ArrowRight size={15} />
+              </Link>
+            </div>
+          )}
+
+          {/* No search results */}
+          {courses.length > 0 && filtered.length === 0 && (
+            <div className="bg-white rounded-xl border border-gray-200 p-12 text-center max-w-md mx-auto">
+              <BookOpen size={48} className="mx-auto text-gray-300 mb-3" />
+              <h3 className="text-lg font-bold text-[#071A30]">No courses found</h3>
+              <p className="text-sm text-gray-500 mt-1">Try adjusting your search.</p>
+              <button onClick={() => setSearchQuery('')}
+                className="mt-4 px-4 py-2 bg-[#E65100] text-white text-xs font-normal rounded-lg hover:bg-[#BF360C]">
+                Clear Search
+              </button>
+            </div>
+          )}
+
+          {/* Grid */}
+          {filtered.length > 0 && (
+            <>
+              <div className="flex items-center justify-between mb-6">
+                <h2 className="text-xl font-bold text-[#071A30]">
+                  {filtered.length} {filtered.length === 1 ? 'Course' : 'Courses'}
+                </h2>
+              </div>
+              <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+                {filtered.map((course) => (
+                  <article key={course.id}
+                    className="flex flex-col overflow-hidden rounded-xl border border-gray-200 bg-white transition-shadow duration-200 hover:shadow-lg">
+
+                    <Link href={`/courses/${course.id}`} aria-label={`View ${course.title}`} className="relative block h-48 overflow-hidden"
+                      style={{ background: getCourseGradient(course.id) }}>
+                      {course.thumbnail_url ? (
+                        <Image src={course.thumbnail_url} alt={course.title} fill
+                          className="object-cover" sizes="(max-width: 768px) 100vw, (max-width: 1024px) 50vw, 400px" />
+                      ) : null}
+                      {!course.thumbnail_url && <div className="absolute inset-0 bg-gradient-to-br from-[#071A30]/10 to-[#071A30]/60" />}
+                    </Link>
+
+                    <div className="flex flex-1 flex-col p-5">
+                      <Link href={`/courses/${course.id}`} className="mb-2 line-clamp-2 text-lg font-bold leading-6 text-[#071A30] hover:text-[#C2410C]">
+                        {course.title}
+                      </Link>
+                      <p className="mb-6 line-clamp-2 min-h-12 text-sm leading-6 text-gray-600">
+                        {course.description ?? 'No description available.'}
+                      </p>
+
+                      <div className="mt-auto flex flex-wrap items-center justify-between gap-x-3 gap-y-4 border-t border-gray-100 pt-4">
+                        <Link href={`/courses/${course.id}`}
+                          className="text-sm font-normal text-gray-600 hover:text-[#E65100]">
+                          View details
+                        </Link>
+                        <div className="ml-auto flex items-center gap-3">
+                          <span className="whitespace-nowrap text-base font-bold text-[#071A30]">
+                            {course.price === 0 ? 'Free' : `₹${Number(course.price).toLocaleString('en-IN')}`}
+                          </span>
+                          <button onClick={() => handleEnroll(course)} disabled={authLoading}
+                            className="inline-flex min-h-10 items-center justify-center gap-2 whitespace-nowrap rounded-lg bg-[#E65100] px-4 text-sm font-normal text-white transition-colors hover:bg-[#BF360C] disabled:cursor-wait disabled:opacity-60">
+                            {course.price === 0 ? 'Enroll' : 'Buy'} <ArrowRight size={15} />
+                          </button>
+                        </div>
+                      </div>
+                    </div>
+                  </article>
+                ))}
+              </div>
+            </>
+          )}
+        </div>
+      </section>
+
+      {/* WHY SECTION */}
+      <section className="py-14 bg-white border-t border-gray-200">
+        <div className="max-w-[1280px] mx-auto px-6">
+          <div className="text-center max-w-2xl mx-auto mb-10">
+            <h2 className="text-2xl font-bold text-[#071A30]">Why Learn with LogicEMB?</h2>
+            <p className="text-sm text-gray-600 mt-2">Curricula that bridge physics with firmware — theory and hands-on together.</p>
+          </div>
+          <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
+            {[
+              { icon: <Cpu size={22} />, title: 'Silicon-to-Screen', desc: "We don't skip the hardware layer. Understand register architectures alongside modern C and Python." },
+              { icon: <ShieldCheck size={22} />, title: 'Bench-Tested', desc: 'Every project and schematic has been fabricated and validated on bench oscilloscopes.' },
+              { icon: <TrendingUp size={22} />, title: 'Industry Standards', desc: 'IPC-2221 design rules, MISRA C firmware practices, and automated test harnesses from day one.' },
+            ].map((f) => (
+              <div key={f.title} className="p-6 rounded-xl border border-gray-200 bg-gray-50/50">
+                <div className="w-10 h-10 rounded-lg bg-[#E65100]/10 text-[#E65100] flex items-center justify-center mb-4">{f.icon}</div>
+                <h3 className="font-bold text-[#071A30] text-base mb-2">{f.title}</h3>
+                <p className="text-xs text-gray-600 leading-relaxed">{f.desc}</p>
+              </div>
+            ))}
+          </div>
+        </div>
+      </section>
+
+    </div>
+  )
+}
