@@ -152,8 +152,8 @@ def send_welcome_email(to_email: str, full_name: str) -> bool:
                 <h2 style="color:#071A30;margin:0 0 12px;font-size:20px;">Welcome aboard, {full_name}! </h2>
                 <p style="color:#555;line-height:1.6;margin:0 0 20px;">Your account has been verified. You now have access to all LogicEMB learning resources.</p>
                 <ul style="color:#555;line-height:2;padding-left:20px;margin:0 0 28px;">
-                  <li>1000+ Tutorials on Electronics &amp; Programming</li>
-                  <li>100+ Structured Courses</li>
+                  <li>Technical tutorials across electronics and programming</li>
+                  <li>Structured courses with practical learning content</li>
                   <li>PCB Design, Embedded Systems, Python, C/C++ &amp; more</li>
                 </ul>
                 <div style="text-align:center;">

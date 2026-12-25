@@ -35,3 +35,27 @@ class CourseResponse(BaseModel):
     updated_at: datetime
 
     model_config = ConfigDict(from_attributes=True)
+
+
+class CurriculumLesson(BaseModel):
+    id: int | None = None
+    title: str = Field(min_length=3, max_length=255)
+    content: str | None = None
+    video_url: str | None = Field(default=None, max_length=500)
+    duration_minutes: int = Field(default=0, ge=0)
+    order: int = Field(default=1, ge=1)
+    is_free_preview: bool = False
+    is_published: bool = False
+
+
+class CurriculumChapter(BaseModel):
+    id: int | None = None
+    title: str = Field(min_length=3, max_length=255)
+    description: str | None = None
+    order: int = Field(default=1, ge=1)
+    is_published: bool = False
+    lessons: list[CurriculumLesson] = Field(default_factory=list, max_length=200)
+
+
+class CourseCurriculumUpdate(BaseModel):
+    chapters: list[CurriculumChapter] = Field(default_factory=list, max_length=100)

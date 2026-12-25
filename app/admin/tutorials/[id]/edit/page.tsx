@@ -161,6 +161,11 @@ export default function EditTutorialPage() {
               { value: 'Electronics', label: 'Electronics' },
               { value: 'Microcontrollers', label: 'Microcontrollers' },
               { value: 'JavaScript', label: 'JavaScript' },
+              { value: 'C', label: 'C' },
+              { value: 'C++', label: 'C++' },
+              { value: 'C#', label: 'C#' },
+              { value: 'Java', label: 'Java' },
+              { value: 'SQL', label: 'SQL' },
             ]}
             required
           />

@@ -1,20 +1,21 @@
 'use client'
 
-import { useState } from 'react'
+import { useEffect, useState } from 'react'
 import { useRouter } from 'next/navigation'
 import { Plus, Trash2 } from 'lucide-react'
 import {
   FormInput,
   FormTextarea,
   FormSelect,
-  TagInput,
   ImagePreview,
   FormSection,
 } from '@/components/admin/FormComponents'
 import { useToast } from '@/components/admin/Toast'
 import { adminCreateCourse, adminUpdateCourse } from '@/lib/api/admin-courses'
-import { apiRequest } from '@/lib/api-client'
-import type { CourseModule } from '@/lib/admin/data-manager'
+import { getCategories, type CategoryResponse } from '@/lib/api/categories'
+import { createChapter, createLesson } from '@/lib/api/courses'
+
+interface CourseModule { title: string; duration: string; lessons: string[] }
 
 export default function AddCoursePage() {
   const router = useRouter()
@@ -26,28 +27,17 @@ export default function AddCoursePage() {
     category: '',
     description: '',
     price: '0',
-    badge: 'FREE COURSE' as 'FREE COURSE' | 'SELF PACED',
-    badgeColor: 'bg-[#E65100]',
-    rating: '4.5',
-    reviewsCount: '0',
-    enrolled: '0',
-    duration: '',
-    modulesCount: 0,
-    level: '' as 'Beginner' | 'Intermediate' | 'Advanced' | '',
-    instructor: 'LogicEMB Engineering Team',
-    instructorRole: 'Lead Hardware Architects',
-    bannerGradient: 'linear-gradient(to right bottom, rgb(70, 100, 180), rgb(130, 160, 230))',
-    bannerTitle: '',
-    bannerSubtitle: '',
-    bannerAccent: '',
     image: '',
-    prerequisites: [] as string[],
-    whatYouWillLearn: [] as string[],
     syllabus: [] as CourseModule[],
   })
 
   const [errors, setErrors] = useState<Record<string, string>>({})
   const [submitting, setSubmitting] = useState(false)
+  const [categories, setCategories] = useState<CategoryResponse[]>([])
+
+  useEffect(() => {
+    getCategories().then(setCategories).catch(() => showToast('Could not load course categories', 'error'))
+  }, [showToast])
 
   const generateSlug = (title: string) => {
     return title
@@ -61,7 +51,6 @@ export default function AddCoursePage() {
       ...prev,
       title,
       slug: generateSlug(title),
-      bannerTitle: title,
     }))
   }
 
@@ -76,7 +65,6 @@ export default function AddCoursePage() {
           lessons: [],
         },
       ],
-      modulesCount: prev.syllabus.length + 1,
     }))
   }
 
@@ -84,7 +72,6 @@ export default function AddCoursePage() {
     setFormData((prev) => ({
       ...prev,
       syllabus: prev.syllabus.filter((_, i) => i !== index),
-      modulesCount: prev.syllabus.length - 1,
     }))
   }
 
@@ -105,9 +92,9 @@ export default function AddCoursePage() {
   const validate = () => {
     const newErrors: Record<string, string> = {}
 
-    if (!formData.title) newErrors.title = 'Title is required'
-    if (!formData.slug) newErrors.slug = 'Slug is required'
-    if (!formData.description) newErrors.description = 'Description is required'
+    if (formData.title.trim().length < 3) newErrors.title = 'Title must be at least 3 characters'
+    if (formData.slug.trim().length < 3) newErrors.slug = 'Slug must be at least 3 characters'
+    if (!formData.description.trim()) newErrors.description = 'Description is required'
     if (!Number.isFinite(Number(formData.price)) || Number(formData.price) < 0) newErrors.price = 'Enter a valid price (0 or more)'
 
     setErrors(newErrors)
@@ -134,6 +121,7 @@ export default function AddCoursePage() {
         slug: formData.slug,
         description: formData.description,
         thumbnail_url: formData.image || undefined,
+        category_id: formData.category ? Number(formData.category) : undefined,
         price: Number(formData.price),
       })
 
@@ -142,16 +130,12 @@ export default function AddCoursePage() {
         const mod = formData.syllabus[i]
         if (!mod.title.trim()) continue
 
-        const chapter = await apiRequest<{ id: number }>(`/courses/${created.id}/chapters`, {
-          method: 'POST',
-          token,
-          body: JSON.stringify({
+        const chapter = await createChapter(created.id, {
             title: mod.title,
             description: mod.duration || null,
             order: i + 1,
             is_published: true,
-          }),
-        })
+          }, token)
 
         // Create lessons for this chapter
         for (let j = 0; j < mod.lessons.length; j++) {
@@ -168,18 +152,14 @@ export default function AddCoursePage() {
               lessonTitle = parts[1]?.trim() || `Lesson ${j + 1}`
             }
           }
-          await apiRequest(`/chapters/${chapter.id}/lessons`, {
-            method: 'POST',
-            token,
-            body: JSON.stringify({
+          await createLesson(chapter.id, {
               title: lessonTitle,
               video_url: videoUrl,
               order: j + 1,
               is_published: true,
               is_free_preview: j === 0,
               duration_minutes: 0,
-            }),
-          })
+            }, token)
         }
       }
 
@@ -221,29 +201,10 @@ export default function AddCoursePage() {
             value={formData.category}
             onChange={(category) => setFormData((prev) => ({ ...prev, category }))}
             options={[
-              { value: 'PCB Design', label: 'PCB Design' },
-              { value: 'Embedded Systems', label: 'Embedded Systems' },
-              { value: 'Python', label: 'Python' },
-              { value: 'Electronics', label: 'Electronics' },
-              { value: 'Microcontrollers', label: 'Microcontrollers' },
-              { value: 'IoT', label: 'IoT' },
+              { value: '', label: 'Uncategorized' },
+              ...categories.map((category) => ({ value: String(category.id), label: category.name })),
             ]}
             error={errors.category}
-          />
-          <FormSelect
-            label="Level"
-            value={formData.level}
-            onChange={(level) =>
-              setFormData((prev) => ({
-                ...prev,
-                level: level as 'Beginner' | 'Intermediate' | 'Advanced' | '',
-              }))
-            }
-            options={[
-              { value: 'Beginner', label: 'Beginner' },
-              { value: 'Intermediate', label: 'Intermediate' },
-              { value: 'Advanced', label: 'Advanced' },
-            ]}
           />
         </div>
         <FormTextarea
@@ -258,72 +219,9 @@ export default function AddCoursePage() {
       </FormSection>
 
       <FormSection title="Course Details">
-        <FormInput label="Course Fee (₹)" type="number" value={formData.price}
+        <FormInput label="Course Fee (Rs.)" type="number" value={formData.price}
           onChange={(price) => setFormData((prev) => ({ ...prev, price }))}
           placeholder="0 for free course" error={errors.price} />
-        <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-          <FormInput
-            label="Duration"
-            value={formData.duration}
-            onChange={(duration) => setFormData((prev) => ({ ...prev, duration }))}
-            placeholder="e.g., 6 Weeks (Self-Paced)"
-          />
-          <FormInput
-            label="Instructor"
-            value={formData.instructor}
-            onChange={(instructor) => setFormData((prev) => ({ ...prev, instructor }))}
-            placeholder="Instructor name"
-          />
-        </div>
-        <FormInput
-          label="Instructor Role"
-          value={formData.instructorRole}
-          onChange={(instructorRole) => setFormData((prev) => ({ ...prev, instructorRole }))}
-          placeholder="e.g., Lead Hardware Architect"
-        />
-        <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-          <FormSelect
-            label="Badge"
-            value={formData.badge}
-            onChange={(badge) =>
-              setFormData((prev) => ({
-                ...prev,
-                badge: badge as 'FREE COURSE' | 'SELF PACED',
-              }))
-            }
-            options={[
-              { value: 'FREE COURSE', label: 'Free Course' },
-              { value: 'SELF PACED', label: 'Self Paced' },
-            ]}
-          />
-          <FormInput
-            label="Enrolled"
-            value={formData.enrolled}
-            onChange={(enrolled) => setFormData((prev) => ({ ...prev, enrolled }))}
-            placeholder="e.g., 8.2k+ enrolled"
-          />
-        </div>
-      </FormSection>
-
-      <FormSection title="Banner Configuration">
-        <FormInput
-          label="Banner Title"
-          value={formData.bannerTitle}
-          onChange={(bannerTitle) => setFormData((prev) => ({ ...prev, bannerTitle }))}
-          placeholder="Displayed on course banner"
-        />
-        <FormInput
-          label="Banner Subtitle"
-          value={formData.bannerSubtitle}
-          onChange={(bannerSubtitle) => setFormData((prev) => ({ ...prev, bannerSubtitle }))}
-          placeholder="Subtitle text"
-        />
-        <FormInput
-          label="Banner Accent"
-          value={formData.bannerAccent}
-          onChange={(bannerAccent) => setFormData((prev) => ({ ...prev, bannerAccent }))}
-          placeholder="Accent text"
-        />
       </FormSection>
 
       <FormSection title="Media">
@@ -331,21 +229,6 @@ export default function AddCoursePage() {
           label="Course Image"
           imageUrl={formData.image}
           onChange={(image) => setFormData((prev) => ({ ...prev, image }))}
-        />
-      </FormSection>
-
-      <FormSection title="Learning Objectives">
-        <TagInput
-          label="Prerequisites"
-          tags={formData.prerequisites}
-          onChange={(prerequisites) => setFormData((prev) => ({ ...prev, prerequisites }))}
-          placeholder="Add prerequisite and press Enter"
-        />
-        <TagInput
-          label="What You Will Learn"
-          tags={formData.whatYouWillLearn}
-          onChange={(whatYouWillLearn) => setFormData((prev) => ({ ...prev, whatYouWillLearn }))}
-          placeholder="Add learning outcome and press Enter"
         />
       </FormSection>
 

@@ -2,13 +2,101 @@ from fastapi import APIRouter, Depends, HTTPException, Query
 from sqlalchemy.orm import Session
 
 from app.db.session import get_db
-from app.core.dependencies import get_current_user
+from app.core.dependencies import get_admin_user, get_current_user
 from app.models.user import User
-from app.models.course import Course
-from app.schemas.course import CourseCreate, CourseUpdate, CourseResponse
+from app.models.course import Chapter, Course, Lesson
+from app.schemas.course import CourseCreate, CourseUpdate, CourseResponse, CourseCurriculumUpdate
 from app.services import course_service
 
 router = APIRouter()
+
+
+@router.get("/admin/all", response_model=list[CourseResponse])
+def list_admin_courses(
+    _: User = Depends(get_admin_user),
+    db: Session = Depends(get_db),
+):
+    return db.query(Course).order_by(Course.updated_at.desc()).all()
+
+
+@router.get("/admin/{course_id}/content")
+def get_admin_course_content(
+    course_id: int,
+    _: User = Depends(get_admin_user),
+    db: Session = Depends(get_db),
+):
+    course = course_service.get_course_by_id(db, course_id)
+    if not course:
+        raise HTTPException(status_code=404, detail="Course not found")
+    return {
+        "course": course,
+        "chapters": [
+            {"chapter": chapter, "lessons": chapter.lessons}
+            for chapter in course.chapters
+        ],
+    }
+
+
+@router.put("/admin/{course_id}/curriculum")
+def replace_admin_course_curriculum(
+    course_id: int,
+    data: CourseCurriculumUpdate,
+    _: User = Depends(get_admin_user),
+    db: Session = Depends(get_db),
+):
+    course = course_service.get_course_by_id(db, course_id)
+    if not course:
+        raise HTTPException(status_code=404, detail="Course not found")
+    try:
+        existing_chapters = {chapter.id: chapter for chapter in course.chapters}
+        retained_chapter_ids: set[int] = set()
+        for chapter_data in data.chapters:
+            chapter = existing_chapters.get(chapter_data.id) if chapter_data.id is not None else None
+            if chapter_data.id is not None and chapter is None:
+                raise HTTPException(status_code=400, detail="Chapter does not belong to this course")
+            if chapter is None:
+                chapter = Chapter(course_id=course.id)
+                db.add(chapter)
+                db.flush()
+            retained_chapter_ids.add(chapter.id)
+            chapter.title = chapter_data.title
+            chapter.description = chapter_data.description
+            chapter.order = chapter_data.order
+            chapter.is_published = chapter_data.is_published
+
+            existing_lessons = {lesson.id: lesson for lesson in chapter.lessons}
+            retained_lesson_ids: set[int] = set()
+            for lesson_data in chapter_data.lessons:
+                lesson = existing_lessons.get(lesson_data.id) if lesson_data.id is not None else None
+                if lesson_data.id is not None and lesson is None:
+                    raise HTTPException(status_code=400, detail="Lesson does not belong to this chapter")
+                if lesson is None:
+                    lesson = Lesson(chapter_id=chapter.id)
+                    db.add(lesson)
+                else:
+                    retained_lesson_ids.add(lesson.id)
+                lesson.title = lesson_data.title
+                lesson.video_url = lesson_data.video_url
+                lesson.duration_minutes = lesson_data.duration_minutes
+                lesson.order = lesson_data.order
+                lesson.is_free_preview = lesson_data.is_free_preview
+                lesson.is_published = lesson_data.is_published
+                if lesson_data.content is not None:
+                    lesson.content = lesson_data.content
+            for lesson_id, lesson in existing_lessons.items():
+                if lesson_id not in retained_lesson_ids:
+                    db.delete(lesson)
+        for chapter_id, chapter in existing_chapters.items():
+            if chapter_id not in retained_chapter_ids:
+                db.delete(chapter)
+        db.commit()
+    except HTTPException:
+        db.rollback()
+        raise
+    except Exception:
+        db.rollback()
+        raise
+    return {"success": True, "chapter_count": len(data.chapters)}
 
 
 @router.get("/", response_model=list[CourseResponse])
@@ -42,7 +130,7 @@ def get_course(
 def create_course(
     course_data: CourseCreate,
     db: Session = Depends(get_db),
-    current_user: User = Depends(get_current_user)
+    current_user: User = Depends(get_admin_user)
 ):
     return course_service.create_course(
         db,

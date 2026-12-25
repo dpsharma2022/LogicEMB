@@ -12,11 +12,13 @@ import {
   adminDeleteCourse,
 } from '@/lib/api/admin-courses'
 import type { CourseResponse } from '@/lib/api/courses'
+import { getCategories, type CategoryResponse } from '@/lib/api/categories'
 
 export default function CoursesPage() {
   const router = useRouter()
   const { showToast } = useToast()
   const [courses, setCourses] = useState<CourseResponse[]>([])
+  const [categories, setCategories] = useState<CategoryResponse[]>([])
   const [courseToDelete, setCourseToDelete] = useState<CourseResponse | null>(null)
 
   useEffect(() => {
@@ -25,8 +27,9 @@ export default function CoursesPage() {
 
   const loadCourses = async () => {
     try {
-      const data = await adminGetCourses()
+      const [data, categoryData] = await Promise.all([adminGetCourses(), getCategories()])
       setCourses(data)
+      setCategories(categoryData)
     } catch {
       showToast('Failed to load courses', 'error')
     }
@@ -78,7 +81,7 @@ export default function CoursesPage() {
       label: 'Category',
       render: (course) => (
         <span className="inline-block px-2 py-1 text-xs rounded bg-blue-100 text-blue-800">
-          {course.category_id != null ? `Category #${course.category_id}` : 'N/A'}
+          {categories.find((category) => category.id === course.category_id)?.name ?? 'Uncategorized'}
         </span>
       ),
     },

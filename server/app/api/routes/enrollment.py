@@ -56,6 +56,8 @@ def enroll_in_course(
     course = db.get(Course, course_id)
     if not course or not course.is_published:
         raise HTTPException(status_code=404, detail="Course not found")
+    if course.price > 0:
+        raise HTTPException(status_code=402, detail="Payment is required; payment gateway integration is not configured")
 
     existing = db.scalar(
         select(Enrollment).where(

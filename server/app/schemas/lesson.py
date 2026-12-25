@@ -9,6 +9,7 @@ class LessonCreate(BaseModel):
     duration_minutes: int = Field(default=0, ge=0)
     order: int = Field(default=1, ge=1)
     is_free_preview: bool = False
+    is_published: bool = False
 
 
 class LessonUpdate(BaseModel):

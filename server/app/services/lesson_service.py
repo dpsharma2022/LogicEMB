@@ -42,6 +42,7 @@ def create_lesson(db: Session, chapter_id: int, data: LessonCreate):
         duration_minutes=data.duration_minutes,
         order=data.order,
         is_free_preview=data.is_free_preview,
+        is_published=data.is_published,
     )
 
     db.add(lesson)

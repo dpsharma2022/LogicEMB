@@ -4,8 +4,8 @@ import { useEffect, useState } from 'react'
 import { useRouter, useParams } from 'next/navigation'
 import Link from 'next/link'
 import {
-  CheckCircle2, Clock, BookOpen, Users, Lock,
-  ArrowLeft, CreditCard, Shield, Award
+  CheckCircle2, BookOpen, Users, Lock,
+  ArrowLeft, CreditCard, Shield
 } from 'lucide-react'
 import { useAuth } from '@/lib/contexts/auth-context'
 import { apiRequest, ApiError } from '@/lib/api-client'
@@ -15,10 +15,6 @@ interface CourseData {
   title: string
   description: string | null
   price: number
-  duration?: string
-  level?: string
-  modulesCount?: number
-  whatYouWillLearn?: string[]
 }
 
 export default function EnrollPage() {
@@ -28,6 +24,7 @@ export default function EnrollPage() {
 
   const [course, setCourse] = useState<CourseData | null>(null)
   const [courseLoading, setCourseLoading] = useState(true)
+  const [courseError, setCourseError] = useState('')
   const [enrolling, setEnrolling] = useState(false)
   const [enrolled, setEnrolled] = useState(false)
 
@@ -46,7 +43,7 @@ export default function EnrollPage() {
       // Backend returns plain CourseData, not wrapped in { data: ... }
       apiRequest<CourseData>(`/courses/${id}`)
         .then((res) => setCourse(res))
-        .catch(() => setCourse({ id: Number(id), title: 'Course', description: null, price: 0 }))
+        .catch(() => setCourseError('This course could not be loaded. Please return to the course catalogue and try again.'))
         .finally(() => setCourseLoading(false))
     } else {
       router.push('/courses')
@@ -97,6 +94,8 @@ export default function EnrollPage() {
     )
   }
 
+  if (courseError) return <div className="min-h-screen flex items-center justify-center px-6"><div className="max-w-md text-center"><p className="text-gray-700">{courseError}</p><Link href="/courses" className="mt-4 inline-block text-[#E65100]">Back to courses</Link></div></div>
+
   if (!user || !token) return null
   if (!course) return null
 
@@ -125,38 +124,10 @@ export default function EnrollPage() {
                 <p className="text-gray-500 text-sm leading-relaxed mb-6">{course.description}</p>
               )}
 
-              <div className="grid grid-cols-2 gap-4 p-5 bg-[#F5F7FA] rounded-xl mb-6">
-                {[
-                  { icon: <Clock size={18} className="text-blue-600" />, label: 'Duration', value: course.duration ?? 'Self-Paced', bg: 'bg-blue-50' },
-                  { icon: <BookOpen size={18} className="text-green-600" />, label: 'Modules', value: `${course.modulesCount ?? '—'} Modules`, bg: 'bg-green-50' },
-                  { icon: <Award size={18} className="text-purple-600" />, label: 'Level', value: course.level ?? 'Beginner', bg: 'bg-purple-50' },
-                  { icon: <Users size={18} className="text-orange-600" />, label: 'Students', value: '50K+', bg: 'bg-orange-50' },
-                ].map((item) => (
-                  <div key={item.label} className="flex items-center gap-3">
-                    <div className={`w-10 h-10 rounded-xl ${item.bg} flex items-center justify-center`}>
-                      {item.icon}
-                    </div>
-                    <div>
-                      <p className="text-xs text-gray-400">{item.label}</p>
-                      <p className="text-sm font-normal text-[#071A30]">{item.value}</p>
-                    </div>
-                  </div>
-                ))}
+              <div className="rounded-xl bg-[#F5F7FA] p-5 mb-6">
+                <p className="text-xs text-gray-500">Course fee</p>
+                <p className="mt-1 text-lg font-bold text-[#071A30]">{course.price === 0 ? 'Free' : `Rs. ${course.price.toLocaleString('en-IN')}`}</p>
               </div>
-
-              {course.whatYouWillLearn && course.whatYouWillLearn.length > 0 && (
-                <div>
-                  <h3 className="text-base font-bold text-[#071A30] mb-3">What You&apos;ll Learn</h3>
-                  <div className="grid grid-cols-1 md:grid-cols-2 gap-2">
-                    {course.whatYouWillLearn.slice(0, 6).map((item, i) => (
-                      <div key={i} className="flex items-start gap-2">
-                        <CheckCircle2 size={16} className="text-green-500 shrink-0 mt-0.5" />
-                        <span className="text-sm text-gray-600">{item}</span>
-                      </div>
-                    ))}
-                  </div>
-                </div>
-              )}
             </div>
 
             <div className="bg-white rounded-2xl border border-gray-100 shadow-sm p-6">
@@ -164,8 +135,8 @@ export default function EnrollPage() {
               <div className="grid grid-cols-3 gap-4">
                 {[
                   { icon: <Shield size={18} className="text-green-500" />, title: 'Secure', desc: 'SSL encrypted' },
-                  { icon: <Award size={18} className="text-blue-500" />, title: 'Certificate', desc: 'On completion' },
-                  { icon: <Users size={18} className="text-purple-500" />, title: 'Community', desc: '50K+ learners' },
+                  { icon: <BookOpen size={18} className="text-blue-500" />, title: 'Curriculum', desc: 'Published lessons' },
+                  { icon: <Users size={18} className="text-purple-500" />, title: 'Support', desc: 'Contact LogicEMB' },
                 ].map((b) => (
                   <div key={b.title} className="flex items-start gap-2">
                     {b.icon}

@@ -3,12 +3,11 @@
 import { useEffect, useState } from 'react'
 import { useRouter } from 'next/navigation'
 import Link from 'next/link'
-import { Plus, Clock, Upload } from 'lucide-react'
+import { Plus, Clock } from 'lucide-react'
 import { DataTable, TableColumn } from '@/components/admin/DataTable'
 import { ConfirmModal } from '@/components/admin/Modal'
 import { useToast } from '@/components/admin/Toast'
-import { createTutorial, deleteTutorialRecord, getAdminTutorials } from '@/lib/api/tutorials'
-import { ApiError } from '@/lib/api-client'
+import { deleteTutorialRecord, getAdminTutorials } from '@/lib/api/tutorials'
 import type { TutorialItem } from '@/lib/tutorials-data'
 
 type AdminTutorial = TutorialItem & { isPublished: boolean }
@@ -19,11 +18,8 @@ export default function TutorialsPage() {
   const [tutorials, setTutorials] = useState<AdminTutorial[]>([])
   const [tutorialToDelete, setTutorialToDelete] = useState<AdminTutorial | null>(null)
   const [loading, setLoading] = useState(true)
-  const [migrating, setMigrating] = useState(false)
-  const [hasLegacyTutorials, setHasLegacyTutorials] = useState(false)
 
   useEffect(() => {
-    setHasLegacyTutorials(Boolean(localStorage.getItem('logicemb_tutorials')))
     void loadTutorials()
   }, [])
 
@@ -71,51 +67,6 @@ export default function TutorialsPage() {
       showToast(`${tutorialsToDelete.length} tutorials deleted successfully`, 'success')
     } catch (error) {
       showToast(error instanceof Error ? error.message : 'Could not delete tutorials', 'error')
-    }
-  }
-
-  const migrateLegacyTutorials = async () => {
-    const raw = localStorage.getItem('logicemb_tutorials')
-    if (!raw) return
-    try {
-      const legacy = JSON.parse(raw) as TutorialItem[]
-      const token = localStorage.getItem('logicemb_token')
-      if (!token) throw new Error('Admin session expired. Please sign in again.')
-      setMigrating(true)
-      let imported = 0
-      let alreadyPresent = 0
-      for (const item of legacy) {
-        try {
-          await createTutorial({
-            title: item.title,
-            slug: item.slug,
-            category: item.category,
-            categoryColor: item.categoryColor,
-            readTime: item.readTime,
-            author: item.author,
-            difficulty: item.difficulty,
-            image: item.image,
-            excerpt: item.excerpt,
-            content: item.content?.trim() || `${item.excerpt}\n\nKey takeaways:\n${(item.keyTakeaways ?? []).map((takeaway) => `• ${takeaway}`).join('\n')}`,
-            tags: item.tags ?? [],
-            keyTakeaways: item.keyTakeaways ?? [],
-            codeSnippet: item.codeSnippet,
-            is_published: true,
-          }, token)
-          imported += 1
-        } catch (error) {
-          if (error instanceof ApiError && error.status === 409) alreadyPresent += 1
-          else throw error
-        }
-      }
-      localStorage.removeItem('logicemb_tutorials')
-      setHasLegacyTutorials(false)
-      await loadTutorials()
-      showToast(`Imported ${imported} tutorials${alreadyPresent ? `; skipped ${alreadyPresent} existing` : ''}`, 'success')
-    } catch (error) {
-      showToast(error instanceof Error ? error.message : 'Tutorial migration failed', 'error')
-    } finally {
-      setMigrating(false)
     }
   }
 
@@ -192,18 +143,7 @@ export default function TutorialsPage() {
           <h1 className="text-2xl font-bold text-[#071A30]">All Tutorials</h1>
           <p className="text-sm text-gray-500 mt-1">Manage your tutorial content</p>
         </div>
-        <div className="flex items-center gap-2">
-          {hasLegacyTutorials && (
-            <button
-              type="button"
-              onClick={migrateLegacyTutorials}
-              disabled={migrating}
-              className="flex items-center gap-2 px-4 py-2 border border-gray-300 text-gray-700 rounded-lg text-sm font-normal hover:bg-gray-50 disabled:opacity-60"
-            >
-              <Upload size={17} />
-              {migrating ? 'Importing...' : 'Import browser tutorials'}
-            </button>
-          )}
+        <div>
           <Link
             href="/admin/tutorials/add"
             className="flex items-center gap-2 px-4 py-2 bg-[#E65100] text-white rounded-lg text-sm font-normal hover:bg-[#BF360C] transition-colors"

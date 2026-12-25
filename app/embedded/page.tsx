@@ -1,112 +1,29 @@
 import Image from 'next/image'
 import Link from 'next/link'
-import { ArrowRight, Cpu, Zap, BookOpen, Code2, Download, Wrench, Settings, RefreshCw, Radio, Monitor, Plug, Hammer, Link2, GraduationCap } from 'lucide-react'
+import { ArrowRight, Cpu, Zap, BookOpen, Code2, Download, GraduationCap } from 'lucide-react'
+import { BASE_URL } from '@/lib/api-client'
+import type { TutorialItem } from '@/lib/tutorials-data'
+import type { CourseResponse } from '@/lib/api/courses'
+import type { CategoryResponse } from '@/lib/api/categories'
 
-const EMBEDDED_TOPICS = [
-  { id: 1, title: 'STM32 Microcontrollers', icon: Wrench, articles: 28, color: 'bg-blue-50' },
-  { id: 2, title: 'ARM Cortex-M Programming', icon: Settings, articles: 22, color: 'bg-green-50' },
-  { id: 3, title: 'FreeRTOS & RTOS', icon: RefreshCw, articles: 18, color: 'bg-purple-50' },
-  { id: 4, title: 'ESP32 & IoT', icon: Radio, articles: 25, color: 'bg-orange-50' },
-  { id: 5, title: 'Bare-Metal Programming', icon: Monitor, articles: 15, color: 'bg-red-50' },
-  { id: 6, title: 'UART, SPI, I2C Protocols', icon: Plug, articles: 20, color: 'bg-yellow-50' },
-  { id: 7, title: 'Firmware Development', icon: Hammer, articles: 24, color: 'bg-indigo-50' },
-  { id: 8, title: 'Hardware Interfacing', icon: Link2, articles: 19, color: 'bg-pink-50' },
-]
+async function getList<T>(path: string): Promise<T[]> {
+  if (!BASE_URL) return []
+  try {
+    const response = await fetch(`${BASE_URL}${path}`, { next: { revalidate: 60 } })
+    return response.ok ? await response.json() : []
+  } catch { return [] }
+}
 
-const EMBEDDED_ARTICLES = [
-  {
-    id: 1,
-    category: 'STM32',
-    categoryColor: 'bg-blue-100 text-blue-700',
-    title: 'Getting Started with STM32: Complete GPIO Programming Guide',
-    excerpt: 'Learn how to configure GPIO pins, read inputs, and control outputs on STM32 microcontrollers using HAL and register-level programming.',
-    difficulty: 'Beginner',
-    difficultyColor: 'bg-green-100 text-green-700',
-    readTime: '12 min read',
-  },
-  {
-    id: 2,
-    category: 'ARM Cortex',
-    categoryColor: 'bg-purple-100 text-purple-700',
-    title: 'Understanding ARM Cortex-M Architecture and Memory Map',
-    excerpt: 'Deep dive into ARM Cortex-M processor architecture, register structure, and memory organization for embedded systems.',
-    difficulty: 'Intermediate',
-    difficultyColor: 'bg-blue-100 text-blue-700',
-    readTime: '15 min read',
-  },
-  {
-    id: 3,
-    category: 'FreeRTOS',
-    categoryColor: 'bg-orange-100 text-orange-700',
-    title: 'FreeRTOS Task Management and Scheduling',
-    excerpt: 'Master task creation, priorities, and scheduling in FreeRTOS for real-time embedded applications.',
-    difficulty: 'Advanced',
-    difficultyColor: 'bg-orange-100 text-orange-700',
-    readTime: '18 min read',
-  },
-  {
-    id: 4,
-    category: 'ESP32',
-    categoryColor: 'bg-green-100 text-green-700',
-    title: 'ESP32 WiFi and Bluetooth Programming Tutorial',
-    excerpt: 'Complete guide to using ESP32 wireless capabilities with practical examples and code snippets.',
-    difficulty: 'Intermediate',
-    difficultyColor: 'bg-blue-100 text-blue-700',
-    readTime: '14 min read',
-  },
-  {
-    id: 5,
-    category: 'Protocols',
-    categoryColor: 'bg-yellow-100 text-yellow-700',
-    title: 'UART Communication Protocol: Implementation and Debugging',
-    excerpt: 'Learn UART fundamentals, configuration, data transmission, and common debugging techniques.',
-    difficulty: 'Beginner',
-    difficultyColor: 'bg-green-100 text-green-700',
-    readTime: '10 min read',
-  },
-  {
-    id: 6,
-    category: 'Bare-Metal',
-    categoryColor: 'bg-red-100 text-red-700',
-    title: 'Bare-Metal C Programming for Embedded Systems',
-    excerpt: 'Write firmware without operating systems - startup code, linker scripts, and memory management.',
-    difficulty: 'Advanced',
-    difficultyColor: 'bg-orange-100 text-orange-700',
-    readTime: '20 min read',
-  },
-]
-
-const EMBEDDED_COURSES = [
-  {
-    id: 1,
-    icon: GraduationCap,
-    title: 'Complete STM32 Embedded Systems Course',
-    description: 'From basics to advanced topics - GPIO, timers, interrupts, DMA, and real-world projects.',
-    lessons: '42 Lessons',
-    duration: '8 hours',
-    level: 'Beginner to Advanced',
-  },
-  {
-    id: 2,
-    icon: Zap,
-    title: 'ARM Cortex-M Programming Masterclass',
-    description: 'Master ARM architecture, assembly language, and low-level programming techniques.',
-    lessons: '35 Lessons',
-    duration: '6 hours',
-    level: 'Intermediate',
-  },
-  {
-    id: 3,
-    icon: RefreshCw,
-    title: 'Real-Time Operating Systems (RTOS) with FreeRTOS',
-    description: 'Learn task management, semaphores, queues, and multitasking in embedded systems.',
-    lessons: '28 Lessons',
-    duration: '5 hours',
-    level: 'Advanced',
-  },
-]
-
-export default function EmbeddedPage() {
+export default async function EmbeddedPage() {
+  const [coursesData, allTutorials, categories] = await Promise.all([
+    getList<CourseResponse>('/courses/'),
+    getList<TutorialItem>('/tutorials'),
+    getList<CategoryResponse>('/categories'),
+  ])
+  const embeddedCategoryIds = new Set(categories.filter((category) => /embedded|electronics|microcontroller|firmware/i.test(category.name)).map((category) => category.id))
+  const courses = coursesData.filter((course) => course.category_id != null && embeddedCategoryIds.has(course.category_id))
+  const articles = allTutorials.filter((tutorial) => ['Embedded C', 'Electronics', 'Microcontrollers'].includes(tutorial.category))
+  const topics = Array.from(new Set(articles.map((tutorial) => tutorial.category)))
   return (
     <div className="w-full bg-white">
       {/* Hero Section */}
@@ -146,15 +63,15 @@ export default function EmbeddedPage() {
         <div className="max-w-[1280px] mx-auto px-6">
           <h2 className="text-2xl font-bold text-[#071A30] mb-8">Embedded Systems Topics</h2>
           <div className="grid grid-cols-2 sm:grid-cols-4 gap-4">
-            {EMBEDDED_TOPICS.map((topic) => (
+            {topics.map((topic) => (
               <Link
-                key={topic.id}
-                href={`/embedded/${topic.id}`}
-                className={`p-5 rounded-lg border border-gray-200 hover:border-[#FF9418] hover:shadow-md transition-all ${topic.color}`}
+                key={topic}
+                href={`/tutorials?category=${encodeURIComponent(topic)}`}
+                className="p-5 rounded-lg border border-gray-200 bg-blue-50 hover:border-[#FF9418] hover:shadow-md transition-all"
               >
-                {(() => { const IconComponent = topic.icon; return <IconComponent size={40} className="text-[#FF9418] mb-2" /> })()}
-                <h3 className="font-bold text-[#071A30] text-sm mb-1">{topic.title}</h3>
-                <p className="text-xs text-gray-500">{topic.articles} Articles</p>
+                <Code2 size={40} className="text-[#FF9418] mb-2" />
+                <h3 className="font-bold text-[#071A30] text-sm mb-1">{topic}</h3>
+                <p className="text-xs text-gray-500">Browse related tutorials</p>
               </Link>
             ))}
           </div>
@@ -167,7 +84,7 @@ export default function EmbeddedPage() {
           <div className="flex items-center justify-between mb-8">
             <h2 className="text-2xl font-bold text-[#071A30]">Latest Embedded Tutorials</h2>
             <Link
-              href="/embedded/tutorials"
+              href="/tutorials?category=Embedded%20C"
               className="text-sm font-normal text-[#FF9418] hover:underline flex items-center gap-1"
             >
               View All <ArrowRight size={16} />
@@ -175,17 +92,17 @@ export default function EmbeddedPage() {
           </div>
 
           <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-5">
-            {EMBEDDED_ARTICLES.map((article) => (
+            {articles.map((article) => (
               <Link
                 key={article.id}
-                href={`/embedded/article/${article.id}`}
+                href={`/tutorials/${article.slug}`}
                 className="bg-white border border-gray-200 rounded-lg p-5 hover:shadow-md hover:border-[#FF9418] transition-all"
               >
                 <div className="flex items-center gap-2 mb-3">
-                  <span className={`text-xs px-2 py-0.5 rounded-full font-normal ${article.categoryColor}`}>
+                  <span className="text-xs px-2 py-0.5 rounded-full font-normal bg-blue-100 text-blue-700">
                     {article.category}
                   </span>
-                  <span className={`text-xs px-2 py-0.5 rounded-full font-normal ${article.difficultyColor}`}>
+                  <span className="text-xs px-2 py-0.5 rounded-full font-normal bg-orange-100 text-orange-700">
                     {article.difficulty}
                   </span>
                 </div>
@@ -201,6 +118,7 @@ export default function EmbeddedPage() {
                 </div>
               </Link>
             ))}
+            {articles.length === 0 && <p className="col-span-full rounded-lg border border-dashed border-gray-300 p-8 text-center text-sm text-gray-500">Published embedded tutorials will appear here.</p>}
           </div>
         </div>
       </section>
@@ -210,13 +128,13 @@ export default function EmbeddedPage() {
         <div className="max-w-[1280px] mx-auto px-6">
           <h2 className="text-2xl font-bold text-[#071A30] mb-8">Featured Embedded Courses</h2>
           <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-5">
-            {EMBEDDED_COURSES.map((course) => (
+            {courses.map((course) => (
               <div
                 key={course.id}
                 className="bg-white border border-gray-200 rounded-lg overflow-hidden hover:shadow-md hover:border-[#FF9418] transition-all"
               >
                 <div className="h-32 bg-gradient-to-br from-blue-50 to-indigo-100 flex items-center justify-center border-b border-gray-100">
-                  {(() => { const IconComponent = course.icon; return <IconComponent size={64} className="text-[#FF9418]" /> })()}
+                  <GraduationCap size={64} className="text-[#FF9418]" />
                 </div>
                 <div className="p-5 space-y-3">
                   <h3 className="text-base font-bold text-[#071A30] leading-snug">
@@ -228,26 +146,27 @@ export default function EmbeddedPage() {
                   <div className="flex flex-wrap gap-2 text-xs text-gray-500">
                     <span className="flex items-center gap-1">
                       <BookOpen size={12} />
-                      {course.lessons}
+                      {course.price === 0 ? 'Free' : `₹${Number(course.price).toLocaleString('en-IN')}`}
                     </span>
                     <span>•</span>
                     <span className="flex items-center gap-1">
                       <Zap size={12} />
-                      {course.duration}
+                      {categories.find((category) => category.id === course.category_id)?.name ?? 'Course'}
                     </span>
                   </div>
                   <div className="text-xs text-gray-500 bg-blue-50 px-2 py-1 rounded inline-block">
-                    {course.level}
+                    {course.slug}
                   </div>
                   <Link
-                    href={`/courses/embedded/${course.id}`}
+                    href={`/courses/${course.id}`}
                     className="block w-full px-4 py-2 bg-[#FF9418] text-white text-sm font-normal text-center rounded hover:bg-[#E58110] transition-colors mt-3"
                   >
-                    Enroll Free
+                    View Course
                   </Link>
                 </div>
               </div>
             ))}
+            {courses.length === 0 && <p className="col-span-full rounded-lg border border-dashed border-gray-300 p-8 text-center text-sm text-gray-500">Published embedded courses will appear here.</p>}
           </div>
         </div>
       </section>

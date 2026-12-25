@@ -39,6 +39,7 @@ def create_chapter(db: Session, course_id: int, data: ChapterCreate):
         title=data.title,
         description=data.description,
         order=data.order,
+        is_published=data.is_published,
     )
 
     db.add(chapter)

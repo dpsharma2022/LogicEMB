@@ -5,6 +5,8 @@ import { useState, useEffect } from 'react'
 import Link from 'next/link'
 import { Search, Clock, BookOpen, FileText, ArrowRight } from 'lucide-react'
 import { getPublishedTutorials } from '@/lib/api/tutorials'
+import { getCourses } from '@/lib/api/courses'
+import { getCategories } from '@/lib/api/categories'
 
 type SearchResult = {
   id: string
@@ -63,29 +65,23 @@ export default function SearchPage() {
         console.error('Error fetching tutorials:', error)
       }
 
-      // Search courses (fetch from API)
+      // Search the same published catalogue used by the courses page.
       try {
-        const response = await fetch('/api/courses')
-        if (response.ok) {
-          const data = await response.json()
-          data.courses?.forEach((course: any) => {
-            if (
-              course.title?.toLowerCase().includes(searchLower) ||
-              course.description?.toLowerCase().includes(searchLower) ||
-              course.category?.toLowerCase().includes(searchLower)
-            ) {
-              foundResults.push({
-                id: course.id.toString(),
-                type: 'course',
-                title: course.title,
-                description: course.description,
-                url: `/courses/${course.id}`,
-                category: course.category || 'Course',
-                level: course.level,
-              })
-            }
-          })
-        }
+        const [courses, categories] = await Promise.all([getCourses(), getCategories()])
+        courses.forEach((course) => {
+          const category = categories.find((item) => item.id === course.category_id)?.name ?? 'Course'
+          if (course.title.toLowerCase().includes(searchLower) ||
+            (course.description ?? '').toLowerCase().includes(searchLower) || category.toLowerCase().includes(searchLower)) {
+            foundResults.push({
+              id: String(course.id),
+              type: 'course',
+              title: course.title,
+              description: course.description ?? '',
+              url: `/courses/${course.id}`,
+              category,
+            })
+          }
+        })
       } catch (error) {
         console.error('Error fetching courses:', error)
       }

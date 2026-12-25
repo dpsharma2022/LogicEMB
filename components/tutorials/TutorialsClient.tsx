@@ -9,7 +9,6 @@ import {
   BookOpen,
   CheckCircle2,
   ArrowRight,
-  Download,
   Terminal,
   Cpu,
   Layers,
@@ -17,18 +16,7 @@ import {
   Calendar,
   User
 } from 'lucide-react'
-import { CHEAT_SHEETS } from '@/lib/tutorials-data'
 import type { TutorialItem } from '@/lib/tutorials-data'
-
-const TUTORIAL_CATEGORIES = [
-  'All',
-  'PCB Design',
-  'Embedded C',
-  'Python',
-  'Electronics',
-  'Microcontrollers',
-  'JavaScript'
-]
 
 const DIFFICULTIES = ['All Levels', 'Beginner', 'Intermediate', 'Advanced']
 
@@ -43,7 +31,8 @@ export default function TutorialsClient({
   initialDifficulty?: string
   initialQuery?: string
 }) {
-  const [selectedCategory, setSelectedCategory] = useState(TUTORIAL_CATEGORIES.includes(initialCategory) ? initialCategory : 'All')
+  const categories = ['All', ...Array.from(new Set(tutorials.map((tutorial) => tutorial.category)))]
+  const [selectedCategory, setSelectedCategory] = useState(categories.includes(initialCategory) ? initialCategory : 'All')
   const [selectedDifficulty, setSelectedDifficulty] = useState(DIFFICULTIES.includes(initialDifficulty) ? initialDifficulty : 'All Levels')
   const [searchQuery, setSearchQuery] = useState(initialQuery)
 
@@ -105,7 +94,7 @@ export default function TutorialsClient({
           <div className="flex flex-col sm:flex-row gap-4 items-stretch sm:items-center justify-between">
             {/* Category Pills */}
             <div className="flex items-center gap-2 overflow-x-auto pb-2 sm:pb-0 scrollbar-none">
-              {TUTORIAL_CATEGORIES.map((cat) => (
+              {categories.map((cat) => (
                 <button
                   key={cat}
                   onClick={() => setSelectedCategory(cat)}
@@ -265,54 +254,6 @@ export default function TutorialsClient({
         </div>
       </section>
 
-      {/* ========================================================================= */}
-      {/* QUICK CHEAT SHEETS SECTION                                                */}
-      {/* ========================================================================= */}
-      <section className="py-14 bg-white border-t border-gray-200">
-        <div className="max-w-[1280px] mx-auto px-6">
-          <div className="flex items-center justify-between mb-8">
-            <div>
-              <h2 className="text-2xl font-bold text-[#071A30]">
-                Engineering Cheat Sheets & Quick Lookups
-              </h2>
-              <p className="text-xs text-gray-500 mt-1">
-                Pocket references, pinout tables, and rule-of-thumb cheat sheets for hardware developers.
-              </p>
-            </div>
-          </div>
-
-          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-5">
-            {CHEAT_SHEETS.map((cs) => (
-              <div
-                key={cs.id}
-                className="bg-gray-50 border border-gray-200 rounded-xl p-5 hover:border-[#E65100] hover:shadow-md transition-all flex flex-col justify-between"
-              >
-                <div>
-                  <span className="text-[10px] font-bold uppercase text-[#E65100] tracking-wider mb-2 inline-block">
-                    {cs.category}
-                  </span>
-                  <h3 className="font-bold text-sm text-[#071A30] leading-snug mb-2">
-                    {cs.title}
-                  </h3>
-                  <p className="text-xs text-gray-600 leading-relaxed mb-4">
-                    {cs.description}
-                  </p>
-                </div>
-                <div className="flex items-center justify-between text-xs pt-3 border-t border-gray-200/60 text-gray-500">
-                  <span>{cs.downloadCount}</span>
-                  <button
-                    type="button"
-                    className="flex items-center gap-1 text-[#E65100] font-normal hover:underline"
-                  >
-                    <Download size={13} />
-                    <span>View</span>
-                  </button>
-                </div>
-              </div>
-            ))}
-          </div>
-        </div>
-      </section>
     </div>
   )
 }

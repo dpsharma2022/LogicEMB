@@ -15,7 +15,7 @@ const config: Config = {
           hover: '#BF360C',
         },
         gray: {
-          50: '#F9FAFB',
+          50: '#F9FAFB', 
           100: '#F3F4F6',
           200: '#E5E7EB',
           300: '#D1D5DB',
@@ -24,7 +24,7 @@ const config: Config = {
           600: '#4B5563',
           700: '#374151',
           800: '#1F2937',
-          900: '#111827',
+          900: '#111827', 
         },
       },
       fontFamily: {

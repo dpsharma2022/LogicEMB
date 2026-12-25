@@ -1,109 +1,29 @@
 import Image from 'next/image'
 import Link from 'next/link'
 import { ArrowRight, Code2, Zap, BookOpen, Terminal, Download } from 'lucide-react'
+import { BASE_URL } from '@/lib/api-client'
+import type { TutorialItem } from '@/lib/tutorials-data'
+import type { CourseResponse } from '@/lib/api/courses'
+import type { CategoryResponse } from '@/lib/api/categories'
 
-const PYTHON_TOPICS = [
-  { id: 1, title: 'Python Basics', articles: 32, color: 'bg-green-50' },
-  { id: 2, title: 'Hardware Automation', articles: 24, color: 'bg-blue-50' },
-  { id: 3, title: 'PySerial & UART', articles: 18, color: 'bg-purple-50' },
-  { id: 4, title: 'PyVISA & Instruments', articles: 20, color: 'bg-orange-50' },
-  { id: 5, title: 'Data Analysis', articles: 28, color: 'bg-red-50' },
-  { id: 6, title: 'Raspberry Pi', articles: 22, color: 'bg-pink-50' },
-  { id: 7, title: 'MicroPython', articles: 16, color: 'bg-yellow-50' },
-  { id: 8, title: 'GUI with Tkinter', articles: 15, color: 'bg-indigo-50' },
-]
+async function getList<T>(path: string): Promise<T[]> {
+  if (!BASE_URL) return []
+  try {
+    const response = await fetch(`${BASE_URL}${path}`, { next: { revalidate: 60 } })
+    return response.ok ? await response.json() : []
+  } catch { return [] }
+}
 
-const PYTHON_ARTICLES = [
-  {
-    id: 1,
-    category: 'Python Basics',
-    categoryColor: 'bg-green-100 text-green-700',
-    title: 'Python Programming Fundamentals: Variables, Data Types, and Control Flow',
-    excerpt: 'Complete guide to Python basics covering variables, data types, operators, and control structures with practical examples.',
-    difficulty: 'Beginner',
-    difficultyColor: 'bg-green-100 text-green-700',
-    readTime: '10 min read',
-  },
-  {
-    id: 2,
-    category: 'PySerial',
-    categoryColor: 'bg-blue-100 text-blue-700',
-    title: 'Serial Communication with Python: PySerial Tutorial',
-    excerpt: 'Learn to communicate with microcontrollers and hardware devices using Python PySerial library.',
-    difficulty: 'Intermediate',
-    difficultyColor: 'bg-blue-100 text-blue-700',
-    readTime: '12 min read',
-  },
-  {
-    id: 3,
-    category: 'Hardware',
-    categoryColor: 'bg-purple-100 text-purple-700',
-    title: 'Automating Test Equipment with Python and PyVISA',
-    excerpt: 'Control oscilloscopes, multimeters, and power supplies programmatically using PyVISA and SCPI commands.',
-    difficulty: 'Advanced',
-    difficultyColor: 'bg-orange-100 text-orange-700',
-    readTime: '15 min read',
-  },
-  {
-    id: 4,
-    category: 'Raspberry Pi',
-    categoryColor: 'bg-pink-100 text-pink-700',
-    title: 'Getting Started with Raspberry Pi and Python GPIO',
-    excerpt: 'Control LEDs, read sensors, and interface with hardware using Python on Raspberry Pi.',
-    difficulty: 'Beginner',
-    difficultyColor: 'bg-green-100 text-green-700',
-    readTime: '11 min read',
-  },
-  {
-    id: 5,
-    category: 'Data Analysis',
-    categoryColor: 'bg-orange-100 text-orange-700',
-    title: 'Python Data Visualization with Matplotlib and Pandas',
-    excerpt: 'Analyze and visualize sensor data, test results, and measurements using Python libraries.',
-    difficulty: 'Intermediate',
-    difficultyColor: 'bg-blue-100 text-blue-700',
-    readTime: '14 min read',
-  },
-  {
-    id: 6,
-    category: 'MicroPython',
-    categoryColor: 'bg-yellow-100 text-yellow-700',
-    title: 'MicroPython on ESP32: Complete Programming Guide',
-    excerpt: 'Run Python directly on microcontrollers - setup, GPIO control, WiFi, and sensor interfacing.',
-    difficulty: 'Intermediate',
-    difficultyColor: 'bg-blue-100 text-blue-700',
-    readTime: '16 min read',
-  },
-]
-
-const PYTHON_COURSES = [
-  {
-    id: 1,
-    title: 'Python for Electronics Engineers',
-    description: 'Complete Python course focused on hardware automation, test scripting, and embedded systems.',
-    lessons: '38 Lessons',
-    duration: '7 hours',
-    level: 'Beginner to Intermediate',
-  },
-  {
-    id: 2,
-    title: 'Hardware Test Automation with Python',
-    description: 'Build automated test systems using Python, PyVISA, and industry-standard instruments.',
-    lessons: '30 Lessons',
-    duration: '5.5 hours',
-    level: 'Intermediate',
-  },
-  {
-    id: 3,
-    title: 'Raspberry Pi Projects with Python',
-    description: 'Learn IoT, home automation, and hardware interfacing with Raspberry Pi and Python.',
-    lessons: '25 Lessons',
-    duration: '4 hours',
-    level: 'Beginner',
-  },
-]
-
-export default function PythonPage() {
+export default async function PythonPage() {
+  const [allCourses, allTutorials, categories] = await Promise.all([
+    getList<CourseResponse>('/courses/'),
+    getList<TutorialItem>('/tutorials?category=Python'),
+    getList<CategoryResponse>('/categories'),
+  ])
+  const pythonCategoryIds = new Set(categories.filter((category) => /python/i.test(category.name)).map((category) => category.id))
+  const courses = allCourses.filter((course) => course.category_id != null && pythonCategoryIds.has(course.category_id))
+  const articles = allTutorials.filter((tutorial) => tutorial.category === 'Python')
+  const topics = Array.from(new Set(articles.map((tutorial) => tutorial.category)))
   return (
     <div className="w-full bg-white">
       {/* Hero Section */}
@@ -143,15 +63,15 @@ export default function PythonPage() {
         <div className="max-w-[1280px] mx-auto px-6">
           <h2 className="text-2xl font-bold text-[#071A30] mb-8">Python Topics</h2>
           <div className="grid grid-cols-2 sm:grid-cols-4 gap-4">
-            {PYTHON_TOPICS.map((topic) => (
+            {topics.map((topic) => (
               <Link
-                key={topic.id}
-                href={`/python/${topic.id}`}
-                className={`p-5 rounded-lg border border-gray-200 hover:border-[#FF9418] hover:shadow-md transition-all ${topic.color}`}
+                key={topic}
+                href={`/tutorials?category=${encodeURIComponent(topic)}`}
+                className="p-5 rounded-lg border border-gray-200 bg-green-50 hover:border-[#FF9418] hover:shadow-md transition-all"
               >
                 <span className="mb-3 flex h-11 w-11 items-center justify-center rounded-lg bg-white/80 text-[#E65100]"><Code2 size={21} aria-hidden="true" /></span>
-                <h3 className="font-bold text-[#071A30] text-sm mb-1">{topic.title}</h3>
-                <p className="text-xs text-gray-500">{topic.articles} Articles</p>
+                <h3 className="font-bold text-[#071A30] text-sm mb-1">{topic}</h3>
+                <p className="text-xs text-gray-500">Browse related tutorials</p>
               </Link>
             ))}
           </div>
@@ -164,7 +84,7 @@ export default function PythonPage() {
           <div className="flex items-center justify-between mb-8">
             <h2 className="text-2xl font-bold text-[#071A30]">Latest Python Tutorials</h2>
             <Link
-              href="/python/tutorials"
+              href="/tutorials?category=Python"
               className="text-sm font-normal text-[#FF9418] hover:underline flex items-center gap-1"
             >
               View All <ArrowRight size={16} />
@@ -172,17 +92,17 @@ export default function PythonPage() {
           </div>
 
           <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-5">
-            {PYTHON_ARTICLES.map((article) => (
+            {articles.map((article) => (
               <Link
                 key={article.id}
-                href={`/python/article/${article.id}`}
+                href={`/tutorials/${article.slug}`}
                 className="bg-white border border-gray-200 rounded-lg p-5 hover:shadow-md hover:border-[#FF9418] transition-all"
               >
                 <div className="flex items-center gap-2 mb-3">
-                  <span className={`text-xs px-2 py-0.5 rounded-full font-normal ${article.categoryColor}`}>
+                  <span className="text-xs px-2 py-0.5 rounded-full font-normal bg-green-100 text-green-700">
                     {article.category}
                   </span>
-                  <span className={`text-xs px-2 py-0.5 rounded-full font-normal ${article.difficultyColor}`}>
+                  <span className="text-xs px-2 py-0.5 rounded-full font-normal bg-blue-100 text-blue-700">
                     {article.difficulty}
                   </span>
                 </div>
@@ -198,6 +118,7 @@ export default function PythonPage() {
                 </div>
               </Link>
             ))}
+            {articles.length === 0 && <p className="col-span-full rounded-lg border border-dashed border-gray-300 p-8 text-center text-sm text-gray-500">Published Python tutorials will appear here.</p>}
           </div>
         </div>
       </section>
@@ -207,7 +128,7 @@ export default function PythonPage() {
         <div className="max-w-[1280px] mx-auto px-6">
           <h2 className="text-2xl font-bold text-[#071A30] mb-8">Featured Python Courses</h2>
           <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-5">
-            {PYTHON_COURSES.map((course) => (
+            {courses.map((course) => (
               <div
                 key={course.id}
                 className="bg-white border border-gray-200 rounded-lg overflow-hidden hover:shadow-md hover:border-[#FF9418] transition-all"
@@ -225,26 +146,27 @@ export default function PythonPage() {
                   <div className="flex flex-wrap gap-2 text-xs text-gray-500">
                     <span className="flex items-center gap-1">
                       <BookOpen size={12} />
-                      {course.lessons}
+                      {course.price === 0 ? 'Free' : `₹${Number(course.price).toLocaleString('en-IN')}`}
                     </span>
                     <span>•</span>
                     <span className="flex items-center gap-1">
                       <Zap size={12} />
-                      {course.duration}
+                      {categories.find((category) => category.id === course.category_id)?.name ?? 'Course'}
                     </span>
                   </div>
                   <div className="text-xs text-gray-500 bg-green-50 px-2 py-1 rounded inline-block">
-                    {course.level}
+                    {course.slug}
                   </div>
                   <Link
-                    href={`/courses/python/${course.id}`}
+                    href={`/courses/${course.id}`}
                     className="block w-full px-4 py-2 bg-[#FF9418] text-white text-sm font-normal text-center rounded hover:bg-[#E58110] transition-colors mt-3"
                   >
-                    Enroll Free
+                    View Course
                   </Link>
                 </div>
               </div>
             ))}
+            {courses.length === 0 && <p className="col-span-full rounded-lg border border-dashed border-gray-300 p-8 text-center text-sm text-gray-500">Published Python courses will appear here.</p>}
           </div>
         </div>
       </section>

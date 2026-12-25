@@ -4,7 +4,7 @@ from sqlalchemy.orm import Session
 from app.db.session import get_db
 from app.core.dependencies import get_current_user
 from app.models.user import User
-from app.models.course import Chapter
+from app.models.course import Chapter, Course
 from app.schemas.lesson import LessonCreate, LessonUpdate, LessonResponse
 from app.services import lesson_service
 
@@ -28,7 +28,18 @@ def list_lessons(
     chapter_id: int,
     db: Session = Depends(get_db)
 ):
-    return lesson_service.get_lessons(db, chapter_id)
+    chapter = db.get(Chapter, chapter_id)
+    if chapter is None:
+        raise HTTPException(status_code=404, detail="Chapter not found")
+    course = db.get(Course, chapter.course_id)
+    if course is None or not course.is_published or not chapter.is_published:
+        raise HTTPException(status_code=404, detail="Chapter not found")
+    return (
+        db.query(Lesson)
+        .filter(Lesson.chapter_id == chapter_id, Lesson.is_published.is_(True))
+        .order_by(Lesson.order)
+        .all()
+    )
 
 
 @router.get("/lessons/{lesson_id}", response_model=LessonResponse)

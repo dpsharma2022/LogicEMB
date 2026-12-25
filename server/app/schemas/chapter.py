@@ -6,6 +6,7 @@ class ChapterCreate(BaseModel):
     title: str = Field(min_length=3, max_length=255)
     description: str | None = None
     order: int = Field(default=1, ge=1)
+    is_published: bool = False
 
 
 class ChapterUpdate(BaseModel):

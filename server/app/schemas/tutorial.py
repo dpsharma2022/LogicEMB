@@ -5,7 +5,8 @@ from pydantic import BaseModel, ConfigDict, Field, computed_field
 
 
 TutorialCategory = Literal[
-    "PCB Design", "Embedded C", "Python", "Electronics", "Microcontrollers", "JavaScript"
+    "PCB Design", "Embedded C", "Python", "Electronics", "Microcontrollers", "JavaScript",
+    "C", "C++", "C#", "Java", "SQL",
 ]
 TutorialDifficulty = Literal["Beginner", "Intermediate", "Advanced"]
 

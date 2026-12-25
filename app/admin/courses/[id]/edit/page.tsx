@@ -7,13 +7,21 @@ import {
   FormInput,
   FormTextarea,
   FormSelect,
-  TagInput,
   ImagePreview,
   FormSection,
 } from '@/components/admin/FormComponents'
 import { useToast } from '@/components/admin/Toast'
-import { adminGetCourses, adminUpdateCourse } from '@/lib/api/admin-courses'
-import type { CourseModule } from '@/lib/admin/data-manager'
+import { adminGetCourses, adminGetCourseContent, adminReplaceCourseCurriculum, adminUpdateCourse } from '@/lib/api/admin-courses'
+import { getCategories, type CategoryResponse } from '@/lib/api/categories'
+
+interface CourseModule {
+  id?: number
+  title: string
+  duration: string
+  lessons: string[]
+  lessonIds?: number[]
+  lessonIdsByText?: Record<string, number>
+}
 
 export default function EditCoursePage() {
   const router = useRouter()
@@ -22,6 +30,7 @@ export default function EditCoursePage() {
   const [loading, setLoading] = useState(true)
   const [notFound, setNotFound] = useState(false)
   const [submitting, setSubmitting] = useState(false)
+  const [categories, setCategories] = useState<CategoryResponse[]>([])
 
   // API-driven fields
   const [courseId, setCourseId] = useState<number | null>(null)
@@ -32,26 +41,14 @@ export default function EditCoursePage() {
     price: '0',
     thumbnail_url: '',
     is_published: false,
-    // Frontend-only display fields (not persisted to backend)
     category: '',
-    level: '' as 'Beginner' | 'Intermediate' | 'Advanced' | '',
-    duration: '',
-    instructor: '',
-    instructorRole: '',
-    badge: 'FREE COURSE' as 'FREE COURSE' | 'SELF PACED',
-    enrolled: '',
-    bannerGradient: '',
-    bannerTitle: '',
-    bannerSubtitle: '',
-    bannerAccent: '',
-    prerequisites: [] as string[],
-    whatYouWillLearn: [] as string[],
     syllabus: [] as CourseModule[],
   })
 
   const [errors, setErrors] = useState<Record<string, string>>({})
 
   useEffect(() => {
+    getCategories().then(setCategories).catch(() => showToast('Could not load course categories', 'error'))
     const rawId = params.id as string
     const numericId = Number(rawId)
     if (isNaN(numericId)) {
@@ -60,8 +57,8 @@ export default function EditCoursePage() {
       return
     }
 
-    adminGetCourses()
-      .then((courses) => {
+    Promise.all([adminGetCourses(), adminGetCourseContent(numericId)])
+      .then(([courses, chapters]) => {
         const course = courses.find((c) => c.id === numericId)
         if (course) {
           setCourseId(course.id)
@@ -73,6 +70,20 @@ export default function EditCoursePage() {
             price: String(course.price ?? 0),
             thumbnail_url: course.thumbnail_url ?? '',
             is_published: course.is_published,
+            category: course.category_id == null ? '' : String(course.category_id),
+            syllabus: chapters.map(({ chapter, lessons }) => {
+              const lessonLines = lessons.map((lesson) => lesson.video_url
+                ? `${lesson.video_url} | ${lesson.title}`
+                : lesson.title)
+              return {
+                id: chapter.id,
+                title: chapter.title,
+                duration: chapter.description ?? '',
+                lessons: lessonLines,
+                lessonIds: lessons.map((lesson) => lesson.id),
+                lessonIdsByText: Object.fromEntries(lessonLines.map((line, index) => [line, lessons[index].id])),
+              }
+            }),
           }))
         } else {
           setNotFound(true)
@@ -118,9 +129,9 @@ export default function EditCoursePage() {
 
   const validate = () => {
     const newErrors: Record<string, string> = {}
-    if (!formData.title) newErrors.title = 'Title is required'
-    if (!formData.slug) newErrors.slug = 'Slug is required'
-    if (!formData.description) newErrors.description = 'Description is required'
+    if (formData.title.trim().length < 3) newErrors.title = 'Title must be at least 3 characters'
+    if (formData.slug.trim().length < 3) newErrors.slug = 'Slug must be at least 3 characters'
+    if (!formData.description.trim()) newErrors.description = 'Description is required'
     if (!Number.isFinite(Number(formData.price)) || Number(formData.price) < 0) newErrors.price = 'Enter a valid price (0 or more)'
     setErrors(newErrors)
     return Object.keys(newErrors).length === 0
@@ -142,7 +153,32 @@ export default function EditCoursePage() {
         description: formData.description,
         price: Number(formData.price),
         thumbnail_url: formData.thumbnail_url || undefined,
+        category_id: formData.category ? Number(formData.category) : null,
         is_published: formData.is_published,
+      })
+      const token = localStorage.getItem('logicemb_token')
+      if (!token) throw new Error('Admin session expired. Please sign in again.')
+      await adminReplaceCourseCurriculum(courseId, {
+        chapters: formData.syllabus.filter((module) => module.title.trim()).map((module, index) => ({
+          id: module.id,
+          title: module.title.trim(),
+          description: module.duration.trim() || null,
+          order: index + 1,
+          is_published: true,
+          lessons: module.lessons.map((line, lessonIndex) => {
+            const [candidateUrl, ...titleParts] = line.split('|')
+            const hasVideo = titleParts.length > 0 && /^https?:\/\//i.test(candidateUrl.trim())
+            return {
+              id: module.lessonIdsByText?.[line] ?? (module.lessons.length === module.lessonIds?.length ? module.lessonIds?.[lessonIndex] : undefined),
+              title: hasVideo ? (titleParts.join('|').trim() || `Lesson ${lessonIndex + 1}`) : line.trim(),
+              video_url: hasVideo ? candidateUrl.trim() : null,
+              duration_minutes: 0,
+              order: lessonIndex + 1,
+              is_free_preview: lessonIndex === 0,
+              is_published: true,
+            }
+          }).filter((lesson) => lesson.title.length >= 3),
+        })),
       })
       showToast('Course updated successfully', 'success')
       router.push('/admin/courses')
@@ -194,27 +230,8 @@ export default function EditCoursePage() {
             value={formData.category}
             onChange={(category) => setFormData((prev) => ({ ...prev, category }))}
             options={[
-              { value: 'PCB Design', label: 'PCB Design' },
-              { value: 'Embedded Systems', label: 'Embedded Systems' },
-              { value: 'Python', label: 'Python' },
-              { value: 'Electronics', label: 'Electronics' },
-              { value: 'Microcontrollers', label: 'Microcontrollers' },
-              { value: 'IoT', label: 'IoT' },
-            ]}
-          />
-          <FormSelect
-            label="Level"
-            value={formData.level}
-            onChange={(level) =>
-              setFormData((prev) => ({
-                ...prev,
-                level: level as 'Beginner' | 'Intermediate' | 'Advanced' | '',
-              }))
-            }
-            options={[
-              { value: 'Beginner', label: 'Beginner' },
-              { value: 'Intermediate', label: 'Intermediate' },
-              { value: 'Advanced', label: 'Advanced' },
+              { value: '', label: 'Uncategorized' },
+              ...categories.map((category) => ({ value: String(category.id), label: category.name })),
             ]}
           />
         </div>
@@ -229,47 +246,9 @@ export default function EditCoursePage() {
       </FormSection>
 
       <FormSection title="Course Details">
-        <FormInput label="Course Fee (₹)" type="number" value={formData.price}
+        <FormInput label="Course Fee (Rs.)" type="number" value={formData.price}
           onChange={(price) => setFormData((prev) => ({ ...prev, price }))}
           placeholder="0 for free course" error={errors.price} />
-        <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-          <FormInput
-            label="Duration"
-            value={formData.duration}
-            onChange={(duration) => setFormData((prev) => ({ ...prev, duration }))}
-          />
-          <FormInput
-            label="Instructor"
-            value={formData.instructor}
-            onChange={(instructor) => setFormData((prev) => ({ ...prev, instructor }))}
-          />
-        </div>
-        <FormInput
-          label="Instructor Role"
-          value={formData.instructorRole}
-          onChange={(instructorRole) => setFormData((prev) => ({ ...prev, instructorRole }))}
-        />
-        <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-          <FormSelect
-            label="Badge"
-            value={formData.badge}
-            onChange={(badge) =>
-              setFormData((prev) => ({
-                ...prev,
-                badge: badge as 'FREE COURSE' | 'SELF PACED',
-              }))
-            }
-            options={[
-              { value: 'FREE COURSE', label: 'Free Course' },
-              { value: 'SELF PACED', label: 'Self Paced' },
-            ]}
-          />
-          <FormInput
-            label="Enrolled"
-            value={formData.enrolled}
-            onChange={(enrolled) => setFormData((prev) => ({ ...prev, enrolled }))}
-          />
-        </div>
       </FormSection>
 
       <FormSection title="Media">
@@ -277,19 +256,6 @@ export default function EditCoursePage() {
           label="Course Image"
           imageUrl={formData.thumbnail_url}
           onChange={(thumbnail_url) => setFormData((prev) => ({ ...prev, thumbnail_url }))}
-        />
-      </FormSection>
-
-      <FormSection title="Learning Objectives">
-        <TagInput
-          label="Prerequisites"
-          tags={formData.prerequisites}
-          onChange={(prerequisites) => setFormData((prev) => ({ ...prev, prerequisites }))}
-        />
-        <TagInput
-          label="What You Will Learn"
-          tags={formData.whatYouWillLearn}
-          onChange={(whatYouWillLearn) => setFormData((prev) => ({ ...prev, whatYouWillLearn }))}
         />
       </FormSection>
 

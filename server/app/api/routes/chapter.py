@@ -28,7 +28,15 @@ def list_chapters(
     course_id: int,
     db: Session = Depends(get_db)
 ):
-    return chapter_service.get_chapters(db, course_id)
+    course = db.get(Course, course_id)
+    if course is None or not course.is_published:
+        raise HTTPException(status_code=404, detail="Course not found")
+    return (
+        db.query(Chapter)
+        .filter(Chapter.course_id == course_id, Chapter.is_published.is_(True))
+        .order_by(Chapter.order)
+        .all()
+    )
 
 
 @router.get("/chapters/{chapter_id}", response_model=ChapterResponse)

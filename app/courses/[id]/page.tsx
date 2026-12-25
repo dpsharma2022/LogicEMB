@@ -1,100 +1,40 @@
 'use client'
 
-import { notFound, useRouter } from 'next/navigation'
+import { useRouter } from 'next/navigation'
 import { useState, useEffect } from 'react'
 import Link from 'next/link'
-import {
-  BookOpen,
-  Clock,
-  BarChart2,
-  CheckCircle2,
-  PlayCircle,
-  Users,
-  Award,
-  Share2,
-  ChevronDown,
-  ChevronRight,
-  Star,
-  Code,
-  Lightbulb,
-  Target,
-  FileText,
-  User,
-  TrendingUp
-} from 'lucide-react'
-import {
-  getCourseById,
-  getChapters,
-  getLessons,
-  CourseResponse,
-  ChapterResponse,
-  LessonResponse,
-} from '@/lib/api/courses'
+import { BookOpen, Clock, PlayCircle, Award, Share2, ChevronDown, ChevronRight, Target, FileText } from 'lucide-react'
+import { getCourseById, getChapters, getLessons, type CourseResponse, type ChapterResponse, type LessonResponse } from '@/lib/api/courses'
+import { getCategories } from '@/lib/api/categories'
 import { useAuth } from '@/lib/contexts/auth-context'
 
-interface SyllabusModule {
-  title: string
-  duration: string
-  lessons: string[]
-}
-
+interface SyllabusModule { title: string; duration: string; lessons: string[] }
 interface CourseDisplay {
-  id: string
-  title: string
-  description: string
-  category: string
-  badge: string
-  rating: string
-  reviewsCount: string
-  enrolled: string
-  duration: string
-  modulesCount: number
-  level: string
-  instructor: string
-  instructorRole: string
-  bannerGradient: string
-  prerequisites: string[]
-  whatYouWillLearn: string[]
-  syllabus: SyllabusModule[]
-  price: number
+  id: string; title: string; description: string; category: string; badge: string;
+  modulesCount: number; lessonsCount: number; bannerGradient: string;
+  syllabus: SyllabusModule[]; price: number
 }
 
 function mapApiToCourseDisplay(
-  course: CourseResponse,
-  chapters: ChapterResponse[],
-  lessonsMap: Record<number, LessonResponse[]>
+  course: CourseResponse, chapters: ChapterResponse[], lessonsMap: Record<number, LessonResponse[]>, category: string,
 ): CourseDisplay {
-  const syllabus: SyllabusModule[] = chapters.map((ch) => ({
-    title: ch.title,
-    duration: '',
-    lessons: (lessonsMap[ch.id] ?? []).map((l) => l.title),
-  }))
-
   return {
-    id: course.id.toString(),
-    title: course.title,
-    description: course.description ?? '',
-    category: 'Electronics',
-    badge: course.price === 0 ? 'FREE COURSE' : `₹${course.price.toLocaleString('en-IN')}`,
-    rating: '—',
-    reviewsCount: '0',
-    enrolled: 'Enroll Free',
-    duration: 'Self-Paced',
+    id: String(course.id), title: course.title, description: course.description ?? '', category,
+    badge: course.price === 0 ? 'FREE COURSE' : `Rs. ${course.price.toLocaleString('en-IN')}`,
     modulesCount: chapters.length,
-    level: 'Beginner',
-    instructor: 'LogicEMB Team',
-    instructorRole: 'Instructor',
+    lessonsCount: Object.values(lessonsMap).reduce((total, lessons) => total + lessons.length, 0),
     bannerGradient: 'linear-gradient(to right bottom, rgb(70, 100, 180), rgb(130, 160, 230))',
-    prerequisites: [],
-    whatYouWillLearn: [],
-    syllabus,
+    syllabus: chapters.map((chapter) => ({
+      title: chapter.title, duration: chapter.description ?? '',
+      lessons: (lessonsMap[chapter.id] ?? []).map((lesson) => lesson.title),
+    })),
     price: course.price,
   }
 }
 
 export default function CourseDetailPage({ params }: { params: { id: string } }) {
   const numericId = Number(params.id)
-  const isLegacySlug = isNaN(numericId)
+  const isLegacySlug = Number.isNaN(numericId)
   const { user, token, isLoading: authLoading } = useAuth()
   const router = useRouter()
 
@@ -107,15 +47,17 @@ export default function CourseDetailPage({ params }: { params: { id: string } })
   useEffect(() => {
     if (isLegacySlug) {
       // Legacy slug IDs like 'cc-01' have no backend route — show 404
-      notFound()
+      setFetchError('Course not found.')
+      setLoading(false)
       return
     }
 
     async function load() {
       try {
-        const [courseData, chaptersData] = await Promise.all([
+        const [courseData, chaptersData, categories] = await Promise.all([
           getCourseById(numericId),
           getChapters(numericId),
+          getCategories(),
         ])
 
         // Fetch lessons for all chapters in parallel
@@ -131,11 +73,13 @@ export default function CourseDetailPage({ params }: { params: { id: string } })
         )
         const lessonsMap: Record<number, LessonResponse[]> = Object.fromEntries(lessonEntries)
 
-        setCourse(mapApiToCourseDisplay(courseData, chaptersData, lessonsMap))
+        const category = categories.find((item) => item.id === courseData.category_id)?.name ?? 'Course'
+        setCourse(mapApiToCourseDisplay(courseData, chaptersData, lessonsMap, category))
       } catch (err: unknown) {
         const e = err as { status?: number; message?: string }
         if (e?.status === 404) {
-          notFound()
+          setFetchError('Course not found.')
+        setLoading(false)
         } else {
           setFetchError(e?.message ?? 'Failed to load course.')
         }
@@ -187,7 +131,7 @@ export default function CourseDetailPage({ params }: { params: { id: string } })
   }
 
   if (!course) {
-    notFound()
+    return null
   }
 
   return (
@@ -215,21 +159,11 @@ export default function CourseDetailPage({ params }: { params: { id: string } })
               {course.description}
             </p>
             <div className="flex flex-wrap items-center gap-4 mt-5 text-sm text-white/90">
-              <span className="flex items-center gap-1.5">
-                <Star size={16} className="fill-yellow-400 text-yellow-400" />
-                <strong>{course.rating}</strong>
-                {course.reviewsCount !== '0' && <span>({course.reviewsCount} reviews)</span>}
-              </span>
-              <span>•</span>
-              <span className="flex items-center gap-1.5">
-                <Users size={16} />
-                {course.enrolled}
-              </span>
-              <span>•</span>
-              <span className="flex items-center gap-1.5">
-                <Clock size={16} />
-                {course.duration}
-              </span>
+              <span>{course.price === 0 ? 'Free' : `Rs. ${course.price.toLocaleString('en-IN')}`}</span>
+              <span>?</span>
+              <span className="flex items-center gap-1.5"><BookOpen size={16} />{course.modulesCount} modules</span>
+              <span>?</span>
+              <span className="flex items-center gap-1.5"><PlayCircle size={16} />{course.lessonsCount} lessons</span>
             </div>
           </div>
         </div>
@@ -259,19 +193,6 @@ export default function CourseDetailPage({ params }: { params: { id: string } })
                   <Target size={16} />
                   Overview
                 </button>
-                {course.whatYouWillLearn.length > 0 && (
-                  <button
-                    onClick={() => scrollToSection('what-you-learn')}
-                    className={`w-full text-left px-3 py-2.5 rounded-lg text-sm font-normal transition-colors flex items-center gap-2 ${
-                      activeSection === 'what-you-learn'
-                        ? 'bg-[#E65100] text-white'
-                        : 'text-gray-700 hover:bg-gray-100'
-                    }`}
-                  >
-                    <Lightbulb size={16} />
-                    What You&apos;ll Learn
-                  </button>
-                )}
                 {course.syllabus.length > 0 && (
                   <button
                     onClick={() => scrollToSection('syllabus')}
@@ -285,30 +206,6 @@ export default function CourseDetailPage({ params }: { params: { id: string } })
                     Course Syllabus
                   </button>
                 )}
-                {course.prerequisites.length > 0 && (
-                  <button
-                    onClick={() => scrollToSection('prerequisites')}
-                    className={`w-full text-left px-3 py-2.5 rounded-lg text-sm font-normal transition-colors flex items-center gap-2 ${
-                      activeSection === 'prerequisites'
-                        ? 'bg-[#E65100] text-white'
-                        : 'text-gray-700 hover:bg-gray-100'
-                    }`}
-                  >
-                    <CheckCircle2 size={16} />
-                    Prerequisites
-                  </button>
-                )}
-                <button
-                  onClick={() => scrollToSection('instructor')}
-                  className={`w-full text-left px-3 py-2.5 rounded-lg text-sm font-normal transition-colors flex items-center gap-2 ${
-                    activeSection === 'instructor'
-                      ? 'bg-[#E65100] text-white'
-                      : 'text-gray-700 hover:bg-gray-100'
-                  }`}
-                >
-                  <User size={16} />
-                  Instructor
-                </button>
               </nav>
 
               {/* Enroll CTA in Sidebar */}
@@ -352,58 +249,30 @@ export default function CourseDetailPage({ params }: { params: { id: string } })
               </h2>
               <div className="prose prose-lg max-w-none text-gray-700 leading-relaxed space-y-4">
                 <p>{course.description}</p>
-                <p>
-                  This comprehensive {course.level.toLowerCase()}-level course is designed for engineers and developers
-                  who want to master {course.category.toLowerCase()} from fundamentals to advanced applications.
-                  Through hands-on projects and real-world examples, you&apos;ll gain practical skills that are immediately
-                  applicable to your work.
-                </p>
+
               </div>
 
-              {/* Quick Stats Cards */}
-              <div className="grid grid-cols-2 md:grid-cols-4 gap-4 mt-6">
-                <div className="bg-gradient-to-br from-blue-50 to-blue-100 border border-blue-200 rounded-lg p-4 text-center">
-                  <Clock className="mx-auto text-blue-600 mb-2" size={24} />
-                  <p className="text-2xl font-bold text-blue-900">{course.duration.split(' ')[0]}</p>
-                  <p className="text-xs text-blue-700 mt-1">Duration</p>
+              {/* Course data from the admin curriculum */}
+              <div className="grid grid-cols-2 md:grid-cols-3 gap-4 mt-6">
+                <div className="bg-blue-50 border border-blue-200 rounded-lg p-4 text-center">
+                  <BookOpen className="mx-auto text-blue-600 mb-2" size={24} />
+                  <p className="text-2xl font-bold text-blue-900">{course.modulesCount}</p>
+                  <p className="text-xs text-blue-700 mt-1">Modules</p>
                 </div>
-                <div className="bg-gradient-to-br from-green-50 to-green-100 border border-green-200 rounded-lg p-4 text-center">
-                  <BookOpen className="mx-auto text-green-600 mb-2" size={24} />
-                  <p className="text-2xl font-bold text-green-900">{course.modulesCount || '—'}</p>
-                  <p className="text-xs text-green-700 mt-1">Modules</p>
+                <div className="bg-green-50 border border-green-200 rounded-lg p-4 text-center">
+                  <PlayCircle className="mx-auto text-green-600 mb-2" size={24} />
+                  <p className="text-2xl font-bold text-green-900">{course.lessonsCount}</p>
+                  <p className="text-xs text-green-700 mt-1">Lessons</p>
                 </div>
-                <div className="bg-gradient-to-br from-purple-50 to-purple-100 border border-purple-200 rounded-lg p-4 text-center">
-                  <BarChart2 className="mx-auto text-purple-600 mb-2" size={24} />
-                  <p className="text-2xl font-bold text-purple-900">{course.level}</p>
-                  <p className="text-xs text-purple-700 mt-1">Level</p>
-                </div>
-                <div className="bg-gradient-to-br from-orange-50 to-orange-100 border border-orange-200 rounded-lg p-4 text-center">
+                <div className="bg-orange-50 border border-orange-200 rounded-lg p-4 text-center">
                   <Award className="mx-auto text-orange-600 mb-2" size={24} />
-                  <p className="text-2xl font-bold text-orange-900">Yes</p>
-                  <p className="text-xs text-orange-700 mt-1">Certificate</p>
+                  <p className="text-2xl font-bold text-orange-900">{course.price === 0 ? 'Free' : `Rs. ${course.price.toLocaleString('en-IN')}`}</p>
+                  <p className="text-xs text-orange-700 mt-1">Course fee</p>
                 </div>
               </div>
             </section>
 
             {/* What You'll Learn */}
-            {course.whatYouWillLearn.length > 0 && (
-              <section id="what-you-learn" className="scroll-mt-20">
-                <h2 className="text-2xl font-bold text-[#071A30] mb-4 pb-2 border-b-2 border-[#E65100]">
-                  What You&apos;ll Learn
-                </h2>
-                <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-                  {course.whatYouWillLearn.map((item, idx) => (
-                    <div
-                      key={idx}
-                      className="flex items-start gap-3 p-4 bg-green-50 border border-green-200 rounded-lg"
-                    >
-                      <CheckCircle2 size={20} className="text-green-600 shrink-0 mt-0.5" />
-                      <p className="text-sm text-green-900 leading-relaxed">{item}</p>
-                    </div>
-                  ))}
-                </div>
-              </section>
-            )}
 
             {/* Course Syllabus */}
             {course.syllabus.length > 0 && (
@@ -466,63 +335,13 @@ export default function CourseDetailPage({ params }: { params: { id: string } })
             )}
 
             {/* Prerequisites */}
-            {course.prerequisites.length > 0 && (
-              <section id="prerequisites" className="scroll-mt-20">
-                <h2 className="text-2xl font-bold text-[#071A30] mb-4 pb-2 border-b-2 border-[#E65100]">
-                  Prerequisites
-                </h2>
-                <div className="bg-blue-50 border-l-4 border-blue-500 p-5 rounded-r-lg">
-                  <h3 className="font-bold text-blue-900 mb-3 flex items-center gap-2">
-                    <Code size={20} />
-                    Before You Start
-                  </h3>
-                  <ul className="space-y-2">
-                    {course.prerequisites.map((prereq, idx) => (
-                      <li key={idx} className="flex items-start gap-2 text-sm text-blue-800">
-                        <CheckCircle2 size={16} className="text-blue-600 shrink-0 mt-0.5" />
-                        <span>{prereq}</span>
-                      </li>
-                    ))}
-                  </ul>
-                </div>
-              </section>
-            )}
 
-            {/* Instructor Info */}
-            <section id="instructor" className="scroll-mt-20">
-              <h2 className="text-2xl font-bold text-[#071A30] mb-4 pb-2 border-b-2 border-[#E65100]">
-                Your Instructor
-              </h2>
-              <div className="bg-gradient-to-br from-[#071A30] to-[#0D2847] text-white rounded-xl p-6">
-                <div className="flex items-start gap-5">
-                  <div className="w-20 h-20 bg-[#E65100] rounded-full flex items-center justify-center font-black text-3xl shrink-0">
-                    {course.instructor.charAt(0)}
-                  </div>
-                  <div className="flex-1">
-                    <h3 className="text-xl font-bold mb-1">{course.instructor}</h3>
-                    <p className="text-sm text-gray-300 mb-3">{course.instructorRole}</p>
-                    <p className="text-sm text-gray-300 leading-relaxed">
-                      Our instructors are practicing engineers with years of real-world experience in{' '}
-                      {course.category.toLowerCase()}. They bring industry best practices, hands-on expertise,
-                      and passion for teaching into every lesson.
-                    </p>
-                    <div className="flex items-center gap-6 mt-4 text-sm">
-                      <div className="flex items-center gap-1.5">
-                        <TrendingUp size={16} className="text-[#FF9418]" />
-                        <span>Expert Level</span>
-                      </div>
-                    </div>
-                  </div>
-                </div>
-              </div>
-            </section>
 
             {/* Enrollment CTA Bottom */}
             <section className="bg-gradient-to-r from-[#071A30] via-[#0D2847] to-[#071A30] text-white rounded-2xl p-8 text-center">
               <h2 className="text-2xl font-bold mb-3">Ready to Start Learning?</h2>
               <p className="text-gray-300 mb-6 max-w-2xl mx-auto">
-                Join thousands of engineers mastering {course.category.toLowerCase()} with hands-on projects,
-                real-world examples, and industry-proven techniques.
+                Enroll to access the lessons and curriculum for this course.
               </p>
               <button
                 onClick={() => {

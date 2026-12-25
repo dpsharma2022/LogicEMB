@@ -1,12 +1,29 @@
 import Image from 'next/image'
 import Link from 'next/link'
 import { TrendingUp, Users, BookOpen, Zap, ArrowRight, BarChart2 } from 'lucide-react'
-import { TOPICS, ARTICLE_CARDS, POPULAR_TAGS, COURSE_CARDS } from '@/lib/constants'
+import { TOPICS, POPULAR_TAGS } from '@/lib/constants'
 import NewsletterForm from '@/components/home/NewsletterForm'
 import TopicTicker from '@/components/home/TopicTicker'
 import HomeSearchForm from '@/components/home/HomeSearchForm'
+import { BASE_URL } from '@/lib/api-client'
+import type { CourseResponse } from '@/lib/api/courses'
+import type { TutorialItem } from '@/lib/tutorials-data'
 
-export default function HomePage() {
+async function getPublicList<T>(path: string): Promise<T[]> {
+  if (!BASE_URL) return []
+  try {
+    const response = await fetch(`${BASE_URL}${path}`, { next: { revalidate: 60 } })
+    return response.ok ? await response.json() : []
+  } catch {
+    return []
+  }
+}
+
+export default async function HomePage() {
+  const [courses, tutorials] = await Promise.all([
+    getPublicList<CourseResponse>('/courses/?limit=100'),
+    getPublicList<TutorialItem>('/tutorials?limit=100'),
+  ])
   return (
     <div className="w-full bg-white">
       <TopicTicker />
@@ -32,7 +49,7 @@ export default function HomePage() {
             <div className="grid grid-cols-2 sm:flex sm:flex-wrap gap-4 sm:gap-6 mt-6 md:mt-8">
               <div className="flex items-center gap-2 text-sm text-gray-700">
                 <TrendingUp size={20} className="text-[#E65100]" />
-                <span className="font-normal">1000+</span>
+                <span className="font-normal">{tutorials.length}</span>
                 <span>Tutorials</span>
               </div>
               <div className="flex items-center gap-2 text-sm text-gray-700">
@@ -42,7 +59,7 @@ export default function HomePage() {
               </div>
               <div className="flex items-center gap-2 text-sm text-gray-700">
                 <BookOpen size={20} className="text-[#E65100]" />
-                <span className="font-normal">100+</span>
+                <span className="font-normal">{courses.length}</span>
                 <span>Courses</span>
               </div>
               <div className="flex items-center gap-2 text-sm text-gray-700">
@@ -102,7 +119,7 @@ export default function HomePage() {
 
           {/* Cards Grid */}
           <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-5">
-            {COURSE_CARDS.map((course) => (
+            {courses.slice(0, 6).map((course) => (
               <div
                 key={course.id}
                 className="bg-white border border-gray-200 rounded-xl overflow-hidden hover:shadow-lg transition-all duration-300 flex flex-col"
@@ -110,15 +127,15 @@ export default function HomePage() {
                 {/* ── Banner ── */}
                 <div
                   className="relative h-[160px] sm:h-[180px] flex flex-col justify-between p-4 overflow-hidden"
-                  style={{ background: course.bannerGradient }}
+                  style={{ background: 'linear-gradient(135deg, #0d1b2a 0%, #1b4332 50%, #2d6a4f 100%)' }}
                 >
                   {/* Course title on banner */}
                   <div className="mt-auto">
                     <h3 className="text-white font-black text-xl sm:text-2xl leading-tight drop-shadow-sm">
-                      {course.bannerTitle}
+                      {course.title}
                     </h3>
                     <p className="text-white/80 text-xs mt-1 font-normal tracking-wide">
-                      {course.bannerSubtitle}
+                  {course.price === 0 ? 'Free course' : `Rs. ${Number(course.price).toLocaleString('en-IN')}`}
                     </p>
                   </div>
                 </div>
@@ -126,20 +143,20 @@ export default function HomePage() {
                 {/* ── Body ── */}
                 <div className="p-4 flex flex-col flex-1">
                   <p className="text-sm font-normal text-[#071A30] leading-snug line-clamp-2 mb-3">
-                    {course.title}
+                    {course.description || 'View the published course curriculum.'}
                   </p>
 
                   {/* Level */}
                   <div className="flex items-center gap-1.5 text-xs text-gray-500 mb-4">
                     <BarChart2 size={13} className="text-gray-400" />
-                    <span>{course.level}</span>
+                    <span>{course.description || 'Self paced learning'}</span>
                   </div>
 
                   {/* Footer: enrolled + CTA */}
                   <div className="flex items-center justify-between mt-auto pt-3 border-t border-gray-100">
                     <span className="flex items-center gap-1 text-xs text-gray-500">
                       <TrendingUp size={13} className="text-[#E65100]" />
-                      {course.enrolled}
+                      Course #{course.id}
                     </span>
                     <Link
                       href={`/courses/${course.id}`}
@@ -244,15 +261,15 @@ export default function HomePage() {
       </section>
 
       {/* ========================================================================= */}
-      {/* ARTICLES SECTION                                                          */}
+      {/* LATEST TUTORIALS                                                          */}
       {/* ========================================================================= */}
       <section className="py-8 md:py-12 bg-[#F9F9F9]">
         <div className="max-w-[1280px] mx-auto px-4 md:px-6">
           {/* Header */}
           <div className="flex items-center justify-between mb-8">
-            <h2 className="text-xl sm:text-2xl font-bold text-[#071A30]">Latest Articles</h2>
+            <h2 className="text-xl sm:text-2xl font-bold text-[#071A30]">Latest Tutorials</h2>
             <Link
-              href="/articles"
+              href="/tutorials"
               className="text-sm font-normal text-[#E65100] hover:underline flex items-center gap-1"
             >
               View All <ArrowRight size={16} />
@@ -261,38 +278,38 @@ export default function HomePage() {
 
           {/* Articles Grid */}
           <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-5">
-            {ARTICLE_CARDS.map((article) => (
+            {tutorials.slice(0, 6).map((tutorial) => (
               <Link
-                key={article.id}
-                href={`/articles/${article.id}`}
+                key={tutorial.id}
+                href={`/tutorials/${tutorial.slug}`}
                 className="bg-white border border-gray-200 rounded-lg hover:shadow-md hover:border-[#E65100] transition-all flex flex-col overflow-hidden"
               >
                 {/* Article Thumbnail */}
                 <div className="relative w-full h-40 sm:h-44 overflow-hidden">
                   <Image
-                    src={article.image}
-                    alt={article.title}
+                    src={tutorial.image}
+                    alt={tutorial.title}
                     fill
                     sizes="(max-width: 768px) 100vw, (max-width: 1024px) 50vw, 33vw"
                     className="object-cover hover:scale-105 transition-transform duration-300"
                   />
                 </div>
                 <div className="p-4 md:p-5 flex flex-col flex-1">
-                  <span className={`text-xs px-2 py-0.5 rounded-full font-normal self-start mb-3 ${article.categoryColor}`}>
-                    {article.category}
+                  <span className="text-xs px-2 py-0.5 rounded-full font-normal self-start mb-3 bg-orange-100 text-orange-700">
+                    {tutorial.category}
                   </span>
                   <h3 className="text-sm sm:text-base font-bold text-[#071A30] line-clamp-2 leading-snug mb-2">
-                    {article.title}
+                    {tutorial.title}
                   </h3>
                   <p className="text-sm text-gray-600 line-clamp-3 leading-relaxed flex-1">
-                    {article.excerpt}
+                    {tutorial.excerpt}
                   </p>
                   <div className="flex items-center gap-2 text-xs text-gray-400 mt-4 pt-3 border-t border-gray-100">
-                    <span>{article.author}</span>
+                    <span>{tutorial.author}</span>
                     <span>•</span>
-                    <span>{article.date}</span>
+                    <span>{tutorial.date}</span>
                     <span>•</span>
-                    <span>{article.readTime}</span>
+                    <span>{tutorial.readTime}</span>
                   </div>
                 </div>
               </Link>
