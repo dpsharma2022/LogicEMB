@@ -1,6 +1,7 @@
 import { NextRequest, NextResponse } from 'next/server'
 import fs from 'fs'
 import path from 'path'
+import { requireAdmin } from '@/lib/server/admin-auth'
 
 const SUBSCRIPTIONS_FILE = path.join(process.cwd(), 'server', 'data', 'newsletter-subscriptions.json')
 
@@ -40,6 +41,9 @@ function writeSubscriptions(subscriptions: Subscription[]) {
 export async function POST(request: NextRequest) {
   try {
     const body = await request.json()
+    if (!body || typeof body !== 'object' || Array.isArray(body)) {
+      return NextResponse.json({ error: 'Invalid request body' }, { status: 400 })
+    }
     const { email, interests } = body
 
     // Validate email
@@ -50,11 +54,15 @@ export async function POST(request: NextRequest) {
       )
     }
 
-    if (!EMAIL_REGEX.test(email)) {
+    const normalizedEmail = email.trim().toLowerCase()
+    if (email.length > 254 || !EMAIL_REGEX.test(normalizedEmail)) {
       return NextResponse.json(
         { error: 'Invalid email format' },
         { status: 400 }
       )
+    }
+    if (interests !== undefined && (!Array.isArray(interests) || interests.length > 20 || interests.some((interest: unknown) => typeof interest !== 'string' || interest.length > 80))) {
+      return NextResponse.json({ error: 'Invalid interests' }, { status: 400 })
     }
 
     // Read existing subscriptions
@@ -62,13 +70,13 @@ export async function POST(request: NextRequest) {
 
     // Check for duplicates
     const existingIndex = subscriptions.findIndex(
-      (sub) => sub.email.toLowerCase() === email.toLowerCase()
+      (sub) => sub.email.toLowerCase() === normalizedEmail
     )
 
     if (existingIndex !== -1) {
       // Update existing subscription
       subscriptions[existingIndex] = {
-        email: email.toLowerCase(),
+        email: normalizedEmail,
         subscribedAt: subscriptions[existingIndex].subscribedAt,
         interests: interests || subscriptions[existingIndex].interests,
       }
@@ -82,7 +90,7 @@ export async function POST(request: NextRequest) {
 
     // Add new subscription
     const newSubscription: Subscription = {
-      email: email.toLowerCase(),
+      email: normalizedEmail,
       subscribedAt: new Date().toISOString(),
       interests,
     }
@@ -96,6 +104,9 @@ export async function POST(request: NextRequest) {
     }, { status: 201 })
 
   } catch (error) {
+    if (error instanceof SyntaxError) {
+      return NextResponse.json({ error: 'Invalid request body' }, { status: 400 })
+    }
     console.error('Newsletter subscription error:', error)
     return NextResponse.json(
       { error: 'Failed to process subscription' },
@@ -104,18 +115,15 @@ export async function POST(request: NextRequest) {
   }
 }
 
-export async function GET() {
+export async function GET(request: NextRequest) {
+  const auth = await requireAdmin(request)
+  if (!auth.ok) return NextResponse.json({ error: auth.error }, { status: auth.status })
   try {
     const subscriptions = readSubscriptions()
-    return NextResponse.json({
-      count: subscriptions.length,
-      subscriptions,
+    return NextResponse.json({ count: subscriptions.length, subscriptions }, {
+      headers: { 'Cache-Control': 'private, no-store' },
     })
-  } catch (error) {
-    console.error('Error reading subscriptions:', error)
-    return NextResponse.json(
-      { error: 'Failed to fetch subscriptions' },
-      { status: 500 }
-    )
+  } catch {
+    return NextResponse.json({ error: 'Failed to fetch subscriptions' }, { status: 500 })
   }
 }

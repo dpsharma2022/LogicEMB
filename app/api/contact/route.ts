@@ -1,6 +1,7 @@
 import { NextRequest, NextResponse } from 'next/server'
 import fs from 'fs'
 import path from 'path'
+import { requireAdmin } from '@/lib/server/admin-auth'
 
 const MESSAGES_FILE = path.join(process.cwd(), 'server', 'data', 'contact-messages.json')
 
@@ -45,6 +46,9 @@ function writeMessages(messages: ContactMessage[]) {
 export async function POST(request: NextRequest) {
   try {
     const body = await request.json()
+    if (!body || typeof body !== 'object' || Array.isArray(body)) {
+      return NextResponse.json({ error: 'Invalid request body' }, { status: 400 })
+    }
     const { name, email, subject, category, message } = body
 
     // Validate required fields
@@ -54,6 +58,7 @@ export async function POST(request: NextRequest) {
         { status: 400 }
       )
     }
+    if (name.length > 120) return NextResponse.json({ error: 'Name must be 120 characters or fewer' }, { status: 400 })
 
     if (!email || typeof email !== 'string' || !EMAIL_REGEX.test(email)) {
       return NextResponse.json(
@@ -61,6 +66,7 @@ export async function POST(request: NextRequest) {
         { status: 400 }
       )
     }
+    if (email.length > 254) return NextResponse.json({ error: 'Email is too long' }, { status: 400 })
 
     if (!subject || typeof subject !== 'string' || subject.trim().length === 0) {
       return NextResponse.json(
@@ -68,6 +74,7 @@ export async function POST(request: NextRequest) {
         { status: 400 }
       )
     }
+    if (subject.length > 200) return NextResponse.json({ error: 'Subject must be 200 characters or fewer' }, { status: 400 })
 
     if (!message || typeof message !== 'string' || message.trim().length === 0) {
       return NextResponse.json(
@@ -75,6 +82,7 @@ export async function POST(request: NextRequest) {
         { status: 400 }
       )
     }
+    if (message.length > 10000) return NextResponse.json({ error: 'Message must be 10,000 characters or fewer' }, { status: 400 })
 
     // Read existing messages
     const messages = readMessages()
@@ -85,7 +93,7 @@ export async function POST(request: NextRequest) {
       name: name.trim(),
       email: email.toLowerCase().trim(),
       subject: subject.trim(),
-      category: category || 'general',
+      category: typeof category === 'string' && category.trim() ? category.trim().slice(0, 80) : 'general',
       message: message.trim(),
       submittedAt: new Date().toISOString(),
       status: 'new',
@@ -110,6 +118,9 @@ export async function POST(request: NextRequest) {
     }, { status: 201 })
 
   } catch (error) {
+    if (error instanceof SyntaxError) {
+      return NextResponse.json({ error: 'Invalid request body' }, { status: 400 })
+    }
     console.error('Contact form submission error:', error)
     return NextResponse.json(
       { error: 'Failed to send message. Please try again.' },
@@ -118,20 +129,16 @@ export async function POST(request: NextRequest) {
   }
 }
 
-export async function GET() {
+export async function GET(request: NextRequest) {
+  const auth = await requireAdmin(request)
+  if (!auth.ok) return NextResponse.json({ error: auth.error }, { status: auth.status })
   try {
     const messages = readMessages()
     return NextResponse.json({
       count: messages.length,
-      messages: messages.sort((a, b) => 
-        new Date(b.submittedAt).getTime() - new Date(a.submittedAt).getTime()
-      ),
-    })
-  } catch (error) {
-    console.error('Error reading messages:', error)
-    return NextResponse.json(
-      { error: 'Failed to fetch messages' },
-      { status: 500 }
-    )
+      messages: messages.sort((a, b) => new Date(b.submittedAt).getTime() - new Date(a.submittedAt).getTime()),
+    }, { headers: { 'Cache-Control': 'private, no-store' } })
+  } catch {
+    return NextResponse.json({ error: 'Failed to fetch messages' }, { status: 500 })
   }
 }
