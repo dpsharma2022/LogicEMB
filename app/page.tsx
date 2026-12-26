@@ -1,6 +1,6 @@
 import Image from 'next/image'
 import Link from 'next/link'
-import { TrendingUp, Users, BookOpen, Zap, ArrowRight, BarChart2 } from 'lucide-react'
+import { TrendingUp, Users, BookOpen, Zap, ArrowRight, Clock3 } from 'lucide-react'
 import { TOPICS, POPULAR_TAGS } from '@/lib/constants'
 import NewsletterForm from '@/components/home/NewsletterForm'
 import TopicTicker from '@/components/home/TopicTicker'
@@ -122,47 +122,45 @@ export default async function HomePage() {
             {courses.slice(0, 6).map((course) => (
               <div
                 key={course.id}
-                className="bg-white border border-gray-200 rounded-xl overflow-hidden hover:shadow-lg transition-all duration-300 flex flex-col"
+                className="group bg-white border border-gray-200 rounded-2xl overflow-hidden hover:border-[#E65100]/40 hover:shadow-xl hover:shadow-[#071A30]/[0.07] transition-all duration-300 flex flex-col"
               >
-                {/* ── Banner ── */}
                 <div
-                  className="relative h-[160px] sm:h-[180px] flex flex-col justify-between p-4 overflow-hidden"
-                  style={{ background: 'linear-gradient(135deg, #0d1b2a 0%, #1b4332 50%, #2d6a4f 100%)' }}
+                  className="relative h-[176px] flex flex-col justify-between p-5 overflow-hidden"
+                  style={{ background: 'linear-gradient(135deg, #0d1b2a 0%, #164536 58%, #287452 100%)' }}
                 >
-                  {/* Course title on banner */}
-                  <div className="mt-auto">
-                    <h3 className="text-white font-black text-xl sm:text-2xl leading-tight drop-shadow-sm">
+                  <div className="absolute -right-8 -top-12 h-40 w-40 rounded-full border border-white/10 group-hover:scale-110 transition-transform duration-500" />
+                  <div className="absolute -right-2 -top-5 h-28 w-28 rounded-full border border-white/10" />
+                  <span className="relative z-10 self-start inline-flex items-center rounded-full border border-white/20 bg-white/10 px-2.5 py-1 text-[11px] font-medium tracking-wide text-white/90 backdrop-blur-sm">
+                    {course.price === 0 ? 'FREE COURSE' : 'FEATURED COURSE'}
+                  </span>
+                  <div className="relative z-10 mt-auto">
+                    <h3 className="text-white font-bold text-xl leading-snug drop-shadow-sm line-clamp-2">
                       {course.title}
                     </h3>
-                    <p className="text-white/80 text-xs mt-1 font-normal tracking-wide">
-                  {course.price === 0 ? 'Free course' : `Rs. ${Number(course.price).toLocaleString('en-IN')}`}
+                    <p className="text-white/75 text-sm mt-2 font-medium">
+                      {course.price === 0 ? 'Free course' : `Rs. ${Number(course.price).toLocaleString('en-IN')}`}
                     </p>
                   </div>
                 </div>
 
-                {/* ── Body ── */}
-                <div className="p-4 flex flex-col flex-1">
-                  <p className="text-sm font-normal text-[#071A30] leading-snug line-clamp-2 mb-3">
+                <div className="p-5 flex flex-col flex-1">
+                  <p className="text-sm text-gray-600 leading-relaxed line-clamp-2 min-h-[2.75rem]">
                     {course.description || 'View the published course curriculum.'}
                   </p>
-
-                  {/* Level */}
-                  <div className="flex items-center gap-1.5 text-xs text-gray-500 mb-4">
-                    <BarChart2 size={13} className="text-gray-400" />
-                    <span>{course.description || 'Self paced learning'}</span>
+                  <div className="flex items-center gap-2 text-xs text-gray-500 mt-4 mb-4">
+                    <Clock3 size={14} className="text-[#E65100]" />
+                    <span>Learn at your own pace</span>
                   </div>
-
-                  {/* Footer: enrolled + CTA */}
-                  <div className="flex items-center justify-between mt-auto pt-3 border-t border-gray-100">
-                    <span className="flex items-center gap-1 text-xs text-gray-500">
-                      <TrendingUp size={13} className="text-[#E65100]" />
+                  <div className="flex items-center justify-between mt-auto pt-4 border-t border-gray-100">
+                    <span className="flex items-center gap-1.5 text-xs font-medium text-gray-500">
+                      <BookOpen size={14} className="text-[#E65100]" />
                       Course #{course.id}
                     </span>
                     <Link
                       href={`/courses/${course.id}`}
-                      className="text-xs font-normal text-[#E65100] hover:text-[#BF360C] hover:underline flex items-center gap-1 transition-colors"
+                      className="text-sm font-semibold text-[#E65100] hover:text-[#BF360C] flex items-center gap-1.5 transition-colors"
                     >
-                      Explore now <ArrowRight size={12} />
+                      Explore course <ArrowRight size={14} className="group-hover:translate-x-0.5 transition-transform" />
                     </Link>
                   </div>
                 </div>
