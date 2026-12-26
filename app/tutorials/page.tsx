@@ -1,5 +1,5 @@
 import TutorialsClient from '@/components/tutorials/TutorialsClient'
-import { BASE_URL } from '@/lib/api-client'
+import { getPublishedTutorials } from '@/lib/api/tutorials'
 import type { TutorialItem } from '@/lib/tutorials-data'
 
 export default async function TutorialsPage({
@@ -7,17 +7,7 @@ export default async function TutorialsPage({
 }: {
   searchParams: Record<string, string | string[] | undefined>
 }) {
-  let tutorials: TutorialItem[] = []
-  if (BASE_URL) {
-    try {
-      const response = await fetch(`${BASE_URL}/tutorials`, {
-        next: { revalidate: 60 },
-      })
-      if (response.ok) tutorials = await response.json()
-    } catch {
-      tutorials = []
-    }
-  }
+  const tutorials = await getPublishedTutorials().catch(() => [] as TutorialItem[])
 
   const value = (key: string) => {
     const entry = searchParams[key]

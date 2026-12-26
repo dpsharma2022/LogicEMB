@@ -64,12 +64,12 @@ function toRecord(input: TutorialInput) {
 }
 
 export async function getPublishedTutorials(): Promise<TutorialItem[]> {
-  const records = await apiRequest<TutorialRecord[]>('/tutorials')
+  const records = await apiRequest<TutorialRecord[]>('/tutorials', { cache: 'no-store' })
   return records.map(fromRecord)
 }
 
 export async function getPublishedTutorialBySlug(slug: string): Promise<TutorialItem> {
-  const record = await apiRequest<TutorialRecord>(`/tutorials/by-slug/${encodeURIComponent(slug)}`)
+  const record = await apiRequest<TutorialRecord>(`/tutorials/by-slug/${encodeURIComponent(slug)}`, { cache: 'no-store' })
   return fromRecord(record)
 }
 

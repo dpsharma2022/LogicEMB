@@ -2,6 +2,7 @@ import Image from 'next/image'
 import Link from 'next/link'
 import { ArrowRight, Code2, Zap, BookOpen, Terminal, Download } from 'lucide-react'
 import { BASE_URL } from '@/lib/api-client'
+import { getPublishedTutorials } from '@/lib/api/tutorials'
 import type { TutorialItem } from '@/lib/tutorials-data'
 import type { CourseResponse } from '@/lib/api/courses'
 import type { CategoryResponse } from '@/lib/api/categories'
@@ -17,7 +18,7 @@ async function getList<T>(path: string): Promise<T[]> {
 export default async function PythonPage() {
   const [allCourses, allTutorials, categories] = await Promise.all([
     getList<CourseResponse>('/courses/'),
-    getList<TutorialItem>('/tutorials?category=Python'),
+    getPublishedTutorials().then((items) => items.filter((tutorial) => tutorial.category === 'Python')).catch(() => [] as TutorialItem[]),
     getList<CategoryResponse>('/categories'),
   ])
   const pythonCategoryIds = new Set(categories.filter((category) => /python/i.test(category.name)).map((category) => category.id))

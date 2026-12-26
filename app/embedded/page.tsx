@@ -2,6 +2,7 @@ import Image from 'next/image'
 import Link from 'next/link'
 import { ArrowRight, Cpu, Zap, BookOpen, Code2, Download, GraduationCap } from 'lucide-react'
 import { BASE_URL } from '@/lib/api-client'
+import { getPublishedTutorials } from '@/lib/api/tutorials'
 import type { TutorialItem } from '@/lib/tutorials-data'
 import type { CourseResponse } from '@/lib/api/courses'
 import type { CategoryResponse } from '@/lib/api/categories'
@@ -17,7 +18,7 @@ async function getList<T>(path: string): Promise<T[]> {
 export default async function EmbeddedPage() {
   const [coursesData, allTutorials, categories] = await Promise.all([
     getList<CourseResponse>('/courses/'),
-    getList<TutorialItem>('/tutorials'),
+    getPublishedTutorials().catch(() => [] as TutorialItem[]),
     getList<CategoryResponse>('/categories'),
   ])
   const embeddedCategoryIds = new Set(categories.filter((category) => /embedded|electronics|microcontroller|firmware/i.test(category.name)).map((category) => category.id))

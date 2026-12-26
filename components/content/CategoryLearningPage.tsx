@@ -1,6 +1,7 @@
 import Link from 'next/link'
 import { ArrowRight, BookOpen, GraduationCap } from 'lucide-react'
 import { BASE_URL } from '@/lib/api-client'
+import { getPublishedTutorials } from '@/lib/api/tutorials'
 import type { CourseResponse } from '@/lib/api/courses'
 import type { CategoryResponse } from '@/lib/api/categories'
 import type { TutorialItem } from '@/lib/tutorials-data'
@@ -26,7 +27,7 @@ export default async function CategoryLearningPage({ title, description, courseC
   const [allCourses, categories, allTutorials] = await Promise.all([
     getList<CourseResponse>('/courses/?limit=100'),
     getList<CategoryResponse>('/categories?limit=100'),
-    getList<TutorialItem>('/tutorials?limit=100'),
+    getPublishedTutorials().catch(() => [] as TutorialItem[]),
   ])
   const matchingCategories = categories.filter((category) => courseCategoryPattern.test(category.name))
   const categoryIds = new Set(matchingCategories.map((category) => category.id))

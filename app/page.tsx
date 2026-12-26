@@ -6,6 +6,7 @@ import NewsletterForm from '@/components/home/NewsletterForm'
 import TopicTicker from '@/components/home/TopicTicker'
 import HomeSearchForm from '@/components/home/HomeSearchForm'
 import { BASE_URL } from '@/lib/api-client'
+import { getPublishedTutorials } from '@/lib/api/tutorials'
 import type { CourseResponse } from '@/lib/api/courses'
 import type { TutorialItem } from '@/lib/tutorials-data'
 
@@ -22,7 +23,7 @@ async function getPublicList<T>(path: string): Promise<T[]> {
 export default async function HomePage() {
   const [courses, tutorials] = await Promise.all([
     getPublicList<CourseResponse>('/courses/?limit=100'),
-    getPublicList<TutorialItem>('/tutorials?limit=100'),
+    getPublishedTutorials().catch(() => [] as TutorialItem[]),
   ])
   return (
     <div className="w-full bg-white">
