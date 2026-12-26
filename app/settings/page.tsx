@@ -88,7 +88,7 @@ export default function SettingsPage() {
 
   return (
     <div className="min-h-screen bg-[#F5F7FA] py-10 px-4">
-      <div className="max-w-3xl mx-auto space-y-6">
+      <div className="max-w-[960px] mx-auto space-y-6">
 
         {/* Header */}
         <div>
@@ -104,9 +104,9 @@ export default function SettingsPage() {
           </div>
         )}
 
-        <div className="flex flex-col sm:flex-row gap-6">
+        <div className="flex flex-col sm:flex-row gap-6 sm:gap-8">
           {/* Sidebar tabs */}
-          <div className="sm:w-48 shrink-0">
+          <div className="sm:w-60 shrink-0">
             <div className="bg-white rounded-2xl border border-gray-100 shadow-sm p-2">
               {tabs.map((t) => (
                 <button key={t.id} onClick={() => setTab(t.id)}
@@ -201,9 +201,13 @@ export default function SettingsPage() {
                           <p className="text-xs text-gray-400 mt-0.5">{item.desc}</p>
                         </div>
                         <button
+                          type="button"
+                          role="switch"
+                          aria-checked={notifs[item.key as keyof typeof notifs]}
+                          aria-label={item.label}
                           onClick={() => setNotifs({ ...notifs, [item.key]: !notifs[item.key as keyof typeof notifs] })}
-                          className={`relative w-11 h-6 rounded-full transition-colors ${notifs[item.key as keyof typeof notifs] ? 'bg-[#E65100]' : 'bg-gray-200'}`}>
-                          <span className={`absolute top-1 w-4 h-4 bg-white rounded-full shadow transition-transform ${notifs[item.key as keyof typeof notifs] ? 'translate-x-6' : 'translate-x-1'}`} />
+                          className={`relative inline-flex h-6 w-11 shrink-0 overflow-hidden rounded-full transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#E65100] focus-visible:ring-offset-2 ${notifs[item.key as keyof typeof notifs] ? 'bg-[#E65100]' : 'bg-gray-200'}`}>
+                          <span className={`absolute top-1 h-4 w-4 rounded-full bg-white shadow transition-[left] duration-200 ${notifs[item.key as keyof typeof notifs] ? 'left-6' : 'left-1'}`} />
                         </button>
                       </div>
                     ))}
