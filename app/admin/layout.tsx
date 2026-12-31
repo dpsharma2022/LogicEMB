@@ -13,6 +13,7 @@ const pageTitles: Record<string, string> = {
   '/admin/courses': 'Courses',
   '/admin/courses/add': 'Add Course',
   '/admin/tutorials': 'Tutorials',
+  '/admin/topics': 'Topics',
   '/admin/tutorials/add': 'Add Tutorial',
   '/admin/projects': 'Projects',
   '/admin/projects/add': 'Add Project',

@@ -2,7 +2,7 @@ export interface TutorialItem {
   id: string
   slug: string
   title: string
-  category: 'PCB Design' | 'Embedded C' | 'Python' | 'Electronics' | 'Microcontrollers' | 'JavaScript' | 'C' | 'C++' | 'C#' | 'Java' | 'SQL'
+  category: string
   categoryColor: string
   readTime: string
   date: string

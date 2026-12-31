@@ -5,7 +5,7 @@ interface TutorialRecord {
   id: number
   slug: string
   title: string
-  category: TutorialItem['category']
+  category: string
   category_color: string
   read_time: string
   author: string

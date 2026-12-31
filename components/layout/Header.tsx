@@ -6,6 +6,7 @@ import Link from 'next/link'
 import Image from 'next/image'
 import { Menu, X, Search, ChevronDown, User, LogOut, Settings } from 'lucide-react'
 import { useAuth } from '@/lib/contexts/auth-context'
+import { getCategories, type CategoryResponse } from '@/lib/api/categories'
 
 export default function Header() {
   const router = useRouter()
@@ -21,6 +22,7 @@ export default function Header() {
   const [mobileResourcesOpen, setMobileResourcesOpen] = useState(false)
   const [searchQuery, setSearchQuery] = useState('')
   const [profileOpen, setProfileOpen] = useState(false)
+  const [topicCategories, setTopicCategories] = useState<CategoryResponse[]>([])
   const profileRef = useRef<HTMLDivElement>(null)
 
   const handleSearch = (e: React.FormEvent) => {
@@ -50,6 +52,10 @@ export default function Header() {
   }, [])
 
   useEffect(() => {
+    getCategories().then(setTopicCategories).catch(() => setTopicCategories([]))
+  }, [])
+
+  useEffect(() => {
     const handleScroll = () => setScrolled(window.scrollY > 10)
     window.addEventListener('scroll', handleScroll)
     return () => window.removeEventListener('scroll', handleScroll)
@@ -57,20 +63,6 @@ export default function Header() {
 
   const getInitials = (name: string) =>
     name.split(' ').map((n) => n[0]).join('').toUpperCase().slice(0, 2)
-
-  const topicsLinks = [
-    { label: 'Python', href: '/python' },
-    { label: 'JavaScript', href: '/javascript' },
-    { label: 'Java', href: '/java' },
-    { label: 'C', href: '/c' },
-    { label: 'C++', href: '/cpp' },
-    { label: 'C#', href: '/csharp' },
-    { label: 'SQL', href: '/sql' },
-    { label: 'Embedded Systems', href: '/embedded' },
-    { label: 'PCB Design', href: '/pcb-design' },
-    { label: 'Microcontrollers', href: '/microcontrollers' },
-    { label: 'Electronics', href: '/electronics' },
-  ]
 
   const tutorialsLinks = [
     { label: 'All Tutorials', href: '/tutorials' },
@@ -109,7 +101,7 @@ export default function Header() {
               </button>
               {tutorialsOpen && (
                 <div className="absolute top-full left-0 pt-2 w-56 z-50">
-                  <div className="bg-white rounded-lg shadow-xl border border-gray-200 py-2">
+                  <div className="max-h-[70vh] overflow-y-auto bg-white rounded-lg shadow-xl border border-gray-200 py-2">
                     {tutorialsLinks.map((l) => (
                       <Link key={l.href} href={l.href}
                         className="block px-4 py-2 text-sm text-gray-700 hover:bg-gray-100 hover:text-[#E65100]">{l.label}</Link>
@@ -129,11 +121,12 @@ export default function Header() {
               </button>
               {topicsOpen && (
                 <div className="absolute top-full left-0 pt-2 w-56 z-50">
-                  <div className="bg-white rounded-lg shadow-xl border border-gray-200 py-2">
-                    {topicsLinks.map((l) => (
-                      <Link key={l.href} href={l.href}
-                        className="block px-4 py-2 text-sm text-gray-700 hover:bg-gray-100 hover:text-[#E65100]">{l.label}</Link>
+                  <div className="max-h-[70vh] overflow-y-auto bg-white rounded-lg shadow-xl border border-gray-200 py-2">
+                    {topicCategories.map((topic) => (
+                      <Link key={topic.id} href={`/${topic.slug}`}
+                        className="block px-4 py-2 text-sm text-gray-700 hover:bg-gray-100 hover:text-[#E65100]">{topic.name}</Link>
                     ))}
+                    {topicCategories.length === 0 && <p className="px-4 py-2 text-xs text-gray-500">No active topics</p>}
                   </div>
                 </div>
               )}
@@ -293,10 +286,11 @@ export default function Header() {
                 </button>
                 {mobileTopicsOpen && (
                   <div className="flex flex-col gap-2 ml-2">
-                    {topicsLinks.map((l) => (
-                      <Link key={l.href} href={l.href} onClick={() => setMobileOpen(false)}
-                        className="py-1.5 text-sm text-gray-700 hover:text-[#E65100]">{l.label}</Link>
+                    {topicCategories.map((topic) => (
+                      <Link key={topic.id} href={`/${topic.slug}`} onClick={() => setMobileOpen(false)}
+                        className="py-1.5 text-sm text-gray-700 hover:text-[#E65100]">{topic.name}</Link>
                     ))}
+                    {topicCategories.length === 0 && <span className="py-1.5 text-sm text-gray-500">No active topics</span>}
                   </div>
                 )}
               </div>

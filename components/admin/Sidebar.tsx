@@ -15,6 +15,7 @@ import {
   Briefcase,
   Eye,
   MessageSquare,
+  Tags,
 } from 'lucide-react'
 
 interface SidebarProps {
@@ -26,6 +27,7 @@ const menuItems = [
   { id: 'dashboard', label: 'Dashboard', icon: LayoutDashboard, href: '/admin' },
   { id: 'courses', label: 'Courses', icon: FileText, href: '/admin/courses' },
   { id: 'tutorials', label: 'Tutorials', icon: BookOpen, href: '/admin/tutorials' },
+  { id: 'topics', label: 'Topics', icon: Tags, href: '/admin/topics' },
   { id: 'projects', label: 'Projects', icon: Folder, href: '/admin/projects' },
   { id: 'careers', label: 'Careers', icon: Briefcase, href: '/admin/careers' },
   { id: 'users', label: 'Users', icon: Users, href: '/admin/users' },

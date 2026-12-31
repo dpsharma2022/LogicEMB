@@ -1,7 +1,7 @@
 import Image from 'next/image'
 import Link from 'next/link'
 import { TrendingUp, Users, BookOpen, Zap, ArrowRight, Clock3 } from 'lucide-react'
-import { TOPICS } from '@/lib/constants'
+import type { CategoryResponse } from '@/lib/api/categories'
 import NewsletterForm from '@/components/home/NewsletterForm'
 import TopicTicker from '@/components/home/TopicTicker'
 import HomeSearchForm from '@/components/home/HomeSearchForm'
@@ -21,9 +21,10 @@ async function getPublicList<T>(path: string): Promise<T[]> {
 }
 
 export default async function HomePage() {
-  const [courses, tutorialResult] = await Promise.all([
+  const [courses, tutorialResult, topics] = await Promise.all([
     getPublicList<CourseResponse>('/courses/?limit=100'),
     getPublishedTutorials().then((items) => ({ items, error: false })).catch(() => ({ items: [] as TutorialItem[], error: true })),
+    getPublicList<CategoryResponse>('/categories/?limit=100'),
   ])
   const tutorials = tutorialResult.items
   const tutorialError = tutorialResult.error
@@ -194,12 +195,11 @@ export default async function HomePage() {
         <div className="max-w-[1280px] mx-auto px-4 md:px-6">
           <h2 className="text-xl sm:text-2xl font-bold text-[#071A30] mb-8">Explore Topics</h2>
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-5">
-            {TOPICS.map((topic) => (
+            {topics.map((topic) => (
               <Link
                 key={topic.id}
-                href={`/topics/${topic.id}`}
-                style={{ background: topic.gradient }}
-                className="relative rounded-2xl p-6 md:p-8 flex flex-col items-center justify-center text-center min-h-[160px] group hover:shadow-xl hover:scale-[1.02] transition-all duration-300 overflow-hidden"
+                href={`/${topic.slug}`}
+                className="relative rounded-2xl bg-gradient-to-br from-[#071A30] to-[#17466c] p-6 md:p-8 flex flex-col items-center justify-center text-center min-h-[160px] group hover:shadow-xl hover:scale-[1.02] transition-all duration-300 overflow-hidden"
               >
                 {/* Subtle shimmer overlay on hover */}
                 <div className="absolute inset-0 rounded-2xl bg-white opacity-0 group-hover:opacity-10 transition-opacity duration-300" />
@@ -214,6 +214,7 @@ export default async function HomePage() {
                 </span>
               </Link>
             ))}
+            {topics.length === 0 && <p className="col-span-full text-sm text-gray-500">No active topics are available.</p>}
           </div>
         </div>
       </section>

@@ -1,13 +1,5 @@
 from datetime import datetime
-from typing import Literal
-
 from pydantic import BaseModel, ConfigDict, Field, computed_field
-
-
-TutorialCategory = Literal[
-    "PCB Design", "Embedded C", "Python", "Electronics", "Microcontrollers", "JavaScript",
-    "C", "C++", "C#", "Java", "SQL",
-]
 TutorialDifficulty = Literal["Beginner", "Intermediate", "Advanced"]
 
 
@@ -20,7 +12,7 @@ class CodeSnippet(BaseModel):
 class TutorialFields(BaseModel):
     title: str = Field(min_length=3, max_length=255)
     slug: str = Field(min_length=3, max_length=280, pattern=r"^[a-z0-9]+(?:-[a-z0-9]+)*$")
-    category: TutorialCategory
+    category: str = Field(min_length=1, max_length=80)
     category_color: str = Field(min_length=1, max_length=160)
     read_time: str = Field(min_length=1, max_length=40)
     author: str = Field(min_length=1, max_length=160)
@@ -41,7 +33,7 @@ class TutorialCreate(TutorialFields):
 class TutorialUpdate(BaseModel):
     title: str = Field(default=None, min_length=3, max_length=255)
     slug: str = Field(default=None, min_length=3, max_length=280, pattern=r"^[a-z0-9]+(?:-[a-z0-9]+)*$")
-    category: TutorialCategory = None
+    category: str | None = Field(default=None, min_length=1, max_length=80)
     category_color: str = Field(default=None, min_length=1, max_length=160)
     read_time: str = Field(default=None, min_length=1, max_length=40)
     author: str = Field(default=None, min_length=1, max_length=160)

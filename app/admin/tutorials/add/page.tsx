@@ -1,6 +1,6 @@
 'use client'
 
-import { useState } from 'react'
+import { useEffect, useState } from 'react'
 import { useRouter } from 'next/navigation'
 import {
   FormInput,
@@ -13,6 +13,7 @@ import {
 import { useToast } from '@/components/admin/Toast'
 import { createTutorial, type TutorialInput } from '@/lib/api/tutorials'
 import type { TutorialItem } from '@/lib/tutorials-data'
+import { getCategories, type CategoryResponse } from '@/lib/api/categories'
 
 export default function AddTutorialPage() {
   const router = useRouter()
@@ -21,7 +22,7 @@ export default function AddTutorialPage() {
   const [formData, setFormData] = useState({
     title: '',
     slug: '',
-    category: '' as TutorialItem['category'] | '',
+    category: '',
     categoryColor: 'bg-blue-100 text-blue-800 border-blue-200',
     readTime: '',
     author: 'LogicEMB Hardware Lab',
@@ -39,6 +40,11 @@ export default function AddTutorialPage() {
 
   const [errors, setErrors] = useState<Record<string, string>>({})
   const [submitting, setSubmitting] = useState(false)
+  const [categories, setCategories] = useState<CategoryResponse[]>([])
+
+  useEffect(() => {
+    getCategories().then(setCategories).catch((error) => showToast(error instanceof Error ? error.message : 'Could not load topics', 'error'))
+  }, [showToast])
 
   const generateSlug = (title: string) => {
     return title.toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '')
@@ -79,7 +85,7 @@ export default function AddTutorialPage() {
     const newTutorial: TutorialInput = {
       slug: formData.slug,
       title: formData.title,
-      category: formData.category as TutorialItem['category'],
+      category: formData.category,
       categoryColor: formData.categoryColor,
       readTime: formData.readTime,
       author: formData.author,
@@ -135,20 +141,8 @@ export default function AddTutorialPage() {
           <FormSelect
             label="Category"
             value={formData.category}
-            onChange={(category) => setFormData((prev) => ({ ...prev, category: category as TutorialItem['category'] }))}
-            options={[
-              { value: 'PCB Design', label: 'PCB Design' },
-              { value: 'Embedded C', label: 'Embedded C' },
-              { value: 'Python', label: 'Python' },
-              { value: 'Electronics', label: 'Electronics' },
-              { value: 'Microcontrollers', label: 'Microcontrollers' },
-              { value: 'JavaScript', label: 'JavaScript' },
-              { value: 'C', label: 'C' },
-              { value: 'C++', label: 'C++' },
-              { value: 'C#', label: 'C#' },
-              { value: 'Java', label: 'Java' },
-              { value: 'SQL', label: 'SQL' },
-            ]}
+            onChange={(category) => setFormData((prev) => ({ ...prev, category }))}
+            options={categories.map((topic) => ({ value: topic.name, label: topic.name }))}
             required
             error={errors.category}
           />

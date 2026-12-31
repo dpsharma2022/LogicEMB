@@ -13,6 +13,7 @@ import {
 import { useToast } from '@/components/admin/Toast'
 import { getAdminTutorials, updateTutorial, type TutorialInput } from '@/lib/api/tutorials'
 import type { TutorialItem } from '@/lib/tutorials-data'
+import { getCategories, type CategoryResponse } from '@/lib/api/categories'
 
 export default function EditTutorialPage() {
   const router = useRouter()
@@ -23,6 +24,7 @@ export default function EditTutorialPage() {
   const [errors, setErrors] = useState<Record<string, string>>({})
   const [isPublished, setIsPublished] = useState(false)
   const [submitting, setSubmitting] = useState(false)
+  const [categories, setCategories] = useState<CategoryResponse[]>([])
   const [codeData, setCodeData] = useState({
     filename: '',
     language: '',
@@ -35,7 +37,9 @@ export default function EditTutorialPage() {
       try {
         const token = localStorage.getItem('logicemb_token')
         if (!token) throw new Error('Admin session expired. Please sign in again.')
-        const tutorial = (await getAdminTutorials(token)).find((item) => item.id === tutorialId)
+        const [allTutorials, availableCategories] = await Promise.all([getAdminTutorials(token), getCategories()])
+        setCategories(availableCategories)
+        const tutorial = allTutorials.find((item) => item.id === tutorialId)
         if (tutorial) {
           setFormData(tutorial)
           setIsPublished(tutorial.isPublished)
@@ -153,20 +157,8 @@ export default function EditTutorialPage() {
           <FormSelect
             label="Category"
             value={formData.category}
-            onChange={(category) => setFormData({ ...formData, category: category as TutorialItem['category'] })}
-            options={[
-              { value: 'PCB Design', label: 'PCB Design' },
-              { value: 'Embedded C', label: 'Embedded C' },
-              { value: 'Python', label: 'Python' },
-              { value: 'Electronics', label: 'Electronics' },
-              { value: 'Microcontrollers', label: 'Microcontrollers' },
-              { value: 'JavaScript', label: 'JavaScript' },
-              { value: 'C', label: 'C' },
-              { value: 'C++', label: 'C++' },
-              { value: 'C#', label: 'C#' },
-              { value: 'Java', label: 'Java' },
-              { value: 'SQL', label: 'SQL' },
-            ]}
+            onChange={(category) => setFormData({ ...formData, category })}
+            options={Array.from(new Set([...categories.map((topic) => topic.name), formData.category])).map((name) => ({ value: name, label: name }))}
             required
           />
           <FormSelect

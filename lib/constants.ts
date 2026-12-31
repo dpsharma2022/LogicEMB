@@ -331,20 +331,3 @@ export const FOOTER_SECTIONS = [
     ],
   },
 ]
-
-// GFG-style data structures
-export const TOPICS = [
-  { id: 'python',      name: 'Python',            count: '45 Articles', gradient: 'linear-gradient(to right bottom, rgb(180, 110, 50), rgb(232, 174, 120))' },
-  { id: 'javascript',  name: 'JavaScript',        count: '38 Articles', gradient: 'linear-gradient(to right bottom, rgb(140, 138, 55), rgb(208, 206, 110))' },
-  { id: 'java',        name: 'Java',              count: '42 Articles', gradient: 'linear-gradient(to right bottom, rgb(200, 60, 50), rgb(255, 110, 100))' },
-  { id: 'c',           name: 'C',                 count: '35 Articles', gradient: 'linear-gradient(to right bottom, rgb(59, 89, 152), rgb(123, 153, 216))' },
-  { id: 'cpp',         name: 'C++',               count: '38 Articles', gradient: 'linear-gradient(to right bottom, rgb(50, 100, 180), rgb(110, 160, 240))' },
-  { id: 'csharp',      name: 'C#',                count: '32 Articles', gradient: 'linear-gradient(to right bottom, rgb(120, 60, 180), rgb(180, 120, 240))' },
-  { id: 'sql',         name: 'SQL',               count: '28 Articles', gradient: 'linear-gradient(to right bottom, rgb(50, 120, 130), rgb(110, 184, 196))' },
-  { id: 'embedded',    name: 'Embedded Systems',  count: '40 Articles', gradient: 'linear-gradient(to right bottom, rgb(125, 107, 168), rgb(189, 171, 232))' },
-  { id: 'pcb',         name: 'PCB Design',        count: '32 Articles', gradient: 'linear-gradient(to right bottom, rgb(50, 130, 120), rgb(110, 196, 184))' },
-  { id: 'mcu',         name: 'Microcontrollers',  count: '36 Articles', gradient: 'linear-gradient(to right bottom, rgb(60, 110, 150), rgb(120, 174, 214))' },
-  { id: 'electronics', name: 'Electronics',       count: '55 Articles', gradient: 'linear-gradient(to right bottom, rgb(168, 92, 92), rgb(232, 156, 156))' },
-  { id: 'projects',    name: 'Projects',          count: '22 Articles', gradient: 'linear-gradient(to right bottom, rgb(90, 133, 96), rgb(154, 197, 160))' },
-]
-

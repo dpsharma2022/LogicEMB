@@ -3,6 +3,7 @@ from sqlalchemy.orm import Session
 
 from app.db.session import get_db
 from app.core.dependencies import get_admin_user
+from app.models.category import Category
 from app.models.user import User
 from app.schemas.category import (
     CategoryCreate,
@@ -12,6 +13,14 @@ from app.schemas.category import (
 from app.services import category_service
 
 router = APIRouter()
+
+
+@router.get("/admin/all", response_model=list[CategoryResponse])
+def list_admin_categories(
+    _: User = Depends(get_admin_user),
+    db: Session = Depends(get_db),
+):
+    return db.query(Category).order_by(Category.id).all()
 
 
 # Public: Get all active categories
