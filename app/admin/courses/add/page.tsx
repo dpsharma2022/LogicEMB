@@ -87,8 +87,8 @@ export default function AddCoursePage() {
   const updateModule = (index: number, field: keyof CourseModule, value: string | string[]) => {
     setFormData((prev) => ({
       ...prev,
-      syllabus: prev.syllabus.map((module, i) =>
-        i === index ? { ...module, [field]: value } : module
+      syllabus: prev.syllabus.map((courseModule, i) =>
+        i === index ? { ...courseModule, [field]: value } : courseModule
       ),
     }))
   }
@@ -135,16 +135,16 @@ export default function AddCoursePage() {
       })
 
       // Create chapters together, then create each chapter's lessons together.
-      const modules = formData.syllabus.map((module, index) => ({ module, index })).filter(({ module }) => module.title.trim())
-      const chapters = await mapWithConcurrency(modules, 4, ({ module, index }) => createChapter(created.id, {
-        title: module.title,
-        description: module.duration || null,
+      const modules = formData.syllabus.map((courseModule, index) => ({ courseModule, index })).filter(({ courseModule }) => courseModule.title.trim())
+      const chapters = await mapWithConcurrency(modules, 4, ({ courseModule, index }) => createChapter(created.id, {
+        title: courseModule.title,
+        description: courseModule.duration || null,
         order: index + 1,
         is_published: true,
       }, token))
       await mapWithConcurrency(chapters, 4, async (chapter, chapterIndex) => {
-        const module = modules[chapterIndex].module
-        const lessons = module.lessons.map((line, lessonIndex) => {
+        const courseModule = modules[chapterIndex].courseModule
+        const lessons = courseModule.lessons.map((line, lessonIndex) => {
           const lessonLine = line.trim()
           if (!lessonLine) return null
           let videoUrl: string | null = null
@@ -232,7 +232,7 @@ export default function AddCoursePage() {
 
       <FormSection title="Syllabus">
         <div className="space-y-4">
-          {formData.syllabus.map((module, index) => (
+          {formData.syllabus.map((courseModule, index) => (
             <div key={index} className="p-4 border border-gray-300 rounded-lg space-y-3">
               <div className="flex items-center justify-between">
                 <h4 className="font-bold text-gray-900">Module {index + 1}</h4>
@@ -246,20 +246,20 @@ export default function AddCoursePage() {
               </div>
               <FormInput
                 label="Module Title"
-                value={module.title}
+                value={courseModule.title}
                 onChange={(title) => updateModule(index, 'title', title)}
                 placeholder="e.g., Introduction to PCB Design"
               />
               <FormInput
                 label="Duration"
-                value={module.duration}
+                value={courseModule.duration}
                 onChange={(duration) => updateModule(index, 'duration', duration)}
                 placeholder="e.g., 2 hours"
               />
               <div>
                 <label className="block text-sm font-normal text-gray-700 mb-1">Lessons (one per line — prefix with YouTube URL to add video)</label>
                 <textarea
-                  value={module.lessons.join('\n')}
+                  value={courseModule.lessons.join('\n')}
                   onChange={(e) => updateModuleLessons(index, e.target.value)}
                   rows={5}
                   placeholder={'Introduction to PCB Design\nhttps://youtube.com/watch?v=... | Schematic Capture Basics\nComponents and Footprints'}
