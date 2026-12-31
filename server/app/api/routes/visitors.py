@@ -9,12 +9,19 @@ from sqlalchemy.orm import Session
 
 from app.db.session import get_db
 from app.models.site_visitor import SiteVisitor
+from app.core.dependencies import get_admin_user
 
 router = APIRouter(prefix="/visitors", tags=["Visitors"])
 
 
 class VisitorRequest(BaseModel):
     visitor_id: str
+    landing_page: str | None = None
+    referrer: str | None = None
+    browser: str | None = None
+    language: str | None = None
+    timezone: str | None = None
+    screen_size: str | None = None
 
 
 def visitor_count(db: Session) -> int:
@@ -34,11 +41,22 @@ def register_visitor(payload: VisitorRequest, db: Session = Depends(get_db)):
         raise HTTPException(status_code=422, detail="A valid visitor ID is required")
 
     visitor_key = hashlib.sha256(normalized_id.encode("utf-8")).hexdigest()
-    if db.scalar(select(SiteVisitor.id).where(SiteVisitor.visitor_key == visitor_key)) is None:
-        db.add(SiteVisitor(visitor_key=visitor_key))
-        try:
-            db.commit()
-        except IntegrityError:
-            # Another tab or request registered the same browser at the same time.
-            db.rollback()
+    visitor = db.scalar(select(SiteVisitor).where(SiteVisitor.visitor_key == visitor_key))
+    if visitor is None:
+        visitor = SiteVisitor(visitor_key=visitor_key)
+        db.add(visitor)
+    for field in ("landing_page", "referrer", "browser", "language", "timezone", "screen_size"):
+        value = getattr(payload, field)
+        if value:
+            setattr(visitor, field, value[:500])
+    try:
+        db.commit()
+    except IntegrityError:
+        # Another tab or request registered the same browser at the same time.
+        db.rollback()
     return {"count": visitor_count(db)}
+
+
+@router.get("/admin", dependencies=[Depends(get_admin_user)])
+def list_visitors(db: Session = Depends(get_db)):
+    return db.scalars(select(SiteVisitor).order_by(SiteVisitor.first_seen_at.desc()).limit(500)).all()

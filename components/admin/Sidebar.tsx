@@ -13,6 +13,8 @@ import {
   LogOut,
   X,
   Briefcase,
+  Eye,
+  MessageSquare,
 } from 'lucide-react'
 
 interface SidebarProps {
@@ -27,6 +29,8 @@ const menuItems = [
   { id: 'projects', label: 'Projects', icon: Folder, href: '/admin/projects' },
   { id: 'careers', label: 'Careers', icon: Briefcase, href: '/admin/careers' },
   { id: 'users', label: 'Users', icon: Users, href: '/admin/users' },
+  { id: 'visitors', label: 'Visitors', icon: Eye, href: '/admin/visitors' },
+  { id: 'community', label: 'Community', icon: MessageSquare, href: '/admin/community' },
   { id: 'analytics', label: 'Analytics', icon: BarChart3, href: '/admin/analytics' },
   { id: 'settings', label: 'Settings', icon: Settings, href: '/admin/settings' },
 ]

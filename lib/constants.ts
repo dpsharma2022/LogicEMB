@@ -348,4 +348,3 @@ export const TOPICS = [
   { id: 'projects',    name: 'Projects',          count: '22 Articles', gradient: 'linear-gradient(to right bottom, rgb(90, 133, 96), rgb(154, 197, 160))' },
 ]
 
-export const POPULAR_TAGS = ['STM32', 'PCB Layout', 'Python Basics', 'ESP32', 'Arduino', 'Op-Amp', 'MOSFET', 'UART', 'I2C Protocol', 'SPI Bus', 'FreeRTOS', 'Oscilloscope', 'Signal Integrity', 'Buck Converter', 'ADC/DAC', 'C++ Templates', 'WebSerial', 'Firmware']

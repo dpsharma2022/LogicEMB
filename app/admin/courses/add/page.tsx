@@ -17,6 +17,15 @@ import { createChapter, createLesson } from '@/lib/api/courses'
 
 interface CourseModule { title: string; duration: string; lessons: string[] }
 
+async function mapWithConcurrency<T, R>(items: T[], concurrency: number, task: (item: T, index: number) => Promise<R>): Promise<R[]> {
+  const results: R[] = []
+  for (let start = 0; start < items.length; start += concurrency) {
+    const chunk = items.slice(start, start + concurrency)
+    results.push(...await Promise.all(chunk.map((item, offset) => task(item, start + offset))))
+  }
+  return results
+}
+
 export default function AddCoursePage() {
   const router = useRouter()
   const { showToast } = useToast()
@@ -125,43 +134,32 @@ export default function AddCoursePage() {
         price: Number(formData.price),
       })
 
-      // 2. Create chapters + lessons
-      for (let i = 0; i < formData.syllabus.length; i++) {
-        const mod = formData.syllabus[i]
-        if (!mod.title.trim()) continue
-
-        const chapter = await createChapter(created.id, {
-            title: mod.title,
-            description: mod.duration || null,
-            order: i + 1,
-            is_published: true,
-          }, token)
-
-        // Create lessons for this chapter
-        for (let j = 0; j < mod.lessons.length; j++) {
-          const lessonLine = mod.lessons[j].trim()
-          if (!lessonLine) continue
-          // Format: "https://youtube.com/... | Lesson Title" or just "Lesson Title"
+      // Create chapters together, then create each chapter's lessons together.
+      const modules = formData.syllabus.map((module, index) => ({ module, index })).filter(({ module }) => module.title.trim())
+      const chapters = await mapWithConcurrency(modules, 4, ({ module, index }) => createChapter(created.id, {
+        title: module.title,
+        description: module.duration || null,
+        order: index + 1,
+        is_published: true,
+      }, token))
+      await mapWithConcurrency(chapters, 4, async (chapter, chapterIndex) => {
+        const module = modules[chapterIndex].module
+        const lessons = module.lessons.map((line, lessonIndex) => {
+          const lessonLine = line.trim()
+          if (!lessonLine) return null
           let videoUrl: string | null = null
           let lessonTitle = lessonLine
           if (lessonLine.includes('|')) {
             const parts = lessonLine.split('|')
-            const possibleUrl = parts[0].trim()
-            if (possibleUrl.startsWith('http')) {
-              videoUrl = possibleUrl
-              lessonTitle = parts[1]?.trim() || `Lesson ${j + 1}`
+            if (parts[0].trim().startsWith('http')) {
+              videoUrl = parts[0].trim()
+              lessonTitle = parts[1]?.trim() || `Lesson ${lessonIndex + 1}`
             }
           }
-          await createLesson(chapter.id, {
-              title: lessonTitle,
-              video_url: videoUrl,
-              order: j + 1,
-              is_published: true,
-              is_free_preview: j === 0,
-              duration_minutes: 0,
-            }, token)
-        }
-      }
+          return createLesson(chapter.id, { title: lessonTitle, video_url: videoUrl, order: lessonIndex + 1, is_published: true, is_free_preview: lessonIndex === 0, duration_minutes: 0 }, token)
+        }).filter((lesson): lesson is ReturnType<typeof createLesson> => lesson !== null)
+        await mapWithConcurrency(lessons, 5, (lesson) => lesson)
+      })
 
       // 3. Publish the course
       await adminUpdateCourse(created.id, { is_published: true })
@@ -170,7 +168,7 @@ export default function AddCoursePage() {
       router.push('/admin/courses')
     } catch (err) {
       console.error(err)
-      showToast('Failed to create course. Make sure you are logged in as admin.', 'error')
+      showToast(err instanceof Error ? err.message : 'Failed to create course. Check your admin session and API connection.', 'error')
     } finally {
       setSubmitting(false)
     }

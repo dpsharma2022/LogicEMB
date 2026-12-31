@@ -12,3 +12,5 @@ from app.models.career import JobPosting, JobApplication
 from app.models.otp import OTPVerification
 from app.models.site_visitor import SiteVisitor
 from app.models.tutorial import Tutorial
+from app.models.explore_section import ExploreSection
+from app.models.community import CommunityPost, CommunityReply

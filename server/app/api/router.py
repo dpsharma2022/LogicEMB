@@ -14,6 +14,8 @@ from app.api.routes.career import router as career_router
 from app.api.routes.enrollment import router as enrollment_router
 from app.api.routes.visitors import router as visitors_router
 from app.api.routes.tutorial import router as tutorial_router
+from app.api.routes.explore import router as explore_router
+from app.api.routes.community import router as community_router
 
 api_router = APIRouter()
 
@@ -75,6 +77,8 @@ api_router.include_router(
 )
 api_router.include_router(extra_features_router)
 api_router.include_router(visitors_router)
+api_router.include_router(explore_router)
+api_router.include_router(community_router)
 api_router.include_router(
     tutorial_router,
     prefix="/tutorials",

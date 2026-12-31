@@ -1,7 +1,7 @@
 import Image from 'next/image'
 import Link from 'next/link'
 import { TrendingUp, Users, BookOpen, Zap, ArrowRight, Clock3 } from 'lucide-react'
-import { TOPICS, POPULAR_TAGS } from '@/lib/constants'
+import { TOPICS } from '@/lib/constants'
 import NewsletterForm from '@/components/home/NewsletterForm'
 import TopicTicker from '@/components/home/TopicTicker'
 import HomeSearchForm from '@/components/home/HomeSearchForm'
@@ -21,10 +21,25 @@ async function getPublicList<T>(path: string): Promise<T[]> {
 }
 
 export default async function HomePage() {
-  const [courses, tutorials] = await Promise.all([
+  const [courses, tutorialResult] = await Promise.all([
     getPublicList<CourseResponse>('/courses/?limit=100'),
-    getPublishedTutorials().catch(() => [] as TutorialItem[]),
+    getPublishedTutorials().then((items) => ({ items, error: false })).catch(() => ({ items: [] as TutorialItem[], error: true })),
   ])
+  const tutorials = tutorialResult.items
+  const tutorialError = tutorialResult.error
+  const popularTags = Array.from(tutorials.reduce((counts, tutorial) => {
+    for (const value of tutorial.tags) {
+      const label = value.trim()
+      if (label) {
+        const key = label.toLocaleLowerCase()
+        const current = counts.get(key)
+        counts.set(key, { label: current?.label ?? label, count: (current?.count ?? 0) + 1 })
+      }
+    }
+    return counts
+  }, new Map<string, { label: string; count: number }>()).values())
+    .sort((left, right) => right.count - left.count || left.label.localeCompare(right.label))
+    .slice(0, 18)
   return (
     <div className="w-full bg-white">
       <TopicTicker />
@@ -125,10 +140,11 @@ export default async function HomePage() {
                 key={course.id}
                 className="group bg-white border border-gray-200 rounded-2xl overflow-hidden hover:border-[#E65100]/40 hover:shadow-xl hover:shadow-[#071A30]/[0.07] transition-all duration-300 flex flex-col"
               >
-                <div
-                  className="relative h-[176px] flex flex-col justify-between p-5 overflow-hidden"
-                  style={{ background: 'linear-gradient(135deg, #0d1b2a 0%, #164536 58%, #287452 100%)' }}
-                >
+                <div className="relative h-[176px] flex flex-col justify-between p-5 overflow-hidden bg-gradient-to-br from-[#0d1b2a] via-[#164536] to-[#287452]">
+                  {course.thumbnail_url && (
+                    <Image src={course.thumbnail_url} alt={course.title} fill unoptimized sizes="(max-width: 768px) 100vw, (max-width: 1024px) 50vw, 33vw" className="object-cover" />
+                  )}
+                  <div className="absolute inset-0 bg-gradient-to-t from-[#071A30]/85 via-[#071A30]/25 to-transparent" />
                   <div className="absolute -right-8 -top-12 h-40 w-40 rounded-full border border-white/10 group-hover:scale-110 transition-transform duration-500" />
                   <div className="absolute -right-2 -top-5 h-28 w-28 rounded-full border border-white/10" />
                   <span className="relative z-10 self-start inline-flex items-center rounded-full border border-white/20 bg-white/10 px-2.5 py-1 text-[11px] font-medium tracking-wide text-white/90 backdrop-blur-sm">
@@ -276,7 +292,11 @@ export default async function HomePage() {
           </div>
 
           {/* Articles Grid */}
-          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-5">
+          {tutorialError ? (
+            <p role="status" className="rounded-lg border border-amber-200 bg-amber-50 p-5 text-sm text-amber-900">Tutorials are temporarily unavailable. Please try again shortly.</p>
+          ) : tutorials.length === 0 ? (
+            <p className="rounded-lg border border-gray-200 bg-gray-50 p-5 text-sm text-gray-600">No published tutorials are available yet.</p>
+          ) : <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-5">
             {tutorials.slice(0, 6).map((tutorial) => (
               <Link
                 key={tutorial.id}
@@ -289,6 +309,7 @@ export default async function HomePage() {
                     src={tutorial.image}
                     alt={tutorial.title}
                     fill
+                    unoptimized
                     sizes="(max-width: 768px) 100vw, (max-width: 1024px) 50vw, 33vw"
                     className="object-cover hover:scale-105 transition-transform duration-300"
                   />
@@ -313,7 +334,7 @@ export default async function HomePage() {
                 </div>
               </Link>
             ))}
-          </div>
+          </div>}
         </div>
       </section>
 
@@ -324,15 +345,16 @@ export default async function HomePage() {
         <div className="max-w-[1280px] mx-auto px-4 md:px-6">
           <h2 className="text-xl sm:text-2xl font-bold text-[#071A30] mb-6">Popular Tags</h2>
           <div className="flex flex-wrap gap-2">
-            {POPULAR_TAGS.map((tag) => (
+            {popularTags.map(({ label: tag }) => (
               <Link
                 key={tag}
-                href={`/tags/${tag.toLowerCase().replace(/\s+/g, '-')}`}
+                href={`/tutorials?q=${encodeURIComponent(tag)}`}
                 className="px-3 py-1.5 rounded-full bg-gray-100 text-gray-700 text-sm hover:bg-[#E65100] hover:text-white transition-colors cursor-pointer"
               >
                 {tag}
               </Link>
             ))}
+            {popularTags.length === 0 && <p className="text-sm text-gray-500">{tutorialError ? 'Tags are temporarily unavailable.' : 'Tags will appear when published tutorials include them.'}</p>}
           </div>
         </div>
       </section>

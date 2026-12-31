@@ -20,6 +20,7 @@ export default function CoursesPage() {
   const [courses, setCourses] = useState<CourseResponse[]>([])
   const [categories, setCategories] = useState<CategoryResponse[]>([])
   const [courseToDelete, setCourseToDelete] = useState<CourseResponse | null>(null)
+  const [loading, setLoading] = useState(true)
 
   useEffect(() => {
     loadCourses()
@@ -27,11 +28,13 @@ export default function CoursesPage() {
 
   const loadCourses = async () => {
     try {
-      const [data, categoryData] = await Promise.all([adminGetCourses(), getCategories()])
+      const [data, categoryData] = await Promise.all([adminGetCourses(), getCategories().catch(() => [])])
       setCourses(data)
       setCategories(categoryData)
-    } catch {
-      showToast('Failed to load courses', 'error')
+    } catch (error) {
+      showToast(error instanceof Error ? error.message : 'Failed to load courses', 'error')
+    } finally {
+      setLoading(false)
     }
   }
 
@@ -127,7 +130,7 @@ export default function CoursesPage() {
       </div>
 
       {/* Table */}
-      <DataTable
+      {loading ? <p className="rounded-xl border border-gray-200 bg-white py-12 text-center text-sm text-gray-500">Loading courses…</p> : <DataTable
         columns={columns}
         data={courses}
         keyExtractor={(course) => String(course.id)}
@@ -135,7 +138,7 @@ export default function CoursesPage() {
         onDelete={handleDelete}
         onBulkDelete={handleBulkDelete}
         searchPlaceholder="Search courses..."
-      />
+      />}
 
       {/* Delete Confirmation Modal */}
       <ConfirmModal

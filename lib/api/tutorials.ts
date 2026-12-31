@@ -64,7 +64,7 @@ function toRecord(input: TutorialInput) {
 }
 
 export async function getPublishedTutorials(): Promise<TutorialItem[]> {
-  const records = await apiRequest<TutorialRecord[]>('/tutorials', { cache: 'no-store' })
+  const records = await apiRequest<TutorialRecord[]>('/tutorials/?limit=100', { cache: 'no-store' })
   return records.map(fromRecord)
 }
 

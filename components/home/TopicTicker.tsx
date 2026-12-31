@@ -1,7 +1,8 @@
 import Link from 'next/link'
 import { ArrowUpRight, Sparkles } from 'lucide-react'
+import { BASE_URL } from '@/lib/api-client'
 
-const topics = [
+const defaultTopics = [
   { label: 'STM32 · GPIO to DMA', href: '/tutorials?q=STM32' },
   { label: 'ESP32 · Wi-Fi & IoT', href: '/tutorials?q=ESP32' },
   { label: 'PCB Design · Layout & Signal Integrity', href: '/tutorials?category=PCB+Design' },
@@ -9,7 +10,21 @@ const topics = [
   { label: 'Electronics · Circuits & Components', href: '/tutorials?category=Electronics' },
 ]
 
-export default function TopicTicker() {
+interface ExploreTopic { label: string; href: string }
+
+export default async function TopicTicker() {
+  let topics: ExploreTopic[] = defaultTopics
+  if (BASE_URL) {
+    try {
+      const response = await fetch(`${BASE_URL}/explore`, { next: { revalidate: 30 } })
+      if (response.ok) {
+        const result = await response.json()
+        if (Array.isArray(result.items)) topics = result.items.filter((item: unknown): item is ExploreTopic => Boolean(item && typeof item === 'object' && 'label' in item && 'href' in item && typeof item.label === 'string' && typeof item.href === 'string'))
+      }
+    } catch {
+      // Keep the default ticker available if the API is temporarily unreachable.
+    }
+  }
   return (
     <section
       aria-label="Explore engineering topics"

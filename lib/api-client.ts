@@ -1,4 +1,4 @@
-export const BASE_URL = process.env.NEXT_PUBLIC_API_URL
+export const BASE_URL = process.env.NEXT_PUBLIC_API_URL?.replace(/\/$/, '')
 
 export class ApiError extends Error {
   status: number
@@ -24,7 +24,9 @@ export async function apiRequest<T>(
     headers['Authorization'] = `Bearer ${token}`
   }
 
-  const response = await fetch(`${BASE_URL}${path}`, {
+  if (!BASE_URL) throw new Error('API is not configured. Set NEXT_PUBLIC_API_URL and restart the web server.')
+
+  const response = await fetch(`${BASE_URL}${path.startsWith('/') ? path : `/${path}`}`, {
     ...init,
     headers,
   })

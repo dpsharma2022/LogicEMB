@@ -19,6 +19,8 @@ const pageTitles: Record<string, string> = {
   '/admin/careers': 'Careers',
   '/admin/careers/add': 'Add Job Posting',
   '/admin/users': 'Users',
+  '/admin/visitors': 'Visitors',
+  '/admin/community': 'Community moderation',
   '/admin/analytics': 'Analytics',
   '/admin/settings': 'Settings',
 }

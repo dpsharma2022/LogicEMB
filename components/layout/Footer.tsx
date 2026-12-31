@@ -3,6 +3,7 @@ import Image from 'next/image'
 import { Facebook, Instagram, Linkedin } from 'lucide-react'
 import { CONTACT_DETAILS } from '@/lib/constants'
 import VisitorCounter from '@/components/layout/VisitorCounter'
+import CookiePreferencesButton from '@/components/layout/CookiePreferencesButton'
 
 export default function Footer() {
   const footerSections = [
@@ -114,13 +115,13 @@ export default function Footer() {
           </div>
         </div>
 
-        <div className="mt-2 flex flex-col gap-4 border-t border-gray-700/70 pt-5 pb-6 text-sm text-gray-400 sm:flex-row sm:items-center sm:justify-between">
-          <VisitorCounter />
-          <div className="flex flex-wrap gap-x-5 gap-y-2">
+        <div className="mt-2 grid grid-cols-1 gap-4 border-t border-gray-700/70 pt-5 pb-6 text-sm text-gray-400 sm:grid-cols-[1fr_auto_auto] sm:items-center">
+          <div className="sm:justify-self-start"><VisitorCounter /></div>
+          <div className="flex flex-wrap gap-x-5 gap-y-2 sm:justify-self-end">
             <a href={`tel:${CONTACT_DETAILS.phone}`} className="hover:text-[#E65100] transition-colors">{CONTACT_DETAILS.phone}</a>
             <a href={`mailto:${CONTACT_DETAILS.email}`} className="hover:text-[#E65100] transition-colors">{CONTACT_DETAILS.email}</a>
           </div>
-          <nav aria-label="Social media" className="flex items-center gap-4">
+          <nav aria-label="Social media" className="flex items-center gap-4 sm:justify-self-end">
             <a href={CONTACT_DETAILS.social.linkedin} target="_blank" rel="noopener noreferrer" aria-label="LinkedIn" title="LinkedIn" className="hover:text-[#E65100] transition-colors"><Linkedin size={19} /></a>
             <a href={CONTACT_DETAILS.social.facebook} target="_blank" rel="noopener noreferrer" aria-label="Facebook" title="Facebook" className="hover:text-[#E65100] transition-colors"><Facebook size={19} /></a>
             <a href={CONTACT_DETAILS.social.instagram} target="_blank" rel="noopener noreferrer" aria-label="Instagram" title="Instagram" className="hover:text-[#E65100] transition-colors"><Instagram size={19} /></a>
@@ -132,6 +133,7 @@ export default function Footer() {
         <div className="pt-6 md:pt-8 border-t border-gray-700 flex flex-col sm:flex-row items-center justify-between gap-4 text-xs sm:text-sm text-gray-500">
           <p className="text-center sm:text-left">© {new Date().getFullYear()} LogicEMB. All rights reserved.</p>
           <div className="flex items-center gap-4 sm:gap-6">
+            <CookiePreferencesButton />
             <Link href="/privacy" className="hover:text-[#E65100] transition-colors">
               Privacy
             </Link>

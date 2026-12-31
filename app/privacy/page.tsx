@@ -7,7 +7,7 @@ export default function PrivacyPage() {
       title: 'Information We Collect',
       content: `We collect information you provide directly to us, such as when you create an account, enroll in courses, 
       participate in forums, or contact us for support. This includes your name, email address, password, profile information, 
-      and any other information you choose to provide.`,
+      and any other information you choose to provide. Anonymous visit analytics are collected only after you accept analytics cookies.`,
     },
     {
       icon: <Eye className="text-[#E65100]" size={32} />,
@@ -33,9 +33,7 @@ export default function PrivacyPage() {
     {
       icon: <Bell className="text-[#E65100]" size={32} />,
       title: 'Cookies and Tracking',
-      content: `We use cookies and similar tracking technologies to track activity on our service and hold certain 
-      information. Cookies help us understand your preferences and improve your experience. You can instruct your 
-      browser to refuse all cookies or indicate when a cookie is being sent.`,
+      content: `Essential local storage keeps your cookie choice. Anonymous visit analytics are optional and require your consent. If accepted, we store a random visitor ID, landing page, referrer, browser family, language, timezone, and screen dimensions. We do not infer or collect a visitor's name from anonymous browsing. Use Cookie settings in the footer to withdraw consent for future analytics.`,
     },
   ]
 
@@ -100,8 +98,7 @@ export default function PrivacyPage() {
                   <li>Account credentials and profile information</li>
                   <li>Course enrollment and progress data</li>
                   <li>Payment and billing information</li>
-                  <li>Usage data and analytics</li>
-                  <li>Device and browser information</li>
+                  <li>Usage analytics and basic browser details, only when analytics consent is given</li>
                 </ul>
               </div>
 
