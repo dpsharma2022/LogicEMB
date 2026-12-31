@@ -141,6 +141,8 @@ export default function Header() {
 
             <Link href="/projects" className="text-sm text-gray-700 hover:text-[#E65100] font-normal transition-colors">Projects</Link>
 
+            <a href="https://www.analog.com/ltspice" target="_blank" rel="noopener noreferrer" className="text-sm text-gray-700 hover:text-[#E65100] font-normal transition-colors">Simulator</a>
+
             <div className="relative py-2 -my-2"
               onMouseEnter={() => setResourcesOpen(true)}
               onMouseLeave={() => setResourcesOpen(false)}>
@@ -301,6 +303,9 @@ export default function Header() {
 
               <Link href="/projects" onClick={() => setMobileOpen(false)}
                 className="px-2 py-2 text-sm font-normal text-gray-700 hover:text-[#E65100]">Projects</Link>
+
+              <a href="https://www.analog.com/ltspice" target="_blank" rel="noopener noreferrer" onClick={() => setMobileOpen(false)}
+                className="px-2 py-2 text-sm font-normal text-gray-700 hover:text-[#E65100]">Simulator</a>
 
               <div className="px-2">
                 <button onClick={() => setMobileResourcesOpen(!mobileResourcesOpen)}
