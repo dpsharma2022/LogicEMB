@@ -32,7 +32,8 @@ describe('My profile page', () => {
     render(<ProfilePage />)
     // Name shows in both the hero heading and the "Full name" tile.
     expect(screen.getAllByText('dinesh sharma').length).toBeGreaterThan(0)
-    expect(screen.getByText('dpsh2022@gmail.com')).toBeInTheDocument()
+    // Email shows in both the hero identity row and the "Email address" tile.
+    expect(screen.getAllByText('dpsh2022@gmail.com').length).toBeGreaterThan(0)
   })
 
   it('shows a friendly role label instead of the raw role value', () => {
