@@ -1,5 +1,3 @@
-import os
-
 from fastapi import FastAPI
 from starlette.exceptions import HTTPException
 from fastapi.exceptions import RequestValidationError
@@ -20,14 +18,7 @@ app = FastAPI(
 )
 
 # Comma-separated origins can be configured in .env for local or deployed frontend.
-allowed_origins = [
-    origin.strip()
-    for origin in os.getenv(
-        "CORS_ORIGINS",
-        "http://localhost:3000,http://127.0.0.1:3000",
-    ).split(",")
-    if origin.strip()
-]
+allowed_origins = settings.allowed_origins
 app.add_middleware(
     CORSMiddleware,
     allow_origins=allowed_origins,

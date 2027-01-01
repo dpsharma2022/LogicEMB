@@ -32,5 +32,16 @@ class Settings:
     # Admin email — only this address can reset admin password
     ADMIN_EMAIL: str = os.getenv("ADMIN_EMAIL", "dpsh2022@gmail.com")
 
+    # Comma-separated list of browser origins allowed to call the API.
+    CORS_ORIGINS: str = os.getenv(
+        "CORS_ORIGINS",
+        "http://localhost:3000,http://127.0.0.1:3000",
+    )
+
+    @property
+    def allowed_origins(self) -> list[str]:
+        """Parsed, trimmed list of allowed CORS origins."""
+        return [origin.strip() for origin in self.CORS_ORIGINS.split(",") if origin.strip()]
+
 
 settings = Settings()

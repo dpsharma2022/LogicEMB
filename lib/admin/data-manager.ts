@@ -269,6 +269,7 @@ function deleteById<T extends { id: string }>(key: string, id: string): void {
 
 // Project functions
 export function getProjects(): ProjectItem[] {
+  initializeStorage()
   return getAll<ProjectItem>(STORAGE_KEYS.projects)
 }
 
@@ -291,6 +292,7 @@ export function deleteProject(id: string): void {
 
 // User functions
 export function getUsers(): UserItem[] {
+  initializeStorage()
   return getAll<UserItem>(STORAGE_KEYS.users)
 }
 

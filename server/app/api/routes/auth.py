@@ -5,7 +5,12 @@ from sqlalchemy import select
 from sqlalchemy.orm import Session
 
 from app.db.session import get_db
-from app.schemas.auth import LoginRequest, ForgotPasswordRequest, ResetPasswordRequest
+from app.schemas.auth import (
+    LoginRequest,
+    ForgotPasswordRequest,
+    ResetPasswordRequest,
+    AdminResetPasswordRequest,
+)
 from app.schemas.user import GoogleSyncRequest
 from app.schemas.common import CommonResponse, ErrorResponse
 from app.core.response import success_response
@@ -124,6 +129,63 @@ def reset_password(payload: ResetPasswordRequest, db: Session = Depends(get_db))
 
     return success_response(
         message="Password reset successfully. You can now login with your new password.",
+        data={}
+    )
+
+
+@router.post(
+    "/admin/forgot-password",
+    summary="Admin: Request Password Reset OTP (no email required)",
+    description=(
+        "Sends a reset OTP to the single configured admin mailbox. The admin "
+        "email is resolved on the server from settings.ADMIN_EMAIL and is never "
+        "taken from the client, so nobody can reset the admin password by "
+        "submitting their own email address."
+    ),
+    response_model=CommonResponse,
+)
+def admin_forgot_password(db: Session = Depends(get_db)):
+    admin_email = settings.ADMIN_EMAIL.lower().strip()
+    user = db.scalar(select(User).where(User.email == admin_email))
+
+    if user is None:
+        raise HTTPException(status_code=404, detail="Admin account is not configured")
+
+    otp_code = create_otp(db, admin_email, purpose="password_reset")
+    _bg(send_otp_email, admin_email, user.full_name, otp_code)
+
+    return success_response(
+        message="OTP sent to the registered admin email. Please check the inbox.",
+        data={}
+    )
+
+
+@router.post(
+    "/admin/reset-password",
+    summary="Admin: Reset Password with OTP (no email required)",
+    description="Verifies the OTP and sets a new password for the configured admin account.",
+    response_model=CommonResponse,
+    responses={
+        400: {"model": ErrorResponse, "description": "Invalid or expired OTP"},
+        404: {"model": ErrorResponse, "description": "Admin account not found"},
+    },
+)
+def admin_reset_password(payload: AdminResetPasswordRequest, db: Session = Depends(get_db)):
+    admin_email = settings.ADMIN_EMAIL.lower().strip()
+
+    is_valid, reason = verify_otp(db, admin_email, payload.otp, purpose="password_reset")
+    if not is_valid:
+        raise HTTPException(status_code=400, detail=reason)
+
+    user = db.scalar(select(User).where(User.email == admin_email))
+    if user is None:
+        raise HTTPException(status_code=404, detail="Admin account not found")
+
+    user.hashed_password = hash_password(payload.new_password)
+    db.commit()
+
+    return success_response(
+        message="Admin password reset successfully. You can now sign in.",
         data={}
     )
 

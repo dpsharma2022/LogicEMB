@@ -1,5 +1,8 @@
 from datetime import datetime
+from typing import Literal
+
 from pydantic import BaseModel, ConfigDict, Field, computed_field
+
 TutorialDifficulty = Literal["Beginner", "Intermediate", "Advanced"]
 
 

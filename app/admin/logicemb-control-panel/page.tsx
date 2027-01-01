@@ -2,21 +2,28 @@
 
 import { useState } from 'react'
 import { useRouter } from 'next/navigation'
-import { ArrowLeft, AlertCircle, Eye, EyeOff, Mail, Lock, Shield } from 'lucide-react'
+import { ArrowLeft, AlertCircle, CheckCircle, Eye, EyeOff, Mail, Lock, Shield } from 'lucide-react'
 import { login } from '@/lib/api/auth'
-import { ApiError } from '@/lib/api-client'
+import { ApiError, apiRequest } from '@/lib/api-client'
 
-type View = 'login' | 'forgot'
+type View = 'login' | 'forgot' | 'reset'
 
 export default function AdminLoginPage() {
   const router = useRouter()
   const [view, setView] = useState<View>('login')
   const [formData, setFormData] = useState({ email: '', password: '' })
-  const [forgotEmail, setForgotEmail] = useState('')
+  const [otp, setOtp] = useState('')
+  const [newPassword, setNewPassword] = useState('')
+  const [confirmPassword, setConfirmPassword] = useState('')
   const [error, setError] = useState('')
-  const [success, setSuccess] = useState('')
+  const [notice, setNotice] = useState('')
   const [loading, setLoading] = useState(false)
   const [showPassword, setShowPassword] = useState(false)
+
+  const resetMessages = () => {
+    setError('')
+    setNotice('')
+  }
 
   const handleLogin = async (e: React.FormEvent) => {
     e.preventDefault()
@@ -26,7 +33,7 @@ export default function AdminLoginPage() {
       const res = await login({ email: formData.email, password: formData.password })
       const user = res.data.user
 
-      if (user.role !== 'admin') {
+      if (user.role !== 'admin' && user.role !== 'super_admin') {
         setError('Access denied. Admin privileges required.')
         return
       }
@@ -51,20 +58,46 @@ export default function AdminLoginPage() {
     }
   }
 
-  const handleForgotPassword = async (e: React.FormEvent) => {
-    e.preventDefault()
-    setError('')
-    setSuccess('')
+  // Admin reset never asks for an email — the server uses the configured admin mailbox.
+  const handleSendResetOtp = async () => {
+    resetMessages()
     setLoading(true)
     try {
-      await fetch(`${process.env.NEXT_PUBLIC_API_URL}/auth/forgot-password`, {
+      const res = await apiRequest<{ message: string }>('/auth/admin/forgot-password', { method: 'POST' })
+      setNotice(res?.message || 'OTP sent to the registered admin email.')
+      setView('reset')
+    } catch (err) {
+      setError(err instanceof Error ? err.message : 'Failed to send reset OTP. Please try again.')
+    } finally {
+      setLoading(false)
+    }
+  }
+
+  const handleResetPassword = async (e: React.FormEvent) => {
+    e.preventDefault()
+    resetMessages()
+    if (otp.length !== 6) {
+      setError('Please enter the 6-digit OTP.')
+      return
+    }
+    if (newPassword !== confirmPassword) {
+      setError('Passwords do not match.')
+      return
+    }
+    setLoading(true)
+    try {
+      await apiRequest('/auth/admin/reset-password', {
         method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ email: forgotEmail }),
+        body: JSON.stringify({ otp, new_password: newPassword }),
       })
-      setSuccess(`Password reset OTP sent to ${forgotEmail}. Check your inbox.`)
-    } catch {
-      setError('Failed to send reset email. Please try again.')
+      setNotice('Admin password reset successfully. You can now sign in.')
+      setOtp('')
+      setNewPassword('')
+      setConfirmPassword('')
+      setView('login')
+      setFormData({ email: '', password: '' })
+    } catch (err) {
+      setError(err instanceof Error ? err.message : 'Could not reset the password. Please try again.')
     } finally {
       setLoading(false)
     }
@@ -112,6 +145,13 @@ export default function AdminLoginPage() {
                 <p className="text-gray-500 text-sm">Enter your admin credentials to continue</p>
               </div>
 
+              {notice && (
+                <div className="mb-5 flex items-start gap-3 p-3.5 bg-green-50 border border-green-100 rounded-xl">
+                  <CheckCircle className="text-green-600 shrink-0 mt-0.5" size={16} />
+                  <p className="text-sm text-green-700">{notice}</p>
+                </div>
+              )}
+
               {error && (
                 <div className="mb-5 flex items-start gap-3 p-3.5 bg-red-50 border border-red-100 rounded-xl">
                   <AlertCircle className="text-red-500 shrink-0 mt-0.5" size={16} />
@@ -134,7 +174,7 @@ export default function AdminLoginPage() {
                 <div>
                   <div className="flex items-center justify-between mb-1.5">
                     <label className="text-sm font-normal text-gray-700">Password</label>
-                    <button type="button" onClick={() => setView('forgot')}
+                    <button type="button" onClick={() => { resetMessages(); setView('forgot') }}
                       className="text-xs text-[#E65100] hover:text-[#BF360C] font-normal transition-colors">
                       Forgot password?
                     </button>
@@ -164,12 +204,14 @@ export default function AdminLoginPage() {
             </>
           )}
 
-          {/* FORGOT PASSWORD VIEW */}
+          {/* FORGOT PASSWORD VIEW — no email entry; OTP goes to the registered admin mailbox */}
           {view === 'forgot' && (
             <>
               <div className="mb-8">
                 <h2 className="text-2xl font-bold text-gray-900 mb-1">Reset Admin Password</h2>
-                <p className="text-gray-500 text-sm">Enter your admin email to receive a reset OTP</p>
+                <p className="text-gray-500 text-sm">
+                  For security, the reset OTP is always sent to the registered admin email. No email entry is required.
+                </p>
               </div>
 
               {error && (
@@ -179,36 +221,81 @@ export default function AdminLoginPage() {
                 </div>
               )}
 
-              {success ? (
-                <div className="mb-6 p-4 bg-green-50 border border-green-100 rounded-xl">
-                  <p className="text-sm text-green-700 font-normal">{success}</p>
-                  <p className="text-xs text-green-600 mt-2">
-                    Use the OTP at <a href="/reset-password" className="underline">/reset-password</a> to set a new password.
-                  </p>
-                </div>
-              ) : (
-                <form onSubmit={handleForgotPassword} className="space-y-5">
-                  <div>
-                    <label className="block text-sm font-normal text-gray-700 mb-1.5">Admin Email</label>
-                    <div className="relative">
-                      <Mail className="absolute left-3.5 top-1/2 -translate-y-1/2 text-gray-400" size={16} />
-                      <input type="email" value={forgotEmail}
-                        onChange={(e) => setForgotEmail(e.target.value)}
-                        className="w-full pl-10 pr-4 py-3 border border-gray-200 rounded-xl text-sm focus:outline-none focus:ring-4 focus:ring-orange-50 focus:border-[#E65100] transition-all"
-                        placeholder="admin@logicemb.com" required />
-                    </div>
-                  </div>
-                  <button type="submit" disabled={loading}
-                    className="w-full py-3.5 bg-gradient-to-r from-[#F4511E] to-[#BF360C] text-white font-bold rounded-xl shadow-md hover:brightness-105 transition-all disabled:opacity-60 flex items-center justify-center gap-2">
-                    {loading ? <span className="w-4 h-4 border-2 border-white border-t-transparent rounded-full animate-spin" /> : <Mail size={16} />}
-                    Send Reset OTP
-                  </button>
-                </form>
-              )}
+              <button onClick={() => void handleSendResetOtp()} disabled={loading}
+                className="w-full py-3.5 bg-gradient-to-r from-[#F4511E] to-[#BF360C] text-white font-bold rounded-xl shadow-md hover:brightness-105 transition-all disabled:opacity-60 flex items-center justify-center gap-2">
+                {loading ? <span className="w-4 h-4 border-2 border-white border-t-transparent rounded-full animate-spin" /> : <Mail size={16} />}
+                Send Reset OTP
+              </button>
 
-              <button onClick={() => { setView('login'); setError(''); setSuccess('') }}
+              <button onClick={() => { resetMessages(); setView('login') }}
                 className="mt-6 flex items-center gap-2 text-sm text-gray-500 hover:text-gray-700 transition-colors">
                 <ArrowLeft size={14} /> Back to Sign In
+              </button>
+            </>
+          )}
+
+          {/* RESET VIEW — OTP + new password on the same screen */}
+          {view === 'reset' && (
+            <>
+              <div className="mb-8">
+                <h2 className="text-2xl font-bold text-gray-900 mb-1">Enter OTP &amp; New Password</h2>
+                <p className="text-gray-500 text-sm">Paste the 6-digit OTP sent to the registered admin email.</p>
+              </div>
+
+              {notice && (
+                <div className="mb-5 flex items-start gap-3 p-3.5 bg-green-50 border border-green-100 rounded-xl">
+                  <CheckCircle className="text-green-600 shrink-0 mt-0.5" size={16} />
+                  <p className="text-sm text-green-700">{notice}</p>
+                </div>
+              )}
+
+              {error && (
+                <div className="mb-5 flex items-start gap-3 p-3.5 bg-red-50 border border-red-100 rounded-xl">
+                  <AlertCircle className="text-red-500 shrink-0 mt-0.5" size={16} />
+                  <p className="text-sm text-red-700">{error}</p>
+                </div>
+              )}
+
+              <form onSubmit={handleResetPassword} className="space-y-5">
+                <div>
+                  <label className="block text-sm font-normal text-gray-700 mb-1.5">OTP Code</label>
+                  <input
+                    type="text"
+                    value={otp}
+                    onChange={(e) => setOtp(e.target.value.replace(/\D/g, '').slice(0, 6))}
+                    className="w-full text-center text-2xl font-bold tracking-[0.4em] py-3 border-2 border-gray-200 rounded-xl focus:outline-none focus:ring-4 focus:ring-orange-50 focus:border-[#E65100] transition-all"
+                    placeholder="------"
+                    maxLength={6}
+                    required
+                  />
+                </div>
+
+                <div>
+                  <label className="block text-sm font-normal text-gray-700 mb-1.5">New Password</label>
+                  <input type="password" value={newPassword}
+                    onChange={(e) => setNewPassword(e.target.value)}
+                    className="w-full px-4 py-3 border border-gray-200 rounded-xl text-sm focus:outline-none focus:ring-4 focus:ring-orange-50 focus:border-[#E65100] transition-all"
+                    placeholder="Min. 8 characters" required minLength={8} />
+                </div>
+
+                <div>
+                  <label className="block text-sm font-normal text-gray-700 mb-1.5">Confirm Password</label>
+                  <input type="password" value={confirmPassword}
+                    onChange={(e) => setConfirmPassword(e.target.value)}
+                    className="w-full px-4 py-3 border border-gray-200 rounded-xl text-sm focus:outline-none focus:ring-4 focus:ring-orange-50 focus:border-[#E65100] transition-all"
+                    placeholder="Confirm your new password" required minLength={8} />
+                </div>
+
+                <button type="submit" disabled={loading}
+                  className="w-full py-3.5 bg-gradient-to-r from-[#F4511E] via-[#E65100] to-[#BF360C] text-white font-bold rounded-xl shadow-md hover:brightness-105 transition-all disabled:opacity-60 flex items-center justify-center gap-2">
+                  {loading ? <span className="w-4 h-4 border-2 border-white border-t-transparent rounded-full animate-spin" /> : <Lock size={16} />}
+                  Reset Password
+                </button>
+              </form>
+
+              <button onClick={() => { resetMessages(); setView('forgot') }}
+                className="mt-6 flex items-center gap-2 text-sm text-gray-500 hover:text-gray-700 transition-colors">
+                <ArrowLeft size={14} /> Resend OTP
               </button>
             </>
           )}

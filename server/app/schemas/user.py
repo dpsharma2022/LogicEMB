@@ -25,6 +25,13 @@ class ResendOTPRequest(BaseModel):
     purpose: str = Field(default="signup")
 
 
+class AdminAccountCreate(BaseModel):
+    """Payload used by a super admin to create a new admin account."""
+    full_name: str = Field(min_length=2, max_length=100)
+    email: EmailStr
+    password: str = Field(min_length=8, max_length=128)
+
+
 class GoogleSyncRequest(BaseModel):
     email: EmailStr
     full_name: str = Field(min_length=1, max_length=100)

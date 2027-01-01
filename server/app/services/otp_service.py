@@ -66,7 +66,12 @@ def verify_otp(db: Session, email: str, otp_code: str, purpose: str = "signup") 
         return False, "Invalid OTP. Please check and try again."
 
     now = datetime.now(timezone.utc)
-    if now > record.expires_at:
+    expires_at = record.expires_at
+    # Some drivers return naive datetimes; treat those as UTC so the comparison
+    # never raises "can't compare offset-naive and offset-aware datetimes".
+    if expires_at.tzinfo is None:
+        expires_at = expires_at.replace(tzinfo=timezone.utc)
+    if now > expires_at:
         record.is_used = True
         db.commit()
         return False, "OTP has expired. Please request a new one."

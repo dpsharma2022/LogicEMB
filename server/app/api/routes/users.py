@@ -1,13 +1,25 @@
 import threading
 from fastapi import APIRouter, Depends, HTTPException
 from sqlalchemy import select
+from sqlalchemy.exc import IntegrityError
 from sqlalchemy.orm import Session
 
-from app.schemas.user import UserCreate, UserResponse, OTPVerifyRequest, ResendOTPRequest
+from app.schemas.user import (
+    UserCreate,
+    UserResponse,
+    OTPVerifyRequest,
+    ResendOTPRequest,
+    AdminAccountCreate,
+)
 from app.schemas.common import CommonResponse, ErrorResponse
 from app.core.response import success_response
-from app.core.dependencies import get_current_user, get_current_admin_user
+from app.core.dependencies import (
+    get_current_user,
+    get_current_admin_user,
+    get_super_admin_user,
+)
 from app.core.jwt import create_access_token
+from app.core.security import hash_password
 from app.db.session import get_db
 from app.services.user_service import register_user, email_exists, create_verified_user
 from app.services.otp_service import create_otp, verify_otp
@@ -186,3 +198,101 @@ def admin_list_users(
             for u in users
         ]
     )
+
+
+def _serialize_admin(u: User) -> dict:
+    return {
+        "id": u.id,
+        "full_name": u.full_name,
+        "email": u.email,
+        "role": u.role,
+        "created_at": str(u.created_at),
+    }
+
+
+@router.get(
+    "/admin/admins",
+    summary="Super Admin: List Admin Accounts",
+    response_model=CommonResponse,
+    responses={
+        401: {"model": ErrorResponse, "description": "Unauthorized"},
+        403: {"model": ErrorResponse, "description": "Super admin only"},
+    },
+)
+def list_admin_accounts(
+    db: Session = Depends(get_db),
+    current_user: User = Depends(get_super_admin_user),
+):
+    admins = db.scalars(
+        select(User).where(User.role == "admin").order_by(User.created_at.desc())
+    ).all()
+    return success_response(
+        message="Admin accounts fetched",
+        data=[_serialize_admin(a) for a in admins],
+    )
+
+
+@router.post(
+    "/admin/admins",
+    summary="Super Admin: Create Admin Account",
+    status_code=201,
+    response_model=CommonResponse,
+    responses={
+        401: {"model": ErrorResponse, "description": "Unauthorized"},
+        403: {"model": ErrorResponse, "description": "Super admin only"},
+        409: {"model": ErrorResponse, "description": "Email already registered"},
+    },
+)
+def create_admin_account(
+    payload: AdminAccountCreate,
+    db: Session = Depends(get_db),
+    current_user: User = Depends(get_super_admin_user),
+):
+    email = payload.email.lower().strip()
+    if email_exists(db, email):
+        raise HTTPException(status_code=409, detail="Email already registered")
+
+    admin = User(
+        full_name=payload.full_name.strip(),
+        email=email,
+        hashed_password=hash_password(payload.password),
+        role="admin",
+    )
+    db.add(admin)
+    try:
+        db.commit()
+    except IntegrityError:
+        db.rollback()
+        raise HTTPException(status_code=409, detail="Email already registered")
+    db.refresh(admin)
+
+    return success_response(
+        message="Admin account created successfully",
+        data=_serialize_admin(admin),
+    )
+
+
+@router.delete(
+    "/admin/admins/{user_id}",
+    summary="Super Admin: Delete Admin Account",
+    response_model=CommonResponse,
+    responses={
+        401: {"model": ErrorResponse, "description": "Unauthorized"},
+        403: {"model": ErrorResponse, "description": "Super admin only"},
+        404: {"model": ErrorResponse, "description": "Admin account not found"},
+    },
+)
+def delete_admin_account(
+    user_id: int,
+    db: Session = Depends(get_db),
+    current_user: User = Depends(get_super_admin_user),
+):
+    admin = db.get(User, user_id)
+    # Only plain admin accounts can be deleted — never the super admin, never members.
+    if admin is None or admin.role != "admin":
+        raise HTTPException(status_code=404, detail="Admin account not found")
+
+    db.delete(admin)
+    db.commit()
+
+    return success_response(message="Admin account deleted successfully", data={})

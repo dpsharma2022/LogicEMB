@@ -16,11 +16,13 @@ import {
   Eye,
   MessageSquare,
   Tags,
+  ShieldCheck,
 } from 'lucide-react'
 
 interface SidebarProps {
   isOpen: boolean
   onClose: () => void
+  role?: string
 }
 
 const menuItems = [
@@ -31,20 +33,27 @@ const menuItems = [
   { id: 'projects', label: 'Projects', icon: Folder, href: '/admin/projects' },
   { id: 'careers', label: 'Careers', icon: Briefcase, href: '/admin/careers' },
   { id: 'users', label: 'Users', icon: Users, href: '/admin/users' },
+  { id: 'admins', label: 'Admins', icon: ShieldCheck, href: '/admin/admins', superAdminOnly: true },
   { id: 'visitors', label: 'Visitors', icon: Eye, href: '/admin/visitors' },
   { id: 'community', label: 'Community', icon: MessageSquare, href: '/admin/community' },
   { id: 'analytics', label: 'Analytics', icon: BarChart3, href: '/admin/analytics' },
   { id: 'settings', label: 'Settings', icon: Settings, href: '/admin/settings' },
 ]
 
-export function Sidebar({ isOpen, onClose }: SidebarProps) {
+export function Sidebar({ isOpen, onClose, role }: SidebarProps) {
   const pathname = usePathname()
   const router = useRouter()
 
+  const isSuperAdmin = role === 'super_admin'
+  const visibleItems = menuItems.filter((item) => !item.superAdminOnly || isSuperAdmin)
+
   const handleLogout = () => {
     if (typeof window !== 'undefined') {
+      localStorage.removeItem('logicemb_token')
+      localStorage.removeItem('logicemb_user')
+      localStorage.removeItem('logicemb_token_expiry')
       localStorage.removeItem('admin_logged_in')
-      router.push('/login')
+      router.push('/admin/logicemb-control-panel')
     }
   }
 
@@ -85,7 +94,7 @@ export function Sidebar({ isOpen, onClose }: SidebarProps) {
 
         {/* Menu */}
         <nav className="flex-1 p-4 overflow-y-auto">
-          {menuItems.map((item) => {
+          {visibleItems.map((item) => {
             const Icon = item.icon
             const active = isActive(item.href)
             return (

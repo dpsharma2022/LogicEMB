@@ -59,4 +59,21 @@ def register_visitor(payload: VisitorRequest, db: Session = Depends(get_db)):
 
 @router.get("/admin", dependencies=[Depends(get_admin_user)])
 def list_visitors(db: Session = Depends(get_db)):
-    return db.scalars(select(SiteVisitor).order_by(SiteVisitor.first_seen_at.desc()).limit(500)).all()
+    visitors = db.scalars(
+        select(SiteVisitor).order_by(SiteVisitor.first_seen_at.desc()).limit(500)
+    ).all()
+    # Serialize explicitly — raw ORM instances are not JSON-encodable and would
+    # otherwise turn this endpoint into an opaque 500 ("Failed to fetch").
+    return [
+        {
+            "id": v.id,
+            "first_seen_at": v.first_seen_at.isoformat() if v.first_seen_at else None,
+            "landing_page": v.landing_page,
+            "referrer": v.referrer,
+            "browser": v.browser,
+            "language": v.language,
+            "timezone": v.timezone,
+            "screen_size": v.screen_size,
+        }
+        for v in visitors
+    ]

@@ -1,14 +1,27 @@
 from fastapi import APIRouter, Depends, HTTPException, Query
+from sqlalchemy import func, select
 from sqlalchemy.orm import Session
 
 from app.db.session import get_db
-from app.core.dependencies import get_admin_user, get_current_user
+from app.core.dependencies import get_admin_user, get_current_user, ADMIN_ROLES
 from app.models.user import User
 from app.models.course import Chapter, Course, Lesson
+from app.models.enrollment import Enrollment
 from app.schemas.course import CourseCreate, CourseUpdate, CourseResponse, CourseCurriculumUpdate
+from app.schemas.chapter import ChapterResponse
+from app.schemas.lesson import LessonResponse
 from app.services import course_service
 
 router = APIRouter()
+
+
+@router.get("/admin/enrollment-stats")
+def get_enrollment_stats(
+    _: User = Depends(get_admin_user),
+    db: Session = Depends(get_db),
+):
+    count = db.scalar(select(func.count()).select_from(Enrollment)) or 0
+    return {"success": True, "data": {"count": count}}
 
 
 @router.get("/admin/all", response_model=list[CourseResponse])
@@ -28,10 +41,18 @@ def get_admin_course_content(
     course = course_service.get_course_by_id(db, course_id)
     if not course:
         raise HTTPException(status_code=404, detail="Course not found")
+    # Serialize through the response models — raw ORM instances cannot be
+    # JSON-encoded and would otherwise surface as an opaque 500.
     return {
-        "course": course,
+        "course": CourseResponse.model_validate(course).model_dump(mode="json"),
         "chapters": [
-            {"chapter": chapter, "lessons": chapter.lessons}
+            {
+                "chapter": ChapterResponse.model_validate(chapter).model_dump(mode="json"),
+                "lessons": [
+                    LessonResponse.model_validate(lesson).model_dump(mode="json")
+                    for lesson in chapter.lessons
+                ],
+            }
             for chapter in course.chapters
         ],
     }
@@ -152,7 +173,7 @@ def update_course(
             detail="Course not found"
         )
 
-    if course.instructor_id != current_user.id and current_user.role != "admin":
+    if course.instructor_id != current_user.id and current_user.role not in ADMIN_ROLES:
         raise HTTPException(
             status_code=403,
             detail="Not authorized to update this course"
@@ -177,7 +198,7 @@ def delete_course(
             detail="Course not found"
         )
 
-    if course.instructor_id != current_user.id and current_user.role != "admin":
+    if course.instructor_id != current_user.id and current_user.role not in ADMIN_ROLES:
         raise HTTPException(
             status_code=403,
             detail="Not authorized to delete this course"

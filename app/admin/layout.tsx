@@ -20,6 +20,7 @@ const pageTitles: Record<string, string> = {
   '/admin/careers': 'Careers',
   '/admin/careers/add': 'Add Job Posting',
   '/admin/users': 'Users',
+  '/admin/admins': 'Admin Accounts',
   '/admin/visitors': 'Visitors',
   '/admin/community': 'Community moderation',
   '/admin/analytics': 'Analytics',
@@ -32,6 +33,7 @@ export default function AdminLayout({ children }: { children: React.ReactNode })
   const [sidebarOpen, setSidebarOpen] = useState(false)
   const [authChecked, setAuthChecked] = useState(false)
   const [isAdmin, setIsAdmin] = useState(false)
+  const [role, setRole] = useState<string>('')
 
   const isLoginPage = pathname === ADMIN_LOGIN_PATH || pathname === '/admin/login'
 
@@ -59,11 +61,12 @@ export default function AdminLayout({ children }: { children: React.ReactNode })
       }
 
       const user = JSON.parse(userRaw)
-      if (user?.role !== 'admin') {
+      if (user?.role !== 'admin' && user?.role !== 'super_admin') {
         router.replace('/')
         return
       }
 
+      setRole(user?.role ?? '')
       setIsAdmin(true)
     } catch {
       router.replace(ADMIN_LOGIN_PATH)
@@ -101,7 +104,7 @@ export default function AdminLayout({ children }: { children: React.ReactNode })
   return (
     <ToastProvider>
       <div className="min-h-screen bg-gray-50 flex">
-        <Sidebar isOpen={sidebarOpen} onClose={() => setSidebarOpen(false)} />
+        <Sidebar isOpen={sidebarOpen} onClose={() => setSidebarOpen(false)} role={role} />
         <div className="flex-1 flex flex-col min-w-0">
           <TopBar title={getPageTitle()} onMenuClick={() => setSidebarOpen(true)} />
           <main className="flex-1 p-4 md:p-8 overflow-auto">{children}</main>

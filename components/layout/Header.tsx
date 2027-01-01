@@ -16,7 +16,7 @@ export default function Header() {
   const [topicsOpen, setTopicsOpen] = useState(false)
   const [resourcesOpen, setResourcesOpen] = useState(false)
   const [tutorialsOpen, setTutorialsOpen] = useState(false)
-  const [mobileSearchOpen, setMobileSearchOpen] = useState(false)
+  const [searchOpen, setSearchOpen] = useState(false)
   const [mobileTutorialsOpen, setMobileTutorialsOpen] = useState(false)
   const [mobileTopicsOpen, setMobileTopicsOpen] = useState(false)
   const [mobileResourcesOpen, setMobileResourcesOpen] = useState(false)
@@ -30,7 +30,7 @@ export default function Header() {
     if (searchQuery.trim()) {
       router.push(`/search?q=${encodeURIComponent(searchQuery.trim())}`)
       setSearchQuery('')
-      setMobileSearchOpen(false)
+      setSearchOpen(false)
     }
   }
 
@@ -83,12 +83,12 @@ export default function Header() {
   return (
     <header className={`sticky top-0 z-50 bg-white border-b border-gray-200 transition-shadow ${scrolled ? 'shadow-md' : ''}`}>
       <div className="max-w-[1280px] mx-auto px-4 md:px-6">
-        <div className="h-14 flex items-center justify-between gap-4">
+        <div className="h-16 flex items-center justify-between gap-4">
 
           {/* Logo */}
           <Link href="/" className="flex items-center shrink-0 group" aria-label="LogicEMB Home">
-            <Image src="/only logo.png" alt="LogicEMB" width={45} height={45}
-              className="h-11 w-11 object-contain group-hover:opacity-90 transition-opacity" priority />
+            <Image src="/only logo.png" alt="LogicEMB" width={58} height={58}
+              className="h-14 w-14 object-contain group-hover:opacity-90 transition-opacity" priority />
           </Link>
 
           {/* Desktop Nav */}
@@ -157,16 +157,11 @@ export default function Header() {
 
           {/* Right: Search + Auth */}
           <div className="flex items-center gap-3">
-            <form onSubmit={handleSearch} className="hidden sm:flex items-center gap-2 w-48 border border-gray-200 rounded px-3 py-1.5 text-sm">
-              <Search size={16} className="text-gray-400" />
-              <input type="text" placeholder="Search..." value={searchQuery}
-                onChange={(e) => setSearchQuery(e.target.value)}
-                className="flex-1 outline-none bg-transparent text-sm" />
-            </form>
-
-            <button type="button" className="sm:hidden p-2 text-gray-700"
-              onClick={() => setMobileSearchOpen(!mobileSearchOpen)}>
-              <Search size={20} />
+            <button type="button" aria-label="Search" aria-expanded={searchOpen}
+              className="flex items-center gap-2 rounded-lg border border-gray-200 px-3 py-2 text-sm text-gray-600 hover:border-gray-300 hover:text-[#E65100] transition-colors"
+              onClick={() => setSearchOpen(!searchOpen)}>
+              <Search size={18} />
+              <span className="hidden lg:inline">Search</span>
             </button>
 
             {!isLoading && (
@@ -231,20 +226,21 @@ export default function Header() {
           </div>
         </div>
 
-        {/* Mobile Search */}
-        {mobileSearchOpen && (
-          <div className="md:hidden py-3 px-4 border-t border-gray-200 bg-white">
+        {/* Search Panel — available on every screen size */}
+        {searchOpen && (
+          <div className="py-3 border-t border-gray-200 bg-white">
             <form onSubmit={handleSearch} className="flex items-center gap-2 border border-gray-200 rounded px-3 py-2">
               <Search size={16} className="text-gray-400" />
-              <input type="text" placeholder="Search..." value={searchQuery}
+              <input type="text" autoFocus placeholder="Search tutorials, courses, topics..." value={searchQuery}
                 onChange={(e) => setSearchQuery(e.target.value)} className="flex-1 outline-none bg-transparent text-sm" />
+              <button type="submit" className="rounded bg-[#E65100] px-3 py-1 text-sm text-white">Go</button>
             </form>
           </div>
         )}
 
         {/* Mobile Menu */}
         {mobileOpen && (
-          <div className="md:hidden py-4 border-t border-gray-200 bg-white max-h-[calc(100vh-56px)] overflow-y-auto">
+          <div className="md:hidden py-4 border-t border-gray-200 bg-white max-h-[calc(100vh-64px)] overflow-y-auto">
             <div className="flex flex-col gap-3">
 
               {user && token && (
