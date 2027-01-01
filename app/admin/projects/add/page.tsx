@@ -31,6 +31,7 @@ export default function AddProjectPage() {
   })
 
   const [errors, setErrors] = useState<Record<string, string>>({})
+  const [submitting, setSubmitting] = useState(false)
 
   const generateSlug = (title: string) => {
     return title.toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '')
@@ -53,7 +54,7 @@ export default function AddProjectPage() {
     return Object.keys(newErrors).length === 0
   }
 
-  const handleSubmit = (e: React.FormEvent) => {
+  const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault()
 
     if (!validate()) {
@@ -61,6 +62,7 @@ export default function AddProjectPage() {
       return
     }
 
+    setSubmitting(true)
     const now = new Date().toISOString().split('T')[0]
     const newProject: ProjectItem = {
       id: `proj-${Date.now()}`,
@@ -71,6 +73,8 @@ export default function AddProjectPage() {
     }
 
     saveProject(newProject)
+    await new Promise((resolve) => setTimeout(resolve, 350))
+    setSubmitting(false)
     showToast('Project created successfully', 'success')
     router.push('/admin/projects')
   }
@@ -176,9 +180,11 @@ export default function AddProjectPage() {
         </button>
         <button
           type="submit"
-          className="px-6 py-2 bg-[#E65100] text-white rounded-lg hover:bg-[#BF360C] transition-colors font-normal"
+          disabled={submitting}
+          className="inline-flex items-center gap-2 px-6 py-2 bg-[#E65100] text-white hover:bg-[#BF360C] transition-colors font-normal disabled:opacity-60"
         >
-          Create Project
+          {submitting && <span className="h-4 w-4 animate-spin rounded-full border-2 border-white border-t-transparent" aria-hidden="true" />}
+          {submitting ? 'Creating…' : 'Create Project'}
         </button>
       </div>
     </form>
