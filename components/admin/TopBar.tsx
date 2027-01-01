@@ -5,10 +5,20 @@ import { Search, Menu } from 'lucide-react'
 interface TopBarProps {
   title: string
   searchPlaceholder?: string
+  role?: string
+  userName?: string
   onMenuClick: () => void
 }
 
-export function TopBar({ title, searchPlaceholder = 'Search...', onMenuClick }: TopBarProps) {
+const roleLabels: Record<string, string> = {
+  super_admin: 'Super Admin',
+  admin: 'Admin',
+}
+
+export function TopBar({ title, searchPlaceholder = 'Search...', role, userName, onMenuClick }: TopBarProps) {
+  const displayName = roleLabels[role ?? ''] ?? userName?.trim() ?? 'Admin'
+  const avatarInitial = (userName?.trim()?.charAt(0) || displayName.charAt(0)).toUpperCase()
+
   return (
     <header className="bg-white border-b border-gray-200 px-4 md:px-8 py-4 flex items-center justify-between gap-4">
       {/* Left side */}
@@ -22,7 +32,7 @@ export function TopBar({ title, searchPlaceholder = 'Search...', onMenuClick }: 
         </button>
         <div>
           <h2 className="text-xl md:text-2xl font-bold text-[#071A30]">{title}</h2>
-          <p className="text-sm text-gray-500 hidden sm:block">Welcome back, Admin</p>
+          <p className="text-sm text-gray-500 hidden sm:block">Welcome back, {displayName}</p>
         </div>
       </div>
 
@@ -37,7 +47,7 @@ export function TopBar({ title, searchPlaceholder = 'Search...', onMenuClick }: 
           />
         </div>
         <div className="w-10 h-10 bg-[#E65100] rounded-full flex items-center justify-center text-white font-bold text-sm">
-          A
+          {avatarInitial}
         </div>
       </div>
     </header>

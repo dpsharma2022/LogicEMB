@@ -34,6 +34,7 @@ export default function AdminLayout({ children }: { children: React.ReactNode })
   const [authChecked, setAuthChecked] = useState(false)
   const [isAdmin, setIsAdmin] = useState(false)
   const [role, setRole] = useState<string>('')
+  const [userName, setUserName] = useState<string>('')
 
   const isLoginPage = pathname === ADMIN_LOGIN_PATH || pathname === '/admin/login'
 
@@ -67,6 +68,7 @@ export default function AdminLayout({ children }: { children: React.ReactNode })
       }
 
       setRole(user?.role ?? '')
+      setUserName(user?.full_name ?? '')
       setIsAdmin(true)
     } catch {
       router.replace(ADMIN_LOGIN_PATH)
@@ -106,7 +108,7 @@ export default function AdminLayout({ children }: { children: React.ReactNode })
       <div className="min-h-screen bg-gray-50 flex">
         <Sidebar isOpen={sidebarOpen} onClose={() => setSidebarOpen(false)} role={role} />
         <div className="flex-1 flex flex-col min-w-0">
-          <TopBar title={getPageTitle()} onMenuClick={() => setSidebarOpen(true)} />
+          <TopBar title={getPageTitle()} role={role} userName={userName} onMenuClick={() => setSidebarOpen(true)} />
           <main className="flex-1 p-4 md:p-8 overflow-auto">{children}</main>
         </div>
       </div>
