@@ -1,5 +1,5 @@
 import threading
-from fastapi import APIRouter, Depends, HTTPException
+from fastapi import APIRouter, Depends, File, HTTPException, UploadFile
 from sqlalchemy import select
 from sqlalchemy.exc import IntegrityError
 from sqlalchemy.orm import Session
@@ -27,6 +27,7 @@ from app.db.session import get_db
 from app.services.user_service import register_user, email_exists, create_verified_user
 from app.services.otp_service import create_otp, verify_otp
 from app.services.email_service import send_otp_email, send_welcome_email
+from app.services.cloudinary_service import upload_image
 from app.models.user import User
 
 
@@ -171,7 +172,51 @@ def get_profile(current_user: User = Depends(get_current_user)):
             "email": current_user.email,
             "role": current_user.role,
             "permissions": current_user.permissions,
+            "avatar_url": current_user.avatar_url,
         }
+    )
+
+
+ALLOWED_AVATAR_CONTENT_TYPES = {"image/jpeg", "image/png", "image/webp", "image/gif"}
+MAX_AVATAR_BYTES = 5 * 1024 * 1024
+
+
+@router.put(
+    "/profile/avatar",
+    summary="Upload Profile Avatar",
+    response_model=CommonResponse,
+    responses={
+        400: {"model": ErrorResponse, "description": "Invalid image file"},
+        401: {"model": ErrorResponse, "description": "Unauthorized"},
+        413: {"model": ErrorResponse, "description": "Image too large"},
+    },
+)
+async def upload_profile_avatar(
+    file: UploadFile = File(...),
+    db: Session = Depends(get_db),
+    current_user: User = Depends(get_current_user),
+):
+    content_type = (file.content_type or "").lower()
+    if content_type not in ALLOWED_AVATAR_CONTENT_TYPES:
+        raise HTTPException(
+            status_code=400,
+            detail="Unsupported image type. Allowed types: image/jpeg, image/png, image/webp, image/gif",
+        )
+
+    data = await file.read()
+    if not data:
+        raise HTTPException(status_code=400, detail="Uploaded file is empty")
+
+    if len(data) > MAX_AVATAR_BYTES:
+        raise HTTPException(status_code=413, detail="Image exceeds the 5 MB limit")
+
+    url = upload_image(data, filename=file.filename, folder="logicemb/avatars")
+    current_user.avatar_url = url
+    db.commit()
+
+    return success_response(
+        message="Avatar updated successfully",
+        data={"avatar_url": url},
     )
 
 

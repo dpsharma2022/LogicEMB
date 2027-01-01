@@ -3,7 +3,7 @@
 import { ChangeEvent, useState, KeyboardEvent } from 'react'
 import { X, Plus, Eye, EyeOff } from 'lucide-react'
 import Image from 'next/image'
-import { BASE_URL, absoluteUploadUrl } from '@/lib/api-client'
+import { absoluteUploadUrl, uploadImage } from '@/lib/api-client'
 
 interface FormInputProps {
   label: string
@@ -309,26 +309,10 @@ export function ImagePreview({ label, imageUrl, onChange, required }: ImagePrevi
       setUploadError('Please sign in as an admin to upload images.')
       return
     }
-    if (!BASE_URL) {
-      setUploadError('Image uploads are not configured. Set NEXT_PUBLIC_API_URL and restart the web server.')
-      return
-    }
-    const body = new FormData()
-    body.append('file', file)
     setUploading(true)
     try {
-      const response = await fetch(`${BASE_URL}/uploads/image`, {
-        method: 'POST',
-        headers: { Authorization: `Bearer ${token}` },
-        body,
-      })
-      const result = await response.json().catch(() => null)
-      if (!response.ok) {
-        throw new Error(result?.detail || result?.error || result?.message || 'Upload failed')
-      }
-      const relativeUrl = result?.data?.url ?? result?.url
-      if (!relativeUrl) throw new Error('The server did not return an image URL.')
-      onChange(absoluteUploadUrl(relativeUrl))
+      const url = await uploadImage(file, token)
+      onChange(absoluteUploadUrl(url))
     } catch (error) {
       setUploadError(error instanceof Error ? error.message : 'Upload failed')
     } finally {

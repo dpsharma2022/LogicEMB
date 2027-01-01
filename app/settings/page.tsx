@@ -5,11 +5,15 @@ import { useRouter } from 'next/navigation'
 import { User, Lock, Bell, Save, Eye, EyeOff, CheckCircle, AlertCircle } from 'lucide-react'
 import { useAuth } from '@/lib/contexts/auth-context'
 import { useRequireAuth } from '@/lib/hooks/useRequireAuth'
-import { apiRequest, ApiError } from '@/lib/api-client'
+import { apiRequest, ApiError, BASE_URL } from '@/lib/api-client'
 
 type Tab = 'profile' | 'security' | 'notifications'
 
 interface Toast { type: 'success' | 'error'; message: string }
+
+function getInitials(name?: string) {
+  return (name || 'User').trim().split(/\s+/).filter(Boolean).slice(0, 2).map((part) => part[0]).join('').toUpperCase()
+}
 
 export default function SettingsPage() {
   const { user, token, signOut } = useAuth()
@@ -20,6 +24,8 @@ export default function SettingsPage() {
 
   // Profile form
   const [name, setName] = useState('')
+  const [avatarUrl, setAvatarUrl] = useState<string | null>(null)
+  const [uploadingAvatar, setUploadingAvatar] = useState(false)
   const [savingProfile, setSavingProfile] = useState(false)
 
   // Security form
@@ -33,7 +39,10 @@ export default function SettingsPage() {
   })
 
   useEffect(() => {
-    if (user) setName(user.full_name)
+    if (user) {
+      setName(user.full_name)
+      setAvatarUrl(user.avatar_url ?? null)
+    }
   }, [user])
 
   const showToast = (type: 'success' | 'error', message: string) => {
@@ -52,6 +61,41 @@ export default function SettingsPage() {
     } catch {
       showToast('error', 'Failed to update profile.')
     } finally { setSavingProfile(false) }
+  }
+
+  const handleAvatarUpload = async (file: File | undefined) => {
+    if (!file || !token) return
+    setUploadingAvatar(true)
+    try {
+      const body = new FormData()
+      body.append('file', file)
+      const response = await fetch(`${BASE_URL}/users/profile/avatar`, {
+        method: 'PUT',
+        headers: { Authorization: `Bearer ${token}` },
+        body,
+      })
+      const result = await response.json().catch(() => null)
+      if (!response.ok) {
+        throw new ApiError(response.status, result?.detail || result?.message || 'Upload failed')
+      }
+      const url: string | undefined = result?.data?.avatar_url
+      if (!url) throw new ApiError(response.status, 'The server did not return an avatar URL.')
+      setAvatarUrl(url)
+      try {
+        const raw = localStorage.getItem('logicemb_user')
+        if (raw) {
+          const parsed = JSON.parse(raw)
+          localStorage.setItem('logicemb_user', JSON.stringify({ ...parsed, avatar_url: url }))
+        }
+      } catch {
+        // non-fatal: keep the in-memory avatar even if persistence fails
+      }
+      showToast('success', 'Profile photo updated.')
+    } catch (err) {
+      showToast('error', err instanceof ApiError ? err.message : 'Failed to update profile photo.')
+    } finally {
+      setUploadingAvatar(false)
+    }
   }
 
   const handleSaveSecurity = async (e: React.FormEvent) => {
@@ -126,6 +170,28 @@ export default function SettingsPage() {
               {tab === 'profile' && (
                 <form onSubmit={handleSaveProfile} className="p-6 space-y-5">
                   <h2 className="text-base font-bold text-[#071A30]">Profile Information</h2>
+                  <div className="flex items-center gap-4">
+                    {avatarUrl ? (
+                      <img src={avatarUrl} alt="Profile photo" className="h-16 w-16 rounded-full object-cover ring-1 ring-[#F4D8C5]" />
+                    ) : (
+                      <div className="flex h-16 w-16 shrink-0 items-center justify-center rounded-full bg-[#FFF3E8] text-xl font-normal text-[#C84A12] ring-1 ring-[#F4D8C5]">
+                        {getInitials(user.full_name)}
+                      </div>
+                    )}
+                    <div>
+                      <label className={`inline-flex cursor-pointer items-center rounded-xl border border-gray-200 px-4 py-2 text-sm font-normal text-[#E65100] transition-all hover:bg-orange-50 ${uploadingAvatar ? 'opacity-60 cursor-not-allowed' : ''}`}>
+                        {uploadingAvatar ? 'Uploading…' : 'Upload photo'}
+                        <input
+                          type="file"
+                          accept="image/jpeg,image/png,image/webp,image/gif"
+                          disabled={uploadingAvatar}
+                          onChange={(e) => { void handleAvatarUpload(e.target.files?.[0]); e.target.value = '' }}
+                          className="hidden"
+                        />
+                      </label>
+                      <p className="text-xs text-gray-400 mt-1.5">JPG, PNG, WebP or GIF · up to 5 MB</p>
+                    </div>
+                  </div>
                   <div>
                     <label className="block text-sm font-normal text-gray-700 mb-1.5">Full Name</label>
                     <input type="text" value={name} onChange={(e) => setName(e.target.value)}

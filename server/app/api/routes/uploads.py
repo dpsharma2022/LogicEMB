@@ -7,6 +7,7 @@ from app.core.response import success_response
 from app.db.session import get_db
 from app.models.uploaded_image import UploadedImage
 from app.models.user import User
+from app.services.cloudinary_service import upload_image
 
 router = APIRouter()
 
@@ -15,9 +16,8 @@ MAX_IMAGE_BYTES = 5 * 1024 * 1024
 
 
 @router.post("/image")
-async def upload_image(
+async def upload_image_endpoint(
     file: UploadFile = File(...),
-    db: Session = Depends(get_db),
     current_user: User = Depends(get_admin_user),
 ):
     content_type = (file.content_type or "").lower()
@@ -34,20 +34,11 @@ async def upload_image(
     if len(data) > MAX_IMAGE_BYTES:
         raise HTTPException(status_code=413, detail="Image exceeds the 5 MB limit")
 
-    image = UploadedImage(
-        filename=file.filename or "upload",
-        content_type=content_type,
-        size=len(data),
-        data=data,
-        uploaded_by_id=current_user.id,
-    )
-    db.add(image)
-    db.commit()
-    db.refresh(image)
+    secure_url = upload_image(data, filename=file.filename)
 
     return success_response(
         message="Image uploaded successfully",
-        data={"id": image.id, "url": f"/uploads/image/{image.id}"},
+        data={"url": secure_url},
     )
 
 

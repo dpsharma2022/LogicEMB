@@ -10,6 +10,7 @@ export interface AuthUser {
   full_name: string
   email: string
   role?: string
+  avatar_url?: string | null
 }
 
 export interface LoginData {

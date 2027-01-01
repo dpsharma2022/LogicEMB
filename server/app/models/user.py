@@ -33,6 +33,8 @@ class User(Base):
     # Optional per-admin feature grants; None means full access.
     permissions: Mapped[dict | None] = mapped_column(JSON, nullable=True)
 
+    avatar_url: Mapped[str | None] = mapped_column(String(500), nullable=True)
+
     created_at: Mapped[datetime] = mapped_column(
         DateTime(timezone=True),
         default=lambda: datetime.now(timezone.utc),

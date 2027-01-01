@@ -47,9 +47,13 @@ export default function ProfilePage() {
             <div className="h-1 bg-[#E65100]" />
             <div className="p-6 sm:p-8">
               <div className="flex items-center gap-4 border-b border-slate-100 pb-7">
-                <div className="flex h-16 w-16 shrink-0 items-center justify-center rounded-full bg-[#FFF3E8] text-xl font-normal text-[#C84A12] ring-1 ring-[#F4D8C5]">
-                  {getInitials(user.full_name)}
-                </div>
+                {user.avatar_url ? (
+                  <img src={user.avatar_url} alt={user.full_name || 'Profile photo'} className="h-16 w-16 rounded-full object-cover ring-1 ring-[#F4D8C5]" />
+                ) : (
+                  <div className="flex h-16 w-16 shrink-0 items-center justify-center rounded-full bg-[#FFF3E8] text-xl font-normal text-[#C84A12] ring-1 ring-[#F4D8C5]">
+                    {getInitials(user.full_name)}
+                  </div>
+                )}
                 <div className="min-w-0">
                   <h2 className="truncate text-xl font-bold text-[#10243A]">{user.full_name || 'LogicEMB member'}</h2>
                   <span className="mt-1.5 inline-flex items-center gap-1.5 text-xs font-normal text-slate-600">

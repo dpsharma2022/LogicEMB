@@ -1,11 +1,16 @@
-"""Unit tests for DB-backed image uploads."""
+"""Unit tests for Cloudinary-backed admin image uploads."""
+
+import pytest
+from fastapi import HTTPException
 
 from app.core.config import settings
 
 ADMIN_EMAIL = settings.ADMIN_EMAIL.lower()
 
-# Minimal 1x1 PNG — the API stores bytes verbatim and only inspects the
-# declared content type, so this stands in for a real screenshot.
+FAKE_URL = "https://res.cloudinary.com/xkbv02xw/image/upload/v1/demo.png"
+
+# Minimal 1x1 PNG — the API only inspects the declared content type, so this
+# stands in for a real screenshot.
 PNG_BYTES = bytes.fromhex(
     "89504e470d0a1a0a0000000d494844520000000100000001080600000"
     "01f15c4890000000a49444154789c6360000002000100ffff030000"
@@ -13,7 +18,13 @@ PNG_BYTES = bytes.fromhex(
 )
 
 
-def test_admin_can_upload_and_fetch_image(client, make_user, auth_header):
+@pytest.fixture()
+def fake_upload(monkeypatch):
+    monkeypatch.setattr("app.api.routes.uploads.upload_image", lambda *a, **k: FAKE_URL)
+    return FAKE_URL
+
+
+def test_admin_can_upload(client, make_user, auth_header, fake_upload):
     admin = make_user("uploader@example.com", role="admin")
 
     response = client.post(
@@ -22,17 +33,10 @@ def test_admin_can_upload_and_fetch_image(client, make_user, auth_header):
         headers=auth_header(admin),
     )
     assert response.status_code == 200
-    data = response.json()["data"]
-    assert data["url"] == f"/uploads/image/{data['id']}"
-
-    fetched = client.get(f"/api/v1/uploads/image/{data['id']}")
-    assert fetched.status_code == 200
-    assert fetched.content == PNG_BYTES
-    assert fetched.headers["content-type"] == "image/png"
-    assert "immutable" in fetched.headers["cache-control"]
+    assert response.json()["data"]["url"] == FAKE_URL
 
 
-def test_super_admin_can_upload_image(client, make_user, auth_header):
+def test_super_admin_can_upload_image(client, make_user, auth_header, fake_upload):
     super_admin = make_user(ADMIN_EMAIL, role="super_admin")
 
     response = client.post(
@@ -41,10 +45,10 @@ def test_super_admin_can_upload_image(client, make_user, auth_header):
         headers=auth_header(super_admin),
     )
     assert response.status_code == 200
-    assert response.json()["data"]["id"] > 0
+    assert response.json()["data"]["url"] == FAKE_URL
 
 
-def test_anonymous_upload_is_rejected(client):
+def test_anonymous_upload_is_rejected(client, fake_upload):
     response = client.post(
         "/api/v1/uploads/image",
         files={"file": ("shot.png", PNG_BYTES, "image/png")},
@@ -52,7 +56,7 @@ def test_anonymous_upload_is_rejected(client):
     assert response.status_code == 401
 
 
-def test_regular_user_upload_is_forbidden(client, make_user, auth_header):
+def test_regular_user_upload_is_forbidden(client, make_user, auth_header, fake_upload):
     member = make_user("member@example.com", role="user")
 
     response = client.post(
@@ -63,7 +67,7 @@ def test_regular_user_upload_is_forbidden(client, make_user, auth_header):
     assert response.status_code == 403
 
 
-def test_unsupported_mime_type_is_rejected(client, make_user, auth_header):
+def test_unsupported_mime_type_is_rejected(client, make_user, auth_header, fake_upload):
     admin = make_user("uploader@example.com", role="admin")
 
     response = client.post(
@@ -74,7 +78,7 @@ def test_unsupported_mime_type_is_rejected(client, make_user, auth_header):
     assert response.status_code == 400
 
 
-def test_empty_file_is_rejected(client, make_user, auth_header):
+def test_empty_file_is_rejected(client, make_user, auth_header, fake_upload):
     admin = make_user("uploader@example.com", role="admin")
 
     response = client.post(
@@ -85,7 +89,7 @@ def test_empty_file_is_rejected(client, make_user, auth_header):
     assert response.status_code == 400
 
 
-def test_oversized_file_is_rejected(client, make_user, auth_header):
+def test_oversized_file_is_rejected(client, make_user, auth_header, fake_upload):
     admin = make_user("uploader@example.com", role="admin")
     oversized = b"\x00" * (5 * 1024 * 1024 + 1)
 
@@ -95,6 +99,22 @@ def test_oversized_file_is_rejected(client, make_user, auth_header):
         headers=auth_header(admin),
     )
     assert response.status_code == 413
+
+
+def test_upload_returns_503_when_storage_unconfigured(client, make_user, auth_header, monkeypatch):
+    admin = make_user("uploader@example.com", role="admin")
+
+    def _raise(*args, **kwargs):
+        raise HTTPException(status_code=503, detail="Image storage is not configured.")
+
+    monkeypatch.setattr("app.api.routes.uploads.upload_image", _raise)
+
+    response = client.post(
+        "/api/v1/uploads/image",
+        files={"file": ("shot.png", PNG_BYTES, "image/png")},
+        headers=auth_header(admin),
+    )
+    assert response.status_code == 503
 
 
 def test_missing_image_returns_404(client):
