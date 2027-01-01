@@ -68,4 +68,36 @@ describe('Header (requests #7 & #8)', () => {
     expect(logo).toHaveAttribute('width', '58')
     expect(logo).toHaveAttribute('height', '58')
   })
+
+  it('opens a fixed overlay palette instead of pushing content down', async () => {
+    await renderHeader()
+
+    fireEvent.click(screen.getByRole('button', { name: /search/i }))
+
+    const dialog = screen.getByRole('dialog', { name: /search/i })
+    expect(dialog.className).toContain('fixed')
+    expect(dialog.className).toContain('inset-0')
+  })
+
+  it('closes the search palette on Escape', async () => {
+    await renderHeader()
+    fireEvent.click(screen.getByRole('button', { name: /search/i }))
+    expect(screen.getByPlaceholderText(/search tutorials, courses, topics/i)).toBeInTheDocument()
+
+    await act(async () => {
+      fireEvent.keyDown(document, { key: 'Escape' })
+    })
+
+    expect(screen.queryByPlaceholderText(/search tutorials, courses, topics/i)).not.toBeInTheDocument()
+  })
+
+  it('opens the search palette with the Ctrl+K shortcut', async () => {
+    await renderHeader()
+
+    await act(async () => {
+      fireEvent.keyDown(document, { key: 'k', ctrlKey: true })
+    })
+
+    expect(screen.getByPlaceholderText(/search tutorials, courses, topics/i)).toBeInTheDocument()
+  })
 })

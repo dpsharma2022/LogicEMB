@@ -4,7 +4,7 @@ from alembic import op
 import sqlalchemy as sa
 
 revision = "user_avatar_20270102"
-down_revision = "admin_permissions_and_uploads_20270101"
+down_revision = "admin_perms_uploads_20270101"
 branch_labels = None
 depends_on = None
 

@@ -132,7 +132,7 @@ export default function AdminLayout({ children }: { children: React.ReactNode })
 
   return (
     <ToastProvider>
-      <div className="min-h-screen bg-gray-50 flex">
+      <div className="flex h-screen overflow-hidden bg-gray-50">
         <Sidebar isOpen={sidebarOpen} onClose={() => setSidebarOpen(false)} role={role} permissions={permissions} />
         <div className="flex-1 flex flex-col min-w-0">
           <TopBar title={getPageTitle()} role={role} userName={userName} onMenuClick={() => setSidebarOpen(true)} />

@@ -43,3 +43,15 @@ describe('Sidebar permission filtering', () => {
     expect(screen.getByText('Admins')).toBeInTheDocument()
   })
 })
+
+describe('Sidebar scrolling', () => {
+  it('only scrolls the menu when its content overflows the viewport', () => {
+    render(<Sidebar isOpen onClose={vi.fn()} role="super_admin" permissions={null} />)
+
+    const nav = screen.getByRole('navigation')
+
+    // overflow-y-auto scrolls only on overflow; a forced scrollbar is never applied
+    expect(nav.className).toContain('overflow-y-auto')
+    expect(nav.className).not.toContain('overflow-y-scroll')
+  })
+})

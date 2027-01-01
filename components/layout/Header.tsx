@@ -61,6 +61,28 @@ export default function Header() {
     return () => window.removeEventListener('scroll', handleScroll)
   }, [])
 
+  // Close the search palette with Escape
+  useEffect(() => {
+    if (!searchOpen) return
+    const handleKeyDown = (e: KeyboardEvent) => {
+      if (e.key === 'Escape') setSearchOpen(false)
+    }
+    document.addEventListener('keydown', handleKeyDown)
+    return () => document.removeEventListener('keydown', handleKeyDown)
+  }, [searchOpen])
+
+  // Open the search palette with Cmd/Ctrl + K
+  useEffect(() => {
+    const handleShortcut = (e: KeyboardEvent) => {
+      if ((e.metaKey || e.ctrlKey) && e.key.toLowerCase() === 'k') {
+        e.preventDefault()
+        setSearchOpen(true)
+      }
+    }
+    document.addEventListener('keydown', handleShortcut)
+    return () => document.removeEventListener('keydown', handleShortcut)
+  }, [])
+
   const getInitials = (name: string) =>
     name.split(' ').map((n) => n[0]).join('').toUpperCase().slice(0, 2)
 
@@ -158,10 +180,13 @@ export default function Header() {
           {/* Right: Search + Auth */}
           <div className="flex items-center gap-3">
             <button type="button" aria-label="Search" aria-expanded={searchOpen}
-              className="flex items-center gap-2 rounded-lg border border-gray-200 px-3 py-2 text-sm text-gray-600 hover:border-gray-300 hover:text-[#E65100] transition-colors"
-              onClick={() => setSearchOpen(!searchOpen)}>
+              className="flex items-center gap-2 rounded-lg border border-gray-200 bg-gray-50/80 px-2.5 py-2 text-sm text-gray-500 transition-colors hover:border-gray-300 hover:bg-white hover:text-[#E65100]"
+              onClick={() => setSearchOpen(true)}>
               <Search size={18} />
               <span className="hidden lg:inline">Search</span>
+              <kbd className="ml-1 hidden items-center rounded border border-gray-200 bg-white px-1.5 py-0.5 text-[10px] font-medium text-gray-400 lg:inline-flex">
+                Ctrl K
+              </kbd>
             </button>
 
             {!isLoading && (
@@ -226,15 +251,44 @@ export default function Header() {
           </div>
         </div>
 
-        {/* Search Panel — available on every screen size */}
+        {/* Search palette — overlay, never pushes page content */}
         {searchOpen && (
-          <div className="py-3 border-t border-gray-200 bg-white">
-            <form onSubmit={handleSearch} className="flex items-center gap-2 border border-gray-200 rounded px-3 py-2">
-              <Search size={16} className="text-gray-400" />
-              <input type="text" autoFocus placeholder="Search tutorials, courses, topics..." value={searchQuery}
-                onChange={(e) => setSearchQuery(e.target.value)} className="flex-1 outline-none bg-transparent text-sm" />
-              <button type="submit" className="rounded bg-[#E65100] px-3 py-1 text-sm text-white">Go</button>
-            </form>
+          <div
+            role="dialog"
+            aria-modal="true"
+            aria-label="Search"
+            className="fixed inset-0 z-[100] flex items-start justify-center bg-[#071A30]/40 px-4 pt-24 backdrop-blur-sm"
+            onClick={() => setSearchOpen(false)}
+          >
+            <div
+              className="w-full max-w-2xl overflow-hidden rounded-2xl bg-white shadow-2xl ring-1 ring-black/5"
+              onClick={(e) => e.stopPropagation()}
+            >
+              <form onSubmit={handleSearch} className="flex items-center gap-3 border-b border-gray-100 px-5 py-4">
+                <Search size={20} className="shrink-0 text-[#E65100]" />
+                <input
+                  type="text"
+                  autoFocus
+                  placeholder="Search tutorials, courses, topics..."
+                  value={searchQuery}
+                  onChange={(e) => setSearchQuery(e.target.value)}
+                  className="flex-1 bg-transparent text-base text-[#071A30] outline-none placeholder:text-gray-400"
+                />
+                <button
+                  type="submit"
+                  className="shrink-0 rounded-lg bg-[#E65100] px-4 py-1.5 text-sm font-medium text-white transition-colors hover:bg-[#BF360C]"
+                >
+                  Search
+                </button>
+              </form>
+              <div className="flex items-center gap-2 px-5 py-3 text-xs text-gray-400">
+                <kbd className="rounded border border-gray-200 bg-gray-50 px-1.5 py-0.5 font-medium">Enter</kbd>
+                <span>to search</span>
+                <span className="mx-1 text-gray-300">•</span>
+                <kbd className="rounded border border-gray-200 bg-gray-50 px-1.5 py-0.5 font-medium">Esc</kbd>
+                <span>to close</span>
+              </div>
+            </div>
           </div>
         )}
 
