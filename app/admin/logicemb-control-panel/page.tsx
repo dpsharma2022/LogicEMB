@@ -19,6 +19,8 @@ export default function AdminLoginPage() {
   const [notice, setNotice] = useState('')
   const [loading, setLoading] = useState(false)
   const [showPassword, setShowPassword] = useState(false)
+  const [showResetPassword, setShowResetPassword] = useState(false)
+  const [showResetConfirmPassword, setShowResetConfirmPassword] = useState(false)
 
   const resetMessages = () => {
     setError('')
@@ -186,6 +188,7 @@ export default function AdminLoginPage() {
                       className="w-full pl-10 pr-11 py-3 border border-gray-200 rounded-xl text-sm focus:outline-none focus:ring-4 focus:ring-orange-50 focus:border-[#E65100] transition-all"
                       placeholder="Enter your password" required />
                     <button type="button" onClick={() => setShowPassword(!showPassword)}
+                      aria-label={showPassword ? 'Hide password' : 'Show password'}
                       className="absolute right-3.5 top-1/2 -translate-y-1/2 text-gray-400 hover:text-gray-600">
                       {showPassword ? <EyeOff size={16} /> : <Eye size={16} />}
                     </button>
@@ -272,18 +275,32 @@ export default function AdminLoginPage() {
 
                 <div>
                   <label className="block text-sm font-normal text-gray-700 mb-1.5">New Password</label>
-                  <input type="password" value={newPassword}
-                    onChange={(e) => setNewPassword(e.target.value)}
-                    className="w-full px-4 py-3 border border-gray-200 rounded-xl text-sm focus:outline-none focus:ring-4 focus:ring-orange-50 focus:border-[#E65100] transition-all"
-                    placeholder="Min. 8 characters" required minLength={8} />
+                  <div className="relative">
+                    <input type={showResetPassword ? 'text' : 'password'} value={newPassword}
+                      onChange={(e) => setNewPassword(e.target.value)}
+                      className="w-full px-4 py-3 pr-11 border border-gray-200 rounded-xl text-sm focus:outline-none focus:ring-4 focus:ring-orange-50 focus:border-[#E65100] transition-all"
+                      placeholder="Min. 8 characters" required minLength={8} />
+                    <button type="button" onClick={() => setShowResetPassword(!showResetPassword)}
+                      aria-label={showResetPassword ? 'Hide password' : 'Show password'}
+                      className="absolute right-3.5 top-1/2 -translate-y-1/2 text-gray-400 hover:text-gray-600">
+                      {showResetPassword ? <EyeOff size={16} /> : <Eye size={16} />}
+                    </button>
+                  </div>
                 </div>
 
                 <div>
                   <label className="block text-sm font-normal text-gray-700 mb-1.5">Confirm Password</label>
-                  <input type="password" value={confirmPassword}
-                    onChange={(e) => setConfirmPassword(e.target.value)}
-                    className="w-full px-4 py-3 border border-gray-200 rounded-xl text-sm focus:outline-none focus:ring-4 focus:ring-orange-50 focus:border-[#E65100] transition-all"
-                    placeholder="Confirm your new password" required minLength={8} />
+                  <div className="relative">
+                    <input type={showResetConfirmPassword ? 'text' : 'password'} value={confirmPassword}
+                      onChange={(e) => setConfirmPassword(e.target.value)}
+                      className="w-full px-4 py-3 pr-11 border border-gray-200 rounded-xl text-sm focus:outline-none focus:ring-4 focus:ring-orange-50 focus:border-[#E65100] transition-all"
+                      placeholder="Confirm your new password" required minLength={8} />
+                    <button type="button" onClick={() => setShowResetConfirmPassword(!showResetConfirmPassword)}
+                      aria-label={showResetConfirmPassword ? 'Hide password' : 'Show password'}
+                      className="absolute right-3.5 top-1/2 -translate-y-1/2 text-gray-400 hover:text-gray-600">
+                      {showResetConfirmPassword ? <EyeOff size={16} /> : <Eye size={16} />}
+                    </button>
+                  </div>
                 </div>
 
                 <button type="submit" disabled={loading}

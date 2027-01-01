@@ -11,9 +11,10 @@ import {
   FormSection,
 } from '@/components/admin/FormComponents'
 import { useToast } from '@/components/admin/Toast'
+import { ApiError } from '@/lib/api-client'
 import { getAdminTutorials, updateTutorial, type TutorialInput } from '@/lib/api/tutorials'
 import type { TutorialItem } from '@/lib/tutorials-data'
-import { getCategories, type CategoryResponse } from '@/lib/api/categories'
+import { getCategories, createCategory, type CategoryResponse } from '@/lib/api/categories'
 
 export default function EditTutorialPage() {
   const router = useRouter()
@@ -59,6 +60,33 @@ export default function EditTutorialPage() {
     }
     void load()
   }, [params.id, showToast])
+
+  const handleCreateCategory = async (name: string) => {
+    const token = localStorage.getItem('logicemb_token')
+    if (!token) {
+      showToast('Admin session expired. Please sign in again.', 'error')
+      throw new Error('Admin session expired. Please sign in again.')
+    }
+    const slug = name.toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '')
+    try {
+      await createCategory({ name, slug, description: null }, token)
+      setCategories(await getCategories())
+      setFormData((prev) => (prev ? { ...prev, category: name } : prev))
+      showToast(`Category "${name}" created`, 'success')
+    } catch (error) {
+      if (error instanceof ApiError && error.status === 409) {
+        const latest = await getCategories().catch(() => categories)
+        setCategories(latest)
+        const existing = latest.find((topic) => topic.name.toLowerCase() === name.toLowerCase())
+        const chosen = existing?.name ?? name
+        setFormData((prev) => (prev ? { ...prev, category: chosen } : prev))
+        showToast(`Category "${chosen}" already exists — selected it`, 'info')
+        return
+      }
+      showToast(error instanceof Error ? error.message : 'Could not create category', 'error')
+      throw error
+    }
+  }
 
   const validate = () => {
     if (!formData) return false
@@ -160,6 +188,7 @@ export default function EditTutorialPage() {
             onChange={(category) => setFormData({ ...formData, category })}
             options={Array.from(new Set([...categories.map((topic) => topic.name), formData.category])).map((name) => ({ value: name, label: name }))}
             required
+            onCreateOption={handleCreateCategory}
           />
           <FormSelect
             label="Difficulty"

@@ -2,6 +2,9 @@ import { NextRequest } from 'next/server'
 
 type AdminAuthResult = { ok: true } | { ok: false; status: 401 | 403 | 503; error: string }
 
+/** Backend admin roles — keep in sync with `ADMIN_ROLES` in server/app/core/dependencies.py. */
+const ADMIN_ROLES = ['admin', 'super_admin']
+
 /** Verify an incoming bearer token against the API before exposing admin data. */
 export async function requireAdmin(request: NextRequest): Promise<AdminAuthResult> {
   const authorization = request.headers.get('authorization')
@@ -24,7 +27,7 @@ export async function requireAdmin(request: NextRequest): Promise<AdminAuthResul
     })
     if (!response.ok) return { ok: false, status: 401, error: 'Admin authentication failed.' }
     const profile = await response.json()
-    if (profile?.data?.role !== 'admin') {
+    if (!ADMIN_ROLES.includes(profile?.data?.role)) {
       return { ok: false, status: 403, error: 'Admin access required.' }
     }
     return { ok: true }

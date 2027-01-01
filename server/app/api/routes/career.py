@@ -13,6 +13,7 @@ from app.schemas.career import (
 )
 from app.services.career import JobPostingService, JobApplicationService
 from app.core.dependencies import get_current_user, get_current_admin_user
+from app.core.permissions import require_permission
 from app.models.user import User
 
 router = APIRouter()
@@ -61,7 +62,7 @@ def apply_for_job(
 
 
 # Admin Job Posting Routes
-@router.post("/admin/jobs", response_model=JobPostingResponse, status_code=status.HTTP_201_CREATED)
+@router.post("/admin/jobs", response_model=JobPostingResponse, status_code=status.HTTP_201_CREATED, dependencies=[Depends(require_permission("careers", "edit"))])
 def create_job_posting(
     job_data: JobPostingCreate,
     db: Session = Depends(get_db),
@@ -73,7 +74,7 @@ def create_job_posting(
     return JobPostingService.create_job_posting(db, job_data)
 
 
-@router.get("/admin/jobs", response_model=List[JobPostingResponse])
+@router.get("/admin/jobs", response_model=List[JobPostingResponse], dependencies=[Depends(require_permission("careers", "read"))])
 def get_all_jobs_admin(
     skip: int = Query(0, ge=0),
     limit: int = Query(100, ge=1, le=100),
@@ -87,7 +88,7 @@ def get_all_jobs_admin(
     return JobPostingService.get_all_job_postings(db, skip, limit, active_only)
 
 
-@router.put("/admin/jobs/{job_id}", response_model=JobPostingResponse)
+@router.put("/admin/jobs/{job_id}", response_model=JobPostingResponse, dependencies=[Depends(require_permission("careers", "edit"))])
 def update_job_posting(
     job_id: int,
     job_data: JobPostingUpdate,
@@ -100,7 +101,7 @@ def update_job_posting(
     return JobPostingService.update_job_posting(db, job_id, job_data)
 
 
-@router.delete("/admin/jobs/{job_id}", status_code=status.HTTP_204_NO_CONTENT)
+@router.delete("/admin/jobs/{job_id}", status_code=status.HTTP_204_NO_CONTENT, dependencies=[Depends(require_permission("careers", "delete"))])
 def delete_job_posting(
     job_id: int,
     db: Session = Depends(get_db),
@@ -114,7 +115,7 @@ def delete_job_posting(
 
 
 # Admin Job Application Routes
-@router.get("/admin/applications", response_model=List[JobApplicationResponse])
+@router.get("/admin/applications", response_model=List[JobApplicationResponse], dependencies=[Depends(require_permission("careers", "read"))])
 def get_all_applications(
     skip: int = Query(0, ge=0),
     limit: int = Query(100, ge=1, le=100),
@@ -128,7 +129,7 @@ def get_all_applications(
     return JobApplicationService.get_all_applications(db, skip, limit, status)
 
 
-@router.get("/admin/jobs/{job_id}/applications", response_model=List[JobApplicationResponse])
+@router.get("/admin/jobs/{job_id}/applications", response_model=List[JobApplicationResponse], dependencies=[Depends(require_permission("careers", "read"))])
 def get_applications_by_job(
     job_id: int,
     skip: int = Query(0, ge=0),
@@ -142,7 +143,7 @@ def get_applications_by_job(
     return JobApplicationService.get_applications_by_job(db, job_id, skip, limit)
 
 
-@router.get("/admin/applications/{application_id}", response_model=JobApplicationResponse)
+@router.get("/admin/applications/{application_id}", response_model=JobApplicationResponse, dependencies=[Depends(require_permission("careers", "read"))])
 def get_application(
     application_id: int,
     db: Session = Depends(get_db),
@@ -154,7 +155,7 @@ def get_application(
     return JobApplicationService.get_application(db, application_id)
 
 
-@router.put("/admin/applications/{application_id}", response_model=JobApplicationResponse)
+@router.put("/admin/applications/{application_id}", response_model=JobApplicationResponse, dependencies=[Depends(require_permission("careers", "edit"))])
 def update_application(
     application_id: int,
     application_data: JobApplicationUpdate,
@@ -167,7 +168,7 @@ def update_application(
     return JobApplicationService.update_application(db, application_id, application_data)
 
 
-@router.delete("/admin/applications/{application_id}", status_code=status.HTTP_204_NO_CONTENT)
+@router.delete("/admin/applications/{application_id}", status_code=status.HTTP_204_NO_CONTENT, dependencies=[Depends(require_permission("careers", "delete"))])
 def delete_application(
     application_id: int,
     db: Session = Depends(get_db),
@@ -181,7 +182,7 @@ def delete_application(
 
 
 # Statistics Routes (admin only)
-@router.get("/admin/stats/jobs")
+@router.get("/admin/stats/jobs", dependencies=[Depends(require_permission("careers", "read"))])
 def get_job_stats(
     db: Session = Depends(get_db),
     current_user: User = Depends(get_current_admin_user)
@@ -194,7 +195,7 @@ def get_job_stats(
     }
 
 
-@router.get("/admin/stats/applications")
+@router.get("/admin/stats/applications", dependencies=[Depends(require_permission("careers", "read"))])
 def get_application_stats(
     db: Session = Depends(get_db),
     current_user: User = Depends(get_current_admin_user)

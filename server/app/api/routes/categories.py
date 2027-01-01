@@ -3,6 +3,7 @@ from sqlalchemy.orm import Session
 
 from app.db.session import get_db
 from app.core.dependencies import get_admin_user
+from app.core.permissions import require_permission
 from app.models.category import Category
 from app.models.user import User
 from app.schemas.category import (
@@ -15,7 +16,7 @@ from app.services import category_service
 router = APIRouter()
 
 
-@router.get("/admin/all", response_model=list[CategoryResponse])
+@router.get("/admin/all", response_model=list[CategoryResponse], dependencies=[Depends(require_permission("topics", "read"))])
 def list_admin_categories(
     _: User = Depends(get_admin_user),
     db: Session = Depends(get_db),
@@ -61,7 +62,8 @@ def get_category(
 @router.post(
     "/",
     response_model=CategoryResponse,
-    status_code=201
+    status_code=201,
+    dependencies=[Depends(require_permission("topics", "edit"))],
 )
 def create_category(
     category_data: CategoryCreate,
@@ -77,7 +79,8 @@ def create_category(
 # Admin only: Update category
 @router.put(
     "/{category_id}",
-    response_model=CategoryResponse
+    response_model=CategoryResponse,
+    dependencies=[Depends(require_permission("topics", "edit"))],
 )
 def update_category(
     category_id: int,
@@ -106,7 +109,8 @@ def update_category(
 # Admin only: Soft delete category
 @router.delete(
     "/{category_id}",
-    response_model=CategoryResponse
+    response_model=CategoryResponse,
+    dependencies=[Depends(require_permission("topics", "delete"))],
 )
 def delete_category(
     category_id: int,

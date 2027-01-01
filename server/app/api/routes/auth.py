@@ -54,6 +54,7 @@ def login_user(login_data: LoginRequest, db: Session = Depends(get_db)):
                 "full_name": user.full_name,
                 "email": user.email,
                 "role": user.role,
+                "permissions": user.permissions,
             }
         }
     )

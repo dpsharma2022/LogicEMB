@@ -16,6 +16,7 @@ from app.api.routes.visitors import router as visitors_router
 from app.api.routes.tutorial import router as tutorial_router
 from app.api.routes.explore import router as explore_router
 from app.api.routes.community import router as community_router
+from app.api.routes.uploads import router as uploads_router
 
 api_router = APIRouter()
 
@@ -83,4 +84,10 @@ api_router.include_router(
     tutorial_router,
     prefix="/tutorials",
     tags=["Tutorials"],
+)
+
+api_router.include_router(
+    uploads_router,
+    prefix="/uploads",
+    tags=["Uploads"],
 )

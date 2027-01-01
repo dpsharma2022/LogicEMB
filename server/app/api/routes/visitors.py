@@ -10,6 +10,7 @@ from sqlalchemy.orm import Session
 from app.db.session import get_db
 from app.models.site_visitor import SiteVisitor
 from app.core.dependencies import get_admin_user
+from app.core.permissions import require_permission
 
 router = APIRouter(prefix="/visitors", tags=["Visitors"])
 
@@ -57,7 +58,7 @@ def register_visitor(payload: VisitorRequest, db: Session = Depends(get_db)):
     return {"count": visitor_count(db)}
 
 
-@router.get("/admin", dependencies=[Depends(get_admin_user)])
+@router.get("/admin", dependencies=[Depends(get_admin_user), Depends(require_permission("visitors", "read"))])
 def list_visitors(db: Session = Depends(get_db)):
     visitors = db.scalars(
         select(SiteVisitor).order_by(SiteVisitor.first_seen_at.desc()).limit(500)

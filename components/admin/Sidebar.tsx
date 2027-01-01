@@ -18,11 +18,13 @@ import {
   Tags,
   ShieldCheck,
 } from 'lucide-react'
+import { isFeatureVisible, type AdminPermissions } from '@/lib/admin/permissions'
 
 interface SidebarProps {
   isOpen: boolean
   onClose: () => void
   role?: string
+  permissions?: AdminPermissions | null
 }
 
 const menuItems = [
@@ -40,12 +42,14 @@ const menuItems = [
   { id: 'settings', label: 'Settings', icon: Settings, href: '/admin/settings' },
 ]
 
-export function Sidebar({ isOpen, onClose, role }: SidebarProps) {
+export function Sidebar({ isOpen, onClose, role, permissions }: SidebarProps) {
   const pathname = usePathname()
   const router = useRouter()
 
   const isSuperAdmin = role === 'super_admin'
-  const visibleItems = menuItems.filter((item) => !item.superAdminOnly || isSuperAdmin)
+  const visibleItems = menuItems.filter(
+    (item) => (!item.superAdminOnly || isSuperAdmin) && isFeatureVisible(permissions, item.id)
+  )
 
   const handleLogout = () => {
     if (typeof window !== 'undefined') {

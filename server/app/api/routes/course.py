@@ -4,6 +4,7 @@ from sqlalchemy.orm import Session
 
 from app.db.session import get_db
 from app.core.dependencies import get_admin_user, get_current_user, ADMIN_ROLES
+from app.core.permissions import require_permission
 from app.models.user import User
 from app.models.course import Chapter, Course, Lesson
 from app.models.enrollment import Enrollment
@@ -15,7 +16,7 @@ from app.services import course_service
 router = APIRouter()
 
 
-@router.get("/admin/enrollment-stats")
+@router.get("/admin/enrollment-stats", dependencies=[Depends(require_permission("analytics", "read"))])
 def get_enrollment_stats(
     _: User = Depends(get_admin_user),
     db: Session = Depends(get_db),
@@ -24,7 +25,7 @@ def get_enrollment_stats(
     return {"success": True, "data": {"count": count}}
 
 
-@router.get("/admin/all", response_model=list[CourseResponse])
+@router.get("/admin/all", response_model=list[CourseResponse], dependencies=[Depends(require_permission("courses", "read"))])
 def list_admin_courses(
     _: User = Depends(get_admin_user),
     db: Session = Depends(get_db),
@@ -32,7 +33,7 @@ def list_admin_courses(
     return db.query(Course).order_by(Course.updated_at.desc()).all()
 
 
-@router.get("/admin/{course_id}/content")
+@router.get("/admin/{course_id}/content", dependencies=[Depends(require_permission("courses", "read"))])
 def get_admin_course_content(
     course_id: int,
     _: User = Depends(get_admin_user),
@@ -58,7 +59,7 @@ def get_admin_course_content(
     }
 
 
-@router.put("/admin/{course_id}/curriculum")
+@router.put("/admin/{course_id}/curriculum", dependencies=[Depends(require_permission("courses", "edit"))])
 def replace_admin_course_curriculum(
     course_id: int,
     data: CourseCurriculumUpdate,
@@ -147,7 +148,7 @@ def get_course(
         )
 
     return course
-@router.post("/", response_model=CourseResponse, status_code=201)
+@router.post("/", response_model=CourseResponse, status_code=201, dependencies=[Depends(require_permission("courses", "edit"))])
 def create_course(
     course_data: CourseCreate,
     db: Session = Depends(get_db),

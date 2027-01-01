@@ -10,6 +10,8 @@ from app.schemas.user import (
     OTPVerifyRequest,
     ResendOTPRequest,
     AdminAccountCreate,
+    AdminAccountUpdate,
+    AdminPasswordReset,
 )
 from app.schemas.common import CommonResponse, ErrorResponse
 from app.core.response import success_response
@@ -18,6 +20,7 @@ from app.core.dependencies import (
     get_current_admin_user,
     get_super_admin_user,
 )
+from app.core.permissions import require_permission
 from app.core.jwt import create_access_token
 from app.core.security import hash_password
 from app.db.session import get_db
@@ -167,6 +170,7 @@ def get_profile(current_user: User = Depends(get_current_user)):
             "full_name": current_user.full_name,
             "email": current_user.email,
             "role": current_user.role,
+            "permissions": current_user.permissions,
         }
     )
 
@@ -175,6 +179,7 @@ def get_profile(current_user: User = Depends(get_current_user)):
     "/admin/list",
     summary="Admin: List All Users",
     response_model=CommonResponse,
+    dependencies=[Depends(require_permission("users", "read"))],
     responses={
         401: {"model": ErrorResponse, "description": "Unauthorized"},
         403: {"model": ErrorResponse, "description": "Admin only"},
@@ -206,6 +211,7 @@ def _serialize_admin(u: User) -> dict:
         "full_name": u.full_name,
         "email": u.email,
         "role": u.role,
+        "permissions": u.permissions,
         "created_at": str(u.created_at),
     }
 
@@ -257,6 +263,7 @@ def create_admin_account(
         email=email,
         hashed_password=hash_password(payload.password),
         role="admin",
+        permissions=payload.permissions,
     )
     db.add(admin)
     try:
@@ -296,3 +303,64 @@ def delete_admin_account(
     db.commit()
 
     return success_response(message="Admin account deleted successfully", data={})
+
+
+@router.put(
+    "/admin/admins/{user_id}",
+    summary="Super Admin: Update Admin Account",
+    response_model=CommonResponse,
+    responses={
+        401: {"model": ErrorResponse, "description": "Unauthorized"},
+        403: {"model": ErrorResponse, "description": "Super admin only"},
+        404: {"model": ErrorResponse, "description": "Admin account not found"},
+    },
+)
+def update_admin_account(
+    user_id: int,
+    payload: AdminAccountUpdate,
+    db: Session = Depends(get_db),
+    current_user: User = Depends(get_super_admin_user),
+):
+    admin = db.get(User, user_id)
+    # Only plain admin accounts can be updated — never the super admin, never members.
+    if admin is None or admin.role != "admin":
+        raise HTTPException(status_code=404, detail="Admin account not found")
+
+    if payload.full_name is not None:
+        admin.full_name = payload.full_name.strip()
+    if "permissions" in payload.model_fields_set:
+        admin.permissions = payload.permissions
+
+    db.commit()
+    db.refresh(admin)
+
+    return success_response(
+        message="Admin account updated successfully",
+        data=_serialize_admin(admin),
+    )
+
+
+@router.put(
+    "/admin/admins/{user_id}/password",
+    summary="Super Admin: Reset Admin Password",
+    response_model=CommonResponse,
+    responses={
+        401: {"model": ErrorResponse, "description": "Unauthorized"},
+        403: {"model": ErrorResponse, "description": "Super admin only"},
+        404: {"model": ErrorResponse, "description": "Admin account not found"},
+    },
+)
+def update_admin_password(
+    user_id: int,
+    payload: AdminPasswordReset,
+    db: Session = Depends(get_db),
+    current_user: User = Depends(get_super_admin_user),
+):
+    admin = db.get(User, user_id)
+    if admin is None or admin.role != "admin":
+        raise HTTPException(status_code=404, detail="Admin account not found")
+
+    admin.hashed_password = hash_password(payload.password)
+    db.commit()
+
+    return success_response(message="Admin password updated successfully", data={})

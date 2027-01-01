@@ -3,6 +3,7 @@ from sqlalchemy.exc import IntegrityError
 from sqlalchemy.orm import Session
 
 from app.core.dependencies import get_admin_user
+from app.core.permissions import require_permission
 from app.db.session import get_db
 from app.models.tutorial import Tutorial
 from app.models.user import User
@@ -24,7 +25,7 @@ def list_published_tutorials(
     return query.order_by(Tutorial.created_at.desc()).offset(skip).limit(limit).all()
 
 
-@router.get("/admin/all", response_model=list[TutorialResponse])
+@router.get("/admin/all", response_model=list[TutorialResponse], dependencies=[Depends(require_permission("tutorials", "read"))])
 def list_all_tutorials(
     skip: int = Query(0, ge=0),
     limit: int = Query(100, ge=1, le=100),
@@ -45,7 +46,7 @@ def get_published_tutorial(slug: str, db: Session = Depends(get_db)):
     return tutorial
 
 
-@router.post("/", response_model=TutorialResponse, status_code=status.HTTP_201_CREATED)
+@router.post("/", response_model=TutorialResponse, status_code=status.HTTP_201_CREATED, dependencies=[Depends(require_permission("tutorials", "edit"))])
 def create_tutorial(
     data: TutorialCreate,
     _: User = Depends(get_admin_user),
@@ -65,7 +66,7 @@ def create_tutorial(
     return tutorial
 
 
-@router.put("/{tutorial_id}", response_model=TutorialResponse)
+@router.put("/{tutorial_id}", response_model=TutorialResponse, dependencies=[Depends(require_permission("tutorials", "edit"))])
 def update_tutorial(
     tutorial_id: int,
     data: TutorialUpdate,
@@ -89,7 +90,7 @@ def update_tutorial(
     return tutorial
 
 
-@router.delete("/{tutorial_id}", status_code=status.HTTP_204_NO_CONTENT)
+@router.delete("/{tutorial_id}", status_code=status.HTTP_204_NO_CONTENT, dependencies=[Depends(require_permission("tutorials", "delete"))])
 def delete_tutorial(
     tutorial_id: int,
     _: User = Depends(get_admin_user),

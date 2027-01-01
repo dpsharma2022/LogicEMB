@@ -4,6 +4,7 @@ from sqlalchemy import select
 from sqlalchemy.orm import Session, selectinload
 
 from app.core.dependencies import get_admin_user, get_current_user
+from app.core.permissions import require_permission
 from app.db.session import get_db
 from app.models.community import CommunityPost, CommunityReply
 from app.models.user import User
@@ -65,13 +66,13 @@ def create_reply(post_id: int, payload: ReplyCreate, db: Session = Depends(get_d
     return {"message": "Your reply was submitted for review."}
 
 
-@router.get("/admin/moderation")
+@router.get("/admin/moderation", dependencies=[Depends(require_permission("community", "read"))])
 def moderation_queue(db: Session = Depends(get_db), _: User = Depends(get_admin_user)):
     posts = db.scalars(select(CommunityPost).options(selectinload(CommunityPost.user), selectinload(CommunityPost.replies).selectinload(CommunityReply.user)).order_by(CommunityPost.created_at.desc()).limit(200)).all()
     return {"posts": [post_payload(post, include_pending=True) for post in posts], "pending_reply_ids": [reply.id for post in posts for reply in post.replies if not reply.is_approved]}
 
 
-@router.patch("/admin/discussions/{post_id}/approve")
+@router.patch("/admin/discussions/{post_id}/approve", dependencies=[Depends(require_permission("community", "edit"))])
 def approve_discussion(post_id: int, db: Session = Depends(get_db), _: User = Depends(get_admin_user)):
     post = db.get(CommunityPost, post_id)
     if not post:
@@ -81,7 +82,7 @@ def approve_discussion(post_id: int, db: Session = Depends(get_db), _: User = De
     return {"success": True}
 
 
-@router.patch("/admin/replies/{reply_id}/approve")
+@router.patch("/admin/replies/{reply_id}/approve", dependencies=[Depends(require_permission("community", "edit"))])
 def approve_reply(reply_id: int, db: Session = Depends(get_db), _: User = Depends(get_admin_user)):
     reply = db.get(CommunityReply, reply_id)
     if not reply:
@@ -91,7 +92,7 @@ def approve_reply(reply_id: int, db: Session = Depends(get_db), _: User = Depend
     return {"success": True}
 
 
-@router.delete("/admin/discussions/{post_id}", status_code=204)
+@router.delete("/admin/discussions/{post_id}", status_code=204, dependencies=[Depends(require_permission("community", "delete"))])
 def delete_discussion(post_id: int, db: Session = Depends(get_db), _: User = Depends(get_admin_user)):
     post = db.get(CommunityPost, post_id)
     if not post:
@@ -100,7 +101,7 @@ def delete_discussion(post_id: int, db: Session = Depends(get_db), _: User = Dep
     db.commit()
 
 
-@router.delete("/admin/replies/{reply_id}", status_code=204)
+@router.delete("/admin/replies/{reply_id}", status_code=204, dependencies=[Depends(require_permission("community", "delete"))])
 def delete_reply(reply_id: int, db: Session = Depends(get_db), _: User = Depends(get_admin_user)):
     reply = db.get(CommunityReply, reply_id)
     if not reply:

@@ -4,6 +4,7 @@ from sqlalchemy import select
 from sqlalchemy.orm import Session
 
 from app.core.dependencies import get_admin_user
+from app.core.permissions import require_permission
 from app.db.session import get_db
 from app.models.explore_section import ExploreSection
 
@@ -43,7 +44,7 @@ def get_explore_items(db: Session = Depends(get_db)):
     return {"items": section.items if section else DEFAULT_ITEMS}
 
 
-@router.put("", dependencies=[Depends(get_admin_user)])
+@router.put("", dependencies=[Depends(get_admin_user), Depends(require_permission("settings", "edit"))])
 def update_explore_items(payload: ExploreUpdate, db: Session = Depends(get_db)):
     section = db.scalar(select(ExploreSection).order_by(ExploreSection.id).limit(1))
     if section is None:
